@@ -1589,6 +1589,7 @@ function state.espTracker:Update()
 			tag.Parent = self.folder
 			local bb = Instance.new("BillboardGui")
 			bb.Name = "Gui"
+			bb.Adornee = tag
 			bb.AlwaysOnTop = true
 			bb.Size = UDim2.fromOffset(140, 32)
 			bb.Parent = tag
@@ -1603,10 +1604,14 @@ function state.espTracker:Update()
 			lbl.Parent = bb
 		end
 		tag.Position = pos
-		local bb = tag.Gui
-		bb.StudsOffset = Vector3.new(0, offsetY or 2.2, 0)
-		bb.Label.TextColor3 = color
-		bb.Label.Text = text
+		local bb = tag:FindFirstChild("Gui")
+		local lbl = bb and bb:FindFirstChild("Label")
+		if bb and lbl then
+			bb.Adornee = tag
+			bb.StudsOffset = Vector3.new(0, offsetY or 2.2, 0)
+			lbl.TextColor3 = color
+			lbl.Text = text
+		end
 	end
 
 	if showTokens and tracked then
@@ -53871,34 +53876,75 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 
 		local function walkOnto(targetObject, trackedKey)
-			if distanceTo(targetObject.Position, true) > 4 then
-				if state and state.pathTracker then
-					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, targetObject.Position }, Color3.fromRGB(80, 255, 120)) end)
-				end
-				getHumanoid():MoveTo(targetObject.Position)
-			end
-
-			local now = os.clock()
+			if not targetObject then return false end
+			tokenWalk = nil
+			local startTime = os.clock()
+			local standStart = nil
+			local lastMove = 0
 
 			while true do
 				if not RunService.Heartbeat:Wait() then
 					return
-				else
-					if os.clock() - now > 6 or not ((targetObject.Name == true or targetObject.Parent) and (targetObject.Name ~= true or tracked[trackedKey][targetObject.ID]) and (targetObject.Name == true or not (targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation < 90))) then
+				end
+				if state.stop or getHumanoid().Health <= 0 then
+					break
+				end
+				local alive = (targetObject.Name == true or targetObject.Parent)
+					and (targetObject.Name ~= true or tracked[trackedKey][targetObject.ID])
+				if not alive then
+					break
+				end
+				if targetObject.Name ~= true then
+					local okRot, rot = pcall(function() return targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
+					if okRot and rot and rot < 90 then
 						break
 					end
+				elseif targetObject.ChargeStart and os.clock() - targetObject.ChargeStart > 1.05 then
+					break
+				end
+				if os.clock() - startTime > 6 then
+					break
+				end
 
-					if targetObject.Name ~= true or not targetObject.ChargeStart then
-						continue
+				local root = getRootPart()
+				local dist = distanceTo(targetObject.Position, true)
+				if dist > 2.8 then
+					standStart = nil
+					if os.clock() - lastMove >= 0.15 then
+						lastMove = os.clock()
+						local goal = targetObject.Position
+						local navWps, navIdx
+						if state and state.avoidance then
+							goal, navWps, navIdx = state.avoidance:SteerGoal(root.Position, goal)
+						end
+						if state and state.pathTracker then
+							pcall(function()
+								if navWps and navIdx then
+									local pts = { root.Position }
+									for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
+									state.pathTracker:DrawPoints(pts)
+								else
+									state.pathTracker:DrawPoints({ root.Position, goal })
+								end
+							end)
+						end
+						getHumanoid():MoveTo(goal)
 					end
-					local chargeStart = targetObject.ChargeStart
-					if os.clock() - chargeStart > 1 then
+				else
+					if not standStart then
+						standStart = os.clock()
+						getHumanoid():MoveTo(root.Position)
+					end
+					if os.clock() - standStart >= 1.1 then
 						break
 					end
 				end
 			end
 
 			tracked[trackedKey][targetObject] = nil
+			if targetObject.ID then
+				tracked[trackedKey][targetObject.ID] = nil
+			end
 			return true
 		end
 
@@ -69735,7 +69781,8 @@ do
 		if not cfg or not cfg.vars or not state then return end
 		if state.rbcCombat and state.rbcCombat.UpdatePanels and (cfg.vars.showtaskmanager or (cfg.rbc and cfg.rbc.enabled)) then
 			pcall(function() state.rbcCombat:UpdatePanels() end)
-		elseif state.espTracker and (cfg.vars.tokentracking or cfg.vars.mobtracking) then
+		end
+		if state.espTracker and (cfg.vars.tokentracking or cfg.vars.mobtracking) then
 			pcall(function() state.espTracker:Update() end)
 		end
 	end))
