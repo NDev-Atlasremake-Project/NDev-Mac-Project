@@ -1411,7 +1411,7 @@ end
 function configStore:Write(path,value)
 	local encoded=HttpService:JSONEncode(value)
 	_G.AtlasByBlubConfig={path=path,value=self:Clone(value)}
-	if not isfolder("atlas") then makefolder("atlas") end
+	if not isfolder("ndev-macscript") then makefolder("ndev-macscript") end
 	-- A verified backup is written first, so an interrupted main write is recoverable.
 	writefile(path..".bak",encoded)
 	assert(readfile(path..".bak")==encoded,"Config backup verification failed")
@@ -1463,10 +1463,10 @@ local function saveConfig(cacheOnly)
 	if not cacheOnly and (not configStore.ready or not state.config) then return false end
 	local ok,err=pcall(function()
 		if cacheOnly then
-			writefile("atlascache-"..localPlayer.Name..".json",HttpService:JSONEncode(cache))
+			writefile("ndev-macscript-cache-"..localPlayer.Name..".json",HttpService:JSONEncode(cache))
 		else
-			configStore:Write("atlas/"..state.config..".json",cfg)
-			writefile("atlas-"..localPlayer.Name..".json",state.config..".json")
+			configStore:Write("ndev-macscript/"..state.config..".json",cfg)
+			writefile("ndev-macscript-"..localPlayer.Name..".json",state.config..".json")
 		end
 	end)
 	if not ok and os.clock()-configStore.lastError>10 then
@@ -2746,7 +2746,7 @@ do
 		["WalkSpeed: "] = "Tốc độ đi: ",
 		["Wanted Field Boost"] = "Mức Boost bãi mong muốn",
 		["Warning"] = "Cảnh báo",
-		["Warning: Deleting atlasplanters.json will reset all timers."] = "Cảnh báo: Xóa atlasplanters.json sẽ đặt lại mọi bộ đếm.",
+		["Warning: Deleting ndev-macscript-planters.json will reset all timers."] = "Cảnh báo: Xóa ndev-macscript-planters.json sẽ đặt lại mọi bộ đếm.",
 		["Webhook"] = "Webhook",
 		["Webhook Interval (minutes)"] = "Chu kỳ gửi Webhook (phút)",
 		["Webhook Settings"] = "Cài đặt Webhook",
@@ -6542,9 +6542,6 @@ do
 		rbc = ui.AddTab("RBC", "http://www.roblox.com/asset/?id=113324128574355", true),
 		webhook = ui.AddTab("Webhook", "rbxassetid://10723426722", true),
 		config = ui.AddTab("Config", "rbxassetid://10734950309", true),
-		qol = ui.AddTab("QOL", "rbxassetid://10709782845", true),
-		rbcboosts = ui.AddTab("RBC Boosts", "rbxassetid://10709782845", true),
-		dev = ui.AddTab("Dev", "rbxassetid://10709782845", true),
 		debug = ui.AddTab("Debug", "rbxassetid://10709782845", true),
 	}
 
@@ -56018,7 +56015,7 @@ end
 							end
 
 							planterInfo.timers[waxType][trackedPlanter.name] = os.time()
-							writefile("atlasplanters-" .. localPlayer.Name .. ".json", HttpService:JSONEncode(planterInfo.timers))
+							writefile("ndev-macscript-planters-" .. localPlayer.Name .. ".json", HttpService:JSONEncode(planterInfo.timers))
 							harvestPlanter(trackedPlanter)
 						end
 					end
@@ -59522,7 +59519,7 @@ local puffChase = {
 	lastClaim = 0,
 	field = nil,
 	swapDue = false,
-	folder = "atlas/puffchase",
+	folder = "ndev-macscript/puffchase",
 	stale = 8,
 }
 
@@ -59601,7 +59598,7 @@ end
 --   ZONE:  a puff at or above the "Zone Mode From Level" shows up in the 15 Bee Zone / Strawberry -> every
 --          account goes there, farms only zone puffs (any level) and zone sprouts, splitting the fields.
 --          Ends once the zone has had no puffs for cfg.puffshrooms.chaseleave seconds.
--- Accounts on the same PC share ZONE mode through atlas/puffchase/zone.txt so they all switch together.
+-- Accounts on the same PC share ZONE mode through ndev-macscript/puffchase/zone.txt so they all switch together.
 puffChase.scan = function()
 	if os.clock() - puffChase.lastPuffScan < 0.5 then
 		return
@@ -67779,7 +67776,7 @@ do
 
     function progression:Ledger()
         if self.ledger then return self.ledger end
-        self.path = "atlas/progression-amulets-" .. tostring(localPlayer.UserId) .. ".json"
+        self.path = "ndev-macscript/progression-amulets-" .. tostring(localPlayer.UserId) .. ".json"
         local record = configStore:Read(self.path)
         self.ledger = type(record) == "table" and record or {}
         if type(self.ledger.star) ~= "table" then self.ledger.star = {} end
@@ -69334,28 +69331,28 @@ end
 
 logger.log("Started")
 
-if not isfolder("atlas") then
-	makefolder("atlas")
+if not isfolder("ndev-macscript") then
+	makefolder("ndev-macscript")
 end
 
-writefile("atlas/default.json", HttpService:JSONEncode(cfg))
+writefile("ndev-macscript/default.json", HttpService:JSONEncode(cfg))
 
 do
 	local requested=_G.AtlasByBlubRequestedConfig
 	_G.AtlasByBlubRequestedConfig=nil
-	local ok,pointer=pcall(readfile,"atlas-"..localPlayer.Name..".json")
+	local ok,pointer=pcall(readfile,"ndev-macscript-"..localPlayer.Name..".json")
 	local filename=requested or (ok and pointer) or "Preset 1.json"
 	if type(filename)~="string" or filename:find("[/\\:]") or not filename:match("%.json$") then filename="Preset 1.json" end
 	state.config=filename:gsub("%.json$","")
-	local loaded=configStore:Read("atlas/"..filename)
+	local loaded=configStore:Read("ndev-macscript/"..filename)
 	if loaded then mergeTable(cfg,loaded) end
 	if cfg.misc and cfg.misc.vietnamese and controls["Vietnamese"] then
 		controls["Vietnamese"].Set(true)
 	end
 end
 
-if isfile("atlascache-" .. localPlayer.Name .. ".json") then
-	local ok, result = pcall(HttpService.JSONDecode, HttpService, readfile("atlascache-" .. localPlayer.Name .. ".json"))
+if isfile("ndev-macscript-cache-" .. localPlayer.Name .. ".json") then
+	local ok, result = pcall(HttpService.JSONDecode, HttpService, readfile("ndev-macscript-cache-" .. localPlayer.Name .. ".json"))
 
 	if not ok then
 		warn(result)
@@ -69366,8 +69363,8 @@ if isfile("atlascache-" .. localPlayer.Name .. ".json") then
 	end
 end
 
-if isfile("atlasplanters-" .. localPlayer.Name .. ".json") then
-	local ok, timers = pcall(HttpService.JSONDecode, HttpService, readfile("atlasplanters-" .. localPlayer.Name .. ".json"))
+if isfile("ndev-macscript-planters-" .. localPlayer.Name .. ".json") then
+	local ok, timers = pcall(HttpService.JSONDecode, HttpService, readfile("ndev-macscript-planters-" .. localPlayer.Name .. ".json"))
 
 	if not ok then
 		warn(timers)
@@ -70688,7 +70685,7 @@ which bees and get all 3 targets if
 				updatePlanterVisibility(cfg.planters.method, cfg.planters.optimize)
 				local monthlyFolder = planters.AddFolder("Monthly Rewards", true)
 				local rewards = cfg.planters.rewards
-				monthlyFolder.AddLabel("Warning: Deleting atlasplanters.json will reset all timers.")
+				monthlyFolder.AddLabel("Warning: Deleting ndev-macscript-planters.json will reset all timers.")
 				controls["Auto Monthly Rewards"] = monthlyFolder.AddSwitch("Auto Monthly Rewards", nil, rewards, "enabled")
 				monthlyFolder.AddSwitch("Farm Super Smoothie", nil, rewards, "smoothie", { Tooltip = "This will plant POP in Bamboo Field" })
 				monthlyFolder.AddSwitch("Farm Swirled Wax", nil, rewards, "swirledwax")
@@ -72035,19 +72032,19 @@ more accurate dodging]],
 
 				configDropdown.SetValue(config2)
 
-				for _, configPath in ipairs(listfiles("atlas")) do
+				for _, configPath in ipairs(listfiles("ndev-macscript")) do
 					local normalizedPath = string.gsub(configPath, "\\", "/")
 
-					if not (normalizedPath == "atlas/default.json" or normalizedPath == "atlas/default.json" or not string.match(normalizedPath, "%.json$")) then
+					if not (normalizedPath == "ndev-macscript/default.json" or normalizedPath == "ndev-macscript/default.json" or not string.match(normalizedPath, "%.json$")) then
 						local add = configDropdown.Add
-						local configName = string.gsub(string.gsub(normalizedPath, "atlas/", ""), ".json", "")
+						local configName = string.gsub(string.gsub(normalizedPath, "ndev-macscript/", ""), ".json", "")
 						add(configName)
 					end
 				end
 
 				Settings.AddTextBox("Autoload For Username", function(username)
 					if username ~= "" then
-						writefile("atlas-" .. username .. ".json", config2 .. ".json")
+						writefile("ndev-macscript-" .. username .. ".json", config2 .. ".json")
 						ui.Notify("Config", "Set autoload for " .. username .. " to " .. config2)
 					else
 						ui.Notify("Config", "Invalid username")
@@ -72059,17 +72056,17 @@ more accurate dodging]],
 						ui.Notify("Config", "Invalid config name")
 					elseif string.len(config3) > 50 then
 						ui.Notify("Config", "Config name too long")
-					elseif not isfile("atlas/" .. config2 .. ".json") then
+					elseif not isfile("ndev-macscript/" .. config2 .. ".json") then
 						ui.Notify("Config", "Config not found")
 					else
 						configDropdown.Remove(config2)
 						configDropdown.Add(config3)
-						writefile("atlas/" .. config3 .. ".json", readfile("atlas/" .. config2 .. ".json"))
-						delfile("atlas/" .. config2 .. ".json")
+						writefile("ndev-macscript/" .. config3 .. ".json", readfile("ndev-macscript/" .. config2 .. ".json"))
+						delfile("ndev-macscript/" .. config2 .. ".json")
 
 						if state.config == config2 then
 							state.config = config3
-							writefile("atlas-" .. localPlayer.Name .. ".json", config3 .. ".json")
+							writefile("ndev-macscript-" .. localPlayer.Name .. ".json", config3 .. ".json")
 						end
 
 						config2 = config3
@@ -72080,10 +72077,10 @@ more accurate dodging]],
 
 				Settings.AddButton("Export Config To Clipboard", function()
 					if config2==state.config then saveConfig() end
-					if config2~=state.config and not isfile("atlas/" .. config2 .. ".json") and not isfile("atlas/" .. config2 .. ".json.bak") then
+					if config2~=state.config and not isfile("ndev-macscript/" .. config2 .. ".json") and not isfile("ndev-macscript/" .. config2 .. ".json.bak") then
 						ui.Notify("Config", "Config not found")
 					else
-						local result = config2==state.config and configStore:Clone(cfg) or configStore:Read("atlas/" .. config2 .. ".json")
+						local result = config2==state.config and configStore:Clone(cfg) or configStore:Read("ndev-macscript/" .. config2 .. ".json")
 						local ok = result~=nil
 
 						if not ok then
@@ -72098,7 +72095,7 @@ more accurate dodging]],
 				end, 175)
 
 				Settings.AddButton("Delete Config", function()
-					if not isfile("atlas/" .. config2 .. ".json") then
+					if not isfile("ndev-macscript/" .. config2 .. ".json") then
 						ui.Notify("Config", "Config not found")
 					elseif state.config ~= config2 then
 						if not now or os.clock() - now > 5 then
@@ -72107,7 +72104,7 @@ more accurate dodging]],
 						else
 							configDropdown.Remove(config2)
 							configDropdown.SetValue(state.config)
-							delfile("atlas/" .. config2 .. ".json")
+							delfile("ndev-macscript/" .. config2 .. ".json")
 							ui.Notify("Config", "Deleted config " .. config2)
 						end
 					else
@@ -72116,7 +72113,7 @@ more accurate dodging]],
 				end, 96)
 
 				Settings.AddButton("Load Config", function()
-					if not isfile("atlas/" .. config2 .. ".json") then
+					if not isfile("ndev-macscript/" .. config2 .. ".json") then
 						ui.Notify("Config", "Config not found")
 					else
 						saveConfig()
@@ -72130,20 +72127,20 @@ more accurate dodging]],
 				Settings.AddDropdown("Create Config", { "Default", "Blue", "Red" }, nil, function(presetType)
 					local fileName = "Preset 1.json"
 
-					while isfile("atlas/" .. fileName) do
+					while isfile("ndev-macscript/" .. fileName) do
 						fileName = string.gsub(fileName, "%d", function(n)
 							return tonumber(n) + 1
 						end)
 					end
 
 					if presetType == "Default" then
-						writefile("atlas/" .. fileName, readfile("atlas/default.json"))
+						writefile("ndev-macscript/" .. fileName, readfile("ndev-macscript/default.json"))
 					elseif presetType ~= "Blue" then
 						if presetType == "Red" then
-							writefile("atlas/" .. fileName, game:HttpGet(getUrl("configred.json")))
+							writefile("ndev-macscript/" .. fileName, game:HttpGet(getUrl("configred.json")))
 						end
 					else
-						writefile("atlas/" .. fileName, game:HttpGet(getUrl("configblue.json")))
+						writefile("ndev-macscript/" .. fileName, game:HttpGet(getUrl("configblue.json")))
 					end
 
 					ui.Notify("Config", "Created config " .. string.gsub(fileName, ".json", ""))
@@ -72166,7 +72163,7 @@ more accurate dodging]],
 
 						local fileName = "Preset 1.json"
 
-						while isfile("atlas/" .. fileName) do
+						while isfile("ndev-macscript/" .. fileName) do
 							fileName = string.gsub(fileName, "%d", function(n)
 								return tonumber(n) + 1
 							end)
@@ -72179,7 +72176,7 @@ more accurate dodging]],
 						local add = configDropdown.Add
 						local baseName = string.gsub(fileName, ".json", "")
 						add(baseName)
-						configStore:Write("atlas/" .. fileName,result)
+						configStore:Write("ndev-macscript/" .. fileName,result)
 						ui.Notify("Config", "Imported config as " .. string.gsub(fileName, ".json", ""))
 					end
 				end, nil, nil, { Clear = true, Size = 200 })
@@ -72200,27 +72197,11 @@ more accurate dodging]],
 				cfg.progression.beans = false
 				cfg.progression.vicious = false
 
-				local developer=controls.dev.AddFolder("Control Panel",true)
-                developer.AddButton("?",function() ui.Notify("Control Panel","This is for bug finding and fixing. Shows live decisions, targets, movement, blockers, resource usage and recent actions.") end,25)
-                state.dev.toggle=developer.AddSwitch("Show Control Panel",nil,"dev","showpanel",{Tooltip="This is for bug finding and fixing."})
-                developer.AddButton("Clear Decision History",function() state.dev.history={} end)
-                developer.AddButton("Copy Diagnostics",function()
-                    if setclipboard and state.dev.text then setclipboard(state.dev.text.Text);ui.Notify("Dev","Copied the current diagnostic snapshot") end
-                end)
-                developer.AddLabel("Shows observed script state and decisions; no data is sent.")
-                local qol = controls.qol.AddFolder("Visibility and Alerts", true)
-				qol.AddSwitch("Highlight Rare Item Tokens", nil, "rbc", "qolrares")
-				qol.AddSwitch("Legendary / Mythic Puffshroom Alerts", nil, "rbc", "qolpuffalerts", {Tooltip="Shows the rarity and field once per puffshroom."})
-				qol.AddSwitch("Highlight Rare Puffshrooms Through Walls", nil, "rbc", "qolpuffhighlight")
-				qol.AddLabel("Rare token labels and puffshrooms remain visible through walls.")
-				local glitter = controls.rbcboosts.AddFolder("Off-Color Quest Glitter", true)
-				glitter.AddSwitch("Auto Glitter", nil, "rbc", "autoglitter", {Tooltip="Use Glitter in selected fields/rounds for off-color or struggling pollen/goo quests, using your selected trigger. Respects the shared 15-minute Glitter timer."})
-				glitter.AddDropdown("Glitter Trigger", {"Off-color quests","When struggling","Either"}, nil, nil, "rbc", "glittertrigger")
-				glitter.AddSlider("Glitter Stall Delay (seconds)", nil, 10, 90, "rbc", "glitterstall", {Left=true,Tooltip="After at least 45s in the field/round, use Glitter if selected quest progress stalls this long."})
-				glitter.AddDropdown("Your Hive Color", {"Blue","Red","White"}, nil, nil, "rbc", "glitterhivecolor")
-				glitter.AddDropdown("Allowed Fields", availableFields, true, nil, "rbc", "glitterfields", {Multiple=true,Field=true})
-				local rounds={};for i=1,25 do table.insert(rounds,"Round "..i) end
-				glitter.AddDropdown("Allowed Rounds", rounds, nil, nil, "rbc", "glitterrounds", {Multiple=true})
+				cfg.dev.showpanel = false
+				cfg.rbc.qolrares = false
+				cfg.rbc.qolpuffalerts = false
+				cfg.rbc.qolpuffhighlight = false
+				cfg.rbc.autoglitter = false
 				local debug_ = controls.debug
 				local Debug = debug_.AddFolder("Debug")
 				local appearance = debug_.AddFolder("GUI Colors and Outlines", true)
