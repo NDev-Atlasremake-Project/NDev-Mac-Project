@@ -196,6 +196,7 @@ local cfg = {
 		tweenspeed = 6,
 		jumpshortcuts = false,
 		cannon = false,
+		showpath = true,
 	},
 	autofarm = {
 		enabled = false,
@@ -1220,7 +1221,88 @@ httprequest = function(requestOptions, v25)
 	end
 end
 
+state.pathTracker = {
+	folder = nil,
+}
+
+function state.pathTracker:Clear()
+	if self.folder and self.folder.Parent then
+		self.folder:ClearAllChildren()
+	end
+end
+
+function state.pathTracker:DrawPoints(points, color)
+	if not cfg or not cfg.vars or not cfg.vars.showpath or type(points) ~= "table" or #points < 2 then
+		self:Clear()
+		return
+	end
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	if not self.folder or not self.folder.Parent then
+		local existing = cam:FindFirstChild("NDevPathTracker")
+		if existing then
+			existing:Destroy()
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = "NDevPathTracker"
+		folder.Parent = cam
+		self.folder = folder
+	end
+	local segColor = color or Color3.fromRGB(0, 220, 255)
+	local index = 0
+	for i = 1, #points - 1 do
+		local a = points[i]
+		local b = points[i + 1]
+		if typeof(a) == "Vector3" and typeof(b) == "Vector3" then
+			local delta = b - a
+			local dist = delta.Magnitude
+			if dist > 0.4 then
+				index += 1
+				local part = self.folder:FindFirstChild(tostring(index))
+				if not part then
+					part = Instance.new("Part")
+					part.Name = tostring(index)
+					part.Anchored = true
+					part.CanCollide = false
+					part.CanTouch = false
+					part.CanQuery = false
+					part.Material = Enum.Material.Neon
+					part.CastShadow = false
+					part.Parent = self.folder
+				end
+				part.Color = segColor
+				part.Size = Vector3.new(0.18, 0.18, dist)
+				local line = part:FindFirstChild("BeamLine")
+				if not line then
+					line = Instance.new("LineHandleAdornment")
+					line.Name = "BeamLine"
+					line.Adornee = part
+					line.AlwaysOnTop = true
+					line.ZIndex = 10
+					line.Thickness = 3
+					line.Parent = part
+				end
+				line.Color3 = segColor
+				line.Length = dist
+				line.CFrame = CFrame.new(0, 0, dist * 0.5)
+				part.CFrame = CFrame.lookAt((a + b) * 0.5, b)
+			end
+		end
+	end
+	for _, child in ipairs(self.folder:GetChildren()) do
+		local num = tonumber(child.Name)
+		if num and num > index then
+			child:Destroy()
+		end
+	end
+end
+
 stopMovement = function()
+	if state and state.pathTracker then
+		pcall(function() state.pathTracker:Clear() end)
+	end
 	local humanoid = getHumanoid()
 
 	if humanoid.health ~= 0 then
@@ -8765,6 +8847,9 @@ local function walkTo(target, timeout, range)
 		end
 	end
 
+	if state and state.pathTracker then
+		pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }, Color3.fromRGB(255, 220, 60)) end)
+	end
 	getHumanoid():MoveTo(target)
 	local now, finished = os.clock()
 
@@ -8913,9 +8998,19 @@ do
 			error("return", 0)
 		end
 
-		for _, waypoint in ipairs(path) do
+		for wpIndex, waypoint in ipairs(path) do
 			if not (not state.break1 and getHumanoid().Health ~= 0) then
 				break
+			end
+
+			if state and state.pathTracker and cfg.vars.showpath then
+				pcall(function()
+					local pts = { getRootPart().Position }
+					for k = wpIndex, #path do
+						table.insert(pts, path[k].Position)
+					end
+					state.pathTracker:DrawPoints(pts, Color3.fromRGB(0, 220, 255))
+				end)
 			end
 
 			if not (waypoint.Label == "" or waypoint.Label == "Jump" or waypoint.Label == "Jump1") then
@@ -55118,6 +55213,9 @@ end
 						local travelTime = distance / getHumanoid().WalkSpeed
 						nextMoveTime = os.clock() + math.max(0, math.min(1, travelTime) - 0.15)
 						state.rbcCombat.intent, state.rbcCombat.intentTime = "Farming flowers", os.clock()
+						if state and state.pathTracker then
+							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }, Color3.fromRGB(80, 255, 120)) end)
+						end
 						getHumanoid():MoveTo(target)
 						if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, target) end
 					else
@@ -69077,6 +69175,10 @@ ScreenGui.Destroying:Connect(function()
 		uiPart:Destroy()
 	end
 
+	if state.pathTracker then
+		pcall(function() state.pathTracker:Clear() end)
+	end
+
 	if state.platform then
 		state.platform:Destroy()
 	end
@@ -72012,6 +72114,12 @@ more accurate dodging]],
 				Movement.AddSwitch("Use Jump Shortcuts", function(n)
 					setJumpPaths(n)
 				end, "vars", "jumpshortcuts")
+
+				Movement.AddSwitch("Show Movement Path", function(n)
+					if not n and state.pathTracker then
+						state.pathTracker:Clear()
+					end
+				end, "vars", "showpath")
 
 				controls["Use Red Cannon"] = cannonSwitch
 				Movement.AddLabel("If your character is sliding or stuck on ledges change it")
