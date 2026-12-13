@@ -197,6 +197,10 @@ local cfg = {
 		jumpshortcuts = false,
 		cannon = false,
 		showpath = true,
+		showtaskmanager = true,
+		tokentracking = true,
+		mobtracking = true,
+		avoidance = true,
 	},
 	autofarm = {
 		enabled = false,
@@ -1223,15 +1227,19 @@ end
 
 state.pathTracker = {
 	folder = nil,
+	currentDist = 0,
+	currentTarget = nil,
 }
 
 function state.pathTracker:Clear()
+	self.currentDist = 0
+	self.currentTarget = nil
 	if self.folder and self.folder.Parent then
 		self.folder:ClearAllChildren()
 	end
 end
 
-function state.pathTracker:DrawPoints(points, color)
+function state.pathTracker:DrawPoints(points, _color)
 	if not cfg or not cfg.vars or not cfg.vars.showpath or type(points) ~= "table" or #points < 2 then
 		self:Clear()
 		return
@@ -1250,8 +1258,10 @@ function state.pathTracker:DrawPoints(points, color)
 		folder.Parent = cam
 		self.folder = folder
 	end
-	local segColor = color or Color3.fromRGB(0, 220, 255)
+	local segColor = Color3.fromRGB(0, 220, 255)
 	local index = 0
+	local totalDist = 0
+	local lastPoint = nil
 	for i = 1, #points - 1 do
 		local a = points[i]
 		local b = points[i + 1]
@@ -1259,6 +1269,8 @@ function state.pathTracker:DrawPoints(points, color)
 			local delta = b - a
 			local dist = delta.Magnitude
 			if dist > 0.4 then
+				totalDist += dist
+				lastPoint = b
 				index += 1
 				local part = self.folder:FindFirstChild(tostring(index))
 				if not part then
@@ -1291,9 +1303,294 @@ function state.pathTracker:DrawPoints(points, color)
 			end
 		end
 	end
+	self.currentDist = totalDist
+	self.currentTarget = lastPoint
+	local studMarker = self.folder:FindFirstChild("StudMarker")
+	if lastPoint and totalDist > 0.5 then
+		if not studMarker then
+			studMarker = Instance.new("Part")
+			studMarker.Name = "StudMarker"
+			studMarker.Anchored = true
+			studMarker.CanCollide = false
+			studMarker.CanTouch = false
+			studMarker.CanQuery = false
+			studMarker.Transparency = 1
+			studMarker.Size = Vector3.new(0.2, 0.2, 0.2)
+			studMarker.Parent = self.folder
+			local bb = Instance.new("BillboardGui")
+			bb.Name = "StudGui"
+			bb.AlwaysOnTop = true
+			bb.Size = UDim2.fromOffset(110, 24)
+			bb.StudsOffset = Vector3.new(0, 2.2, 0)
+			bb.Parent = studMarker
+			local lbl = Instance.new("TextLabel")
+			lbl.Name = "Label"
+			lbl.BackgroundColor3 = Color3.fromRGB(16, 24, 34)
+			lbl.BackgroundTransparency = 0.25
+			lbl.Size = UDim2.fromScale(1, 1)
+			lbl.Font = Enum.Font.Code
+			lbl.TextSize = 13
+			lbl.TextColor3 = Color3.fromRGB(110, 235, 255)
+			lbl.TextStrokeTransparency = 0.2
+			lbl.Parent = bb
+		end
+		studMarker.Position = lastPoint
+		local bb = studMarker:FindFirstChild("StudGui")
+		if bb and bb:FindFirstChild("Label") then
+			bb.Label.Text = string.format("%.1f studs", totalDist)
+		end
+	elseif studMarker then
+		studMarker:Destroy()
+	end
+	for _, child in ipairs(self.folder:GetChildren()) do
+		if child.Name ~= "StudMarker" then
+			local num = tonumber(child.Name)
+			if num and num > index then
+				child:Destroy()
+			end
+		end
+	end
+end
+
+state.avoidance = {
+	hazardCount = 0,
+}
+
+function state.avoidance:GetMobPosition(mob)
+	if not mob or not mob.Parent then return nil end
+	if mob:IsA("BasePart") then return mob.Position end
+	local hrp = mob:FindFirstChild("HumanoidRootPart") or mob:FindFirstChild("Head") or mob.PrimaryPart
+	if hrp and hrp:IsA("BasePart") then return hrp.Position end
+	local part = mob:FindFirstChildWhichIsA("BasePart")
+	return part and part.Position or nil
+end
+
+function state.avoidance:GetHazards(rootPos)
+	local hazards = {}
+	if tracked and tracked.mobs then
+		for mob in pairs(tracked.mobs) do
+			local pos = self:GetMobPosition(mob)
+			if pos and (Vector3.new(pos.X - rootPos.X, 0, pos.Z - rootPos.Z)).Magnitude <= 45 then
+				table.insert(hazards, { pos = pos, radius = 12, name = mob.Name })
+			end
+		end
+	end
+	if tracked and tracked.avoid then
+		for obj, radius in pairs(tracked.avoid) do
+			local pos = typeof(obj) == "Vector3" and obj or (typeof(obj) == "Instance" and obj:IsA("BasePart") and obj.Position)
+			if pos and (Vector3.new(pos.X - rootPos.X, 0, pos.Z - rootPos.Z)).Magnitude <= 45 then
+				table.insert(hazards, { pos = pos, radius = tonumber(radius) or 10, name = "Hazard" })
+			end
+		end
+	end
+	self.hazardCount = #hazards
+	return hazards
+end
+
+function state.avoidance:SegmentBlocked(a, b, hazards, rayParams)
+	local flatA = Vector3.new(a.X, 0, a.Z)
+	local flatB = Vector3.new(b.X, 0, b.Z)
+	local ab = flatB - flatA
+	local lenSq = ab:Dot(ab)
+	for _, h in ipairs(hazards) do
+		local flatH = Vector3.new(h.pos.X, 0, h.pos.Z)
+		local t = lenSq > 0.01 and math.clamp((flatH - flatA):Dot(ab) / lenSq, 0, 1) or 0
+		local closest = flatA + ab * t
+		if (closest - flatH).Magnitude < h.radius then
+			return true
+		end
+	end
+	local delta = b - a
+	if delta.Magnitude > 1.5 then
+		local hit = workspace:Raycast(a + Vector3.new(0, 1.5, 0), delta.Unit * math.min(delta.Magnitude, 14), rayParams)
+		if hit and hit.Instance and hit.Instance.CanCollide then
+			return true
+		end
+	end
+	return false
+end
+
+function state.avoidance:SteerGoal(rootPos, goal)
+	if not cfg or not cfg.vars or not cfg.vars.avoidance or typeof(rootPos) ~= "Vector3" or typeof(goal) ~= "Vector3" then
+		self.hazardCount = 0
+		return goal
+	end
+	local hazards = self:GetHazards(rootPos)
+	local delta = Vector3.new(goal.X - rootPos.X, 0, goal.Z - rootPos.Z)
+	local dist = delta.Magnitude
+	if dist < 1.5 then
+		return goal
+	end
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	local excludes = {}
+	if localPlayer.Character then table.insert(excludes, localPlayer.Character) end
+	if workspace:FindFirstChild("Collectibles") then table.insert(excludes, workspace.Collectibles) end
+	if workspace.CurrentCamera then table.insert(excludes, workspace.CurrentCamera) end
+	if workspace:FindFirstChild("FlowerZones") then table.insert(excludes, workspace.FlowerZones) end
+	rayParams.FilterDescendantsInstances = excludes
+
+	if not self:SegmentBlocked(rootPos, goal, hazards, rayParams) then
+		return goal
+	end
+
+	local forward = delta.Unit
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+	local stepDist = math.min(dist, 16)
+	local candidates = {
+		rootPos + (forward * 0.6 + right * 0.8).Unit * stepDist,
+		rootPos + (forward * 0.6 - right * 0.8).Unit * stepDist,
+		rootPos + right * 12,
+		rootPos - right * 12,
+	}
+	for _, cand in ipairs(candidates) do
+		local adjusted = Vector3.new(cand.X, goal.Y, cand.Z)
+		if not self:SegmentBlocked(rootPos, adjusted, hazards, rayParams) then
+			return adjusted
+		end
+	end
+	return goal
+end
+
+state.espTracker = {
+	folder = nil,
+	tokenNames = {
+		["1629547638"] = "Token Link",
+		["1629649299"] = "Focus",
+		["1472256444"] = "Baby Love",
+		["4097473201"] = "Dark Heat",
+		["253828517"] = "Melody",
+		["4528208186"] = "Flame Fuel",
+		["8173559749"] = "Precision",
+		["1442859163"] = "Red Boost",
+		["1442863423"] = "Blue Boost",
+		["65867881"] = "Haste",
+		["1472135114"] = "Honey",
+		["1471882621"] = "Red Bomb",
+		["1471882277"] = "Blue Bomb",
+		["1471881961"] = "Buzz Bomb",
+		["1472425802"] = "Inspire",
+		["2000457501"] = "Bear Morph",
+		["1104415222"] = "Scratch",
+		["2319083910"] = "Mark",
+		["1674871631"] = "Pollen",
+		["5877939956"] = "Tornado",
+		["6077288982"] = "Duped/Gummy",
+	},
+}
+
+function state.espTracker:Clear()
+	if self.folder and self.folder.Parent then
+		self.folder:ClearAllChildren()
+	end
+end
+
+function state.espTracker:GetTokenName(token)
+	local tex = ""
+	pcall(function()
+		local decal = token:FindFirstChild("FrontDecal")
+		if decal then tex = tostring(decal.Texture) end
+	end)
+	local id = string.match(tex, "%d+")
+	if id and self.tokenNames[id] then
+		return self.tokenNames[id]
+	end
+	return id and ("Token #" .. id) or "Token"
+end
+
+function state.espTracker:Update()
+	local showTokens = cfg and cfg.vars and cfg.vars.tokentracking
+	local showMobs = cfg and cfg.vars and cfg.vars.mobtracking
+	if not showTokens and not showMobs then
+		self:Clear()
+		return
+	end
+	local cam = workspace.CurrentCamera
+	local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if not cam or not root then
+		return
+	end
+	if not self.folder or not self.folder.Parent then
+		local existing = cam:FindFirstChild("NDevEspTracker")
+		if existing then existing:Destroy() end
+		local folder = Instance.new("Folder")
+		folder.Name = "NDevEspTracker"
+		folder.Parent = cam
+		self.folder = folder
+	end
+
+	local poolIndex = 0
+	local now = os.clock()
+	local function setTag(pos, text, color, offsetY)
+		poolIndex += 1
+		local tag = self.folder:FindFirstChild(tostring(poolIndex))
+		if not tag then
+			tag = Instance.new("Part")
+			tag.Name = tostring(poolIndex)
+			tag.Anchored = true
+			tag.CanCollide = false
+			tag.CanTouch = false
+			tag.CanQuery = false
+			tag.Transparency = 1
+			tag.Size = Vector3.new(0.2, 0.2, 0.2)
+			tag.Parent = self.folder
+			local bb = Instance.new("BillboardGui")
+			bb.Name = "Gui"
+			bb.AlwaysOnTop = true
+			bb.Size = UDim2.fromOffset(140, 32)
+			bb.Parent = tag
+			local lbl = Instance.new("TextLabel")
+			lbl.Name = "Label"
+			lbl.BackgroundTransparency = 1
+			lbl.Size = UDim2.fromScale(1, 1)
+			lbl.Font = Enum.Font.Code
+			lbl.TextSize = 12
+			lbl.TextStrokeTransparency = 0.2
+			lbl.Parent = bb
+		end
+		tag.Position = pos
+		local bb = tag.Gui
+		bb.StudsOffset = Vector3.new(0, offsetY or 2.2, 0)
+		bb.Label.TextColor3 = color
+		bb.Label.Text = text
+	end
+
+	if showTokens and tracked then
+		local function renderToken(tok)
+			if typeof(tok) == "Instance" and tok.Parent and tok:IsA("BasePart") then
+				local dist = (tok.Position - root.Position).Magnitude
+				if dist <= 110 then
+					local born = tracked.tokenTimes and tracked.tokenTimes[tok] or now
+					local age = now - born
+					local remain = math.max(0, 15 - age)
+					local label = string.format("%s\n%.1fs", self:GetTokenName(tok), remain)
+					setTag(tok.Position, label, Color3.fromRGB(255, 240, 130), 2.3)
+				end
+			end
+		end
+		if tracked.tokens then
+			for tok in pairs(tracked.tokens) do renderToken(tok) end
+		end
+		if tracked.tokenlink then
+			for tok in pairs(tracked.tokenlink) do renderToken(tok) end
+		end
+	end
+
+	if showMobs and tracked and tracked.mobs then
+		for mob in pairs(tracked.mobs) do
+			local pos = state.avoidance:GetMobPosition(mob)
+			if pos then
+				local dist = (pos - root.Position).Magnitude
+				if dist <= 160 then
+					setTag(pos, string.format("[MOB] %s\n%.0f studs", mob.Name, dist), Color3.fromRGB(255, 95, 95), 3.4)
+				end
+			end
+		end
+	end
+
 	for _, child in ipairs(self.folder:GetChildren()) do
 		local num = tonumber(child.Name)
-		if num and num > index then
+		if num and num > poolIndex then
 			child:Destroy()
 		end
 	end
@@ -7072,7 +7369,9 @@ do
 			state.fasttween = nil
 		end
 
+		tracked.tokenTimes = tracked.tokenTimes or setmetatable({}, { __mode = "k" })
 		connections:Add("collectibles", workspace.Collectibles.ChildAdded:Connect(function(n)
+			tracked.tokenTimes[n] = os.clock()
 			local u = n.FrontDecal.Texture
 
 			if cfg.detected.fastraretween and not state.stop and not state.fasttween and not state.stopfasttween and (state.rares[string.match(u, "%d+")] or state.rares.Sticker and n:FindFirstChild("Spots")) then
@@ -7087,6 +7386,7 @@ do
 		connections:Add("collectibles2", workspace.Collectibles.ChildRemoved:Connect(function(n)
 			tracked.tokenlink[n] = nil
 			tracked.tokens[n] = nil
+			if tracked.tokenTimes then tracked.tokenTimes[n] = nil end
 		end))
 	end
 
@@ -8848,8 +9148,11 @@ local function walkTo(target, timeout, range)
 		end
 	end
 
+	if state and state.avoidance then
+		target = state.avoidance:SteerGoal(getRootPart().Position, target)
+	end
 	if state and state.pathTracker then
-		pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }, Color3.fromRGB(255, 220, 60)) end)
+		pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }) end)
 	end
 	getHumanoid():MoveTo(target)
 	local now, finished = os.clock()
@@ -53548,8 +53851,11 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
                 local mobs = options.rbc and combat:Mobs(currentField, root.Position) or {}
                 if combat:Safe(ahead, root.Position, currentField, mobs, nil, options) then goal = ahead end
             end
+            if state and state.avoidance then
+                goal = state.avoidance:SteerGoal(root.Position, goal)
+            end
             if state and state.pathTracker then
-                pcall(function() state.pathTracker:DrawPoints({ root.Position, goal }, Color3.fromRGB(80, 255, 120)) end)
+                pcall(function() state.pathTracker:DrawPoints({ root.Position, goal }) end)
             end
             humanoid:MoveTo(goal)
             return true
@@ -53563,6 +53869,21 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				local smiley = state.smiley:Find(options)
 				if smiley and state.smiley:Step(options,smiley) then return true end
 			end
+
+            -- Commit to the current in-progress token until collected/expired/unsafe instead of switching mid-walk.
+            if tokenWalk and tokenWalk.token then
+                local currentToken = tokenWalk.token
+                local alive = (currentToken.Name == true or currentToken.Parent)
+                    and (tracked.tokens[currentToken] or tracked.tokenlink[currentToken])
+                    and os.clock() < tokenWalk.deadline
+                local safe = alive and (not options.avoid or isPathClear(currentToken.Position, options.avoid))
+                if safe then
+                    state.rbcCombat:SetIntent("Token", currentToken.Position, options)
+                    if collectToken(currentToken) then return true end
+                else
+                    tokenWalk = nil
+                end
+            end
 
             local targetKind, targetObject
             -- Drain nearby pickups in this tick and immediately issue the next movement.
@@ -54199,6 +54520,7 @@ local qolIcons = {
 			self.upgradePanel=panel("Current RBC Upgrades",UDim2.new(),Vector2.new(),UDim2.new(1,-6,0,40))
 			self.upgradePanel.AutomaticSize=Enum.AutomaticSize.Y; self.upgradePanel.Parent=scroll
 			self.movementPanel=panel("Current Movement",UDim2.new(1,-12,1,-12),Vector2.new(1,1),UDim2.new(0,285,0,82))
+			self.taskPanel=panel("Task Manager",UDim2.new(1,-12,1,-102),Vector2.new(1,1),UDim2.new(0,285,0,96))
 			if not self.i18nHooked then
 				self.i18nHooked=true
 				ui.OnLanguageChange(function()
@@ -54225,7 +54547,26 @@ local qolIcons = {
 		local label=self.intentTime and os.clock()-self.intentTime<3 and ui.Tr(self.intent) or ui.Tr("Travelling / farming")
 		if not root or not humanoid or humanoid.Health<=0 then label=ui.Tr("Waiting for character")
 		elseif self:Flat(humanoid.WalkToPoint-root.Position).Magnitude<1 then label=ui.Tr("At destination: ")..ui.Tr(self.intent or "idle") end
+		if self.upgradePanel and self.upgradePanel.Parent and self.upgradePanel.Parent.Name == "AtlasUpgradeOverlay" then
+			self.upgradePanel.Parent.Visible = cfg and cfg.rbc and cfg.rbc.enabled == true
+		end
+		if self.movementPanel then
+			self.movementPanel.Visible = (cfg and cfg.rbc and cfg.rbc.enabled == true) or (cfg and cfg.vars and cfg.vars.showtaskmanager == true)
+		end
 		self.movementPanel.Text=ui.Tr("MOVING TO: ")..label.."\n"..ui.Tr("Bear morph: ")..ui.Tr(buffs and buffs.Bear and "active" or "inactive")
+		if self.taskPanel then
+			self.taskPanel.Visible = cfg and cfg.vars and cfg.vars.showtaskmanager == true
+			if self.taskPanel.Visible then
+				local taskMode = state.stop and "STOPPED" or (cfg.autofarm and cfg.autofarm.enabled and "Autofarm" or "Idle")
+				local fieldTxt = tostring(currentFieldName or "None")
+				local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.4 and string.format("%.1f studs", state.pathTracker.currentDist) or "0 studs"
+				local avoidCount = state.avoidance and state.avoidance.hazardCount or 0
+				self.taskPanel.Text = string.format("TASK MANAGER\nTask: %s | Field: %s\nTarget: %s (%s)\nAvoid: %d hazards", taskMode, fieldTxt, tostring(self.intent or "idle"), studTxt, avoidCount)
+			end
+		end
+		if state and state.espTracker then
+			pcall(function() state.espTracker:Update() end)
+		end
 	end
 
 	function combat:ApplyTheme()
@@ -55238,8 +55579,11 @@ end
 						local travelTime = distance / getHumanoid().WalkSpeed
 						nextMoveTime = os.clock() + math.max(0, math.min(1, travelTime) - 0.15)
 						state.rbcCombat.intent, state.rbcCombat.intentTime = "Farming flowers", os.clock()
+						if state and state.avoidance then
+							target = state.avoidance:SteerGoal(getRootPart().Position, target)
+						end
 						if state and state.pathTracker then
-							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }, Color3.fromRGB(80, 255, 120)) end)
+							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }) end)
 						end
 						getHumanoid():MoveTo(target)
 						if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, target) end
@@ -69203,6 +69547,9 @@ ScreenGui.Destroying:Connect(function()
 	if state.pathTracker then
 		pcall(function() state.pathTracker:Clear() end)
 	end
+	if state.espTracker then
+		pcall(function() state.espTracker:Clear() end)
+	end
 
 	if state.platform then
 		state.platform:Destroy()
@@ -69268,6 +69615,21 @@ connections:Add("antiafk", localPlayer.Idled:Connect(function()
 	task.wait(1)
 	VirtualUser:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end))
+
+do
+	local lastHudTick = 0
+	connections:Add("ndev_hud_tracker", RunService.Heartbeat:Connect(function()
+		local now = os.clock()
+		if now - lastHudTick < 0.15 then return end
+		lastHudTick = now
+		if not cfg or not cfg.vars or not state then return end
+		if state.rbcCombat and state.rbcCombat.UpdatePanels and (cfg.vars.showtaskmanager or (cfg.rbc and cfg.rbc.enabled)) then
+			pcall(function() state.rbcCombat:UpdatePanels() end)
+		elseif state.espTracker and (cfg.vars.tokentracking or cfg.vars.mobtracking) then
+			pcall(function() state.espTracker:Update() end)
+		end
+	end))
+end
 
 threads:Add("antistuck", function()
 	local position2 = nil
@@ -72330,18 +72692,32 @@ more accurate dodging]],
 				cfg.rbc.qolpuffhighlight = false
 				cfg.rbc.autoglitter = false
 				local testTab = controls.test
-				local trackingFolder = testTab.AddFolder("Movement Tracking", true)
-				trackingFolder.AddSwitch("Show Movement Path", function(n)
+				local trackingFolder = testTab.AddFolder("Tracking & Avoidance", true)
+				trackingFolder.AddSwitch("Show Task Manager", function(n)
+					if state.rbcCombat and state.rbcCombat.taskPanel then
+						state.rbcCombat.taskPanel.Visible = n
+					end
+				end, "vars", "showtaskmanager")
+				trackingFolder.AddSwitch("Show Movement Path (Blue + Studs)", function(n)
 					if not n and state.pathTracker then
 						state.pathTracker:Clear()
 					end
 				end, "vars", "showpath")
-				trackingFolder.AddButton("Clear Path", function()
-					if state.pathTracker then
-						state.pathTracker:Clear()
+				trackingFolder.AddSwitch("Token Tracking (Name & Lifespan)", function(n)
+					if not n and state.espTracker then
+						state.espTracker:Update()
 					end
-				end, 90)
-				trackingFolder.AddLabel("Cyan: Travel | Green: Farm | Yellow: WalkTo")
+				end, "vars", "tokentracking")
+				trackingFolder.AddSwitch("Mob Tracking (Name & Studs)", function(n)
+					if not n and state.espTracker then
+						state.espTracker:Update()
+					end
+				end, "vars", "mobtracking")
+				trackingFolder.AddSwitch("Obstacle & Mob Avoidance", nil, "vars", "avoidance")
+				trackingFolder.AddButton("Clear Tracking", function()
+					if state.pathTracker then state.pathTracker:Clear() end
+					if state.espTracker then state.espTracker:Clear() end
+				end, 110)
 				trackingFolder.Toggle(true, true)
 
 				local debug_ = controls.debug
