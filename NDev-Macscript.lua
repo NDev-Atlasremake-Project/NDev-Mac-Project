@@ -1354,6 +1354,11 @@ end
 
 state.avoidance = {
 	hazardCount = 0,
+	lastNavTime = 0,
+	navGoal = nil,
+	navWaypoints = nil,
+	lastSide = 1,
+	lastSideTime = 0,
 }
 
 function state.avoidance:GetMobPosition(mob)
@@ -1400,18 +1405,25 @@ function state.avoidance:SegmentBlocked(a, b, hazards, rayParams)
 			return true
 		end
 	end
-	local delta = b - a
-	if delta.Magnitude > 1.5 then
-		local hit = workspace:Raycast(a + Vector3.new(0, 1.5, 0), delta.Unit * math.min(delta.Magnitude, 14), rayParams)
-		if hit and hit.Instance and hit.Instance.CanCollide then
-			return true
+	local delta = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+	local dist = delta.Magnitude
+	if dist > 1.2 then
+		local dir = delta.Unit
+		local right = Vector3.new(-dir.Z, 0, dir.X)
+		local rayLen = math.min(dist, 18)
+		for _, lat in ipairs({ 0, -2.2, 2.2 }) do
+			local origin = a + right * lat + Vector3.new(0, 1.8, 0)
+			local hit = workspace:Raycast(origin, dir * rayLen, rayParams)
+			if hit and hit.Instance and hit.Instance.CanCollide then
+				return true
+			end
 		end
 	end
 	return false
 end
 
 function state.avoidance:SteerGoal(rootPos, goal)
-	if not cfg or not cfg.vars or not cfg.vars.avoidance or typeof(rootPos) ~= "Vector3" or typeof(goal) ~= "Vector3" then
+	if not cfg or not cfg.vars or cfg.vars.avoidance == false or typeof(rootPos) ~= "Vector3" or typeof(goal) ~= "Vector3" then
 		self.hazardCount = 0
 		return goal
 	end
@@ -1428,25 +1440,66 @@ function state.avoidance:SteerGoal(rootPos, goal)
 	if workspace:FindFirstChild("Collectibles") then table.insert(excludes, workspace.Collectibles) end
 	if workspace.CurrentCamera then table.insert(excludes, workspace.CurrentCamera) end
 	if workspace:FindFirstChild("FlowerZones") then table.insert(excludes, workspace.FlowerZones) end
+	if workspace:FindFirstChild("Territories") then table.insert(excludes, workspace.Territories) end
 	rayParams.FilterDescendantsInstances = excludes
 
 	if not self:SegmentBlocked(rootPos, goal, hazards, rayParams) then
 		return goal
 	end
 
+	local now = os.clock()
+	if dist > 8 then
+		if self.navWaypoints and self.navGoal and (self.navGoal - goal).Magnitude < 6 and (now - self.lastNavTime) < 1.2 then
+			for i, wp in ipairs(self.navWaypoints) do
+				local wpFlat = Vector3.new(wp.Position.X - rootPos.X, 0, wp.Position.Z - rootPos.Z).Magnitude
+				if wpFlat > 3.5 then
+					if wp.Action == Enum.PathWaypointAction.Jump then
+						pcall(function() getHumanoid().Jump = true end)
+					end
+					return wp.Position, self.navWaypoints, i
+				end
+			end
+		end
+		if (now - self.lastNavTime) >= 0.45 then
+			self.lastNavTime = now
+			self.navGoal = goal
+			local ok, pfs = pcall(getService, "PathfindingService")
+			if ok and pfs then
+				local navPath = pfs:CreatePath({ AgentRadius = 2.5, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 6 })
+				local computed = pcall(function() navPath:ComputeAsync(rootPos, goal) end)
+				if computed and navPath.Status == Enum.PathStatus.Success then
+					local wps = navPath:GetWaypoints()
+					if wps and #wps >= 2 then
+						self.navWaypoints = wps
+						for i = 2, #wps do
+							local wp = wps[i]
+							if Vector3.new(wp.Position.X - rootPos.X, 0, wp.Position.Z - rootPos.Z).Magnitude > 3.5 then
+								if wp.Action == Enum.PathWaypointAction.Jump then
+									pcall(function() getHumanoid().Jump = true end)
+								end
+								return wp.Position, wps, i
+							end
+						end
+					end
+				end
+			end
+			self.navWaypoints = nil
+		end
+	end
+
 	local forward = delta.Unit
 	local right = Vector3.new(-forward.Z, 0, forward.X)
 	local stepDist = math.min(dist, 16)
-	local candidates = {
-		rootPos + (forward * 0.6 + right * 0.8).Unit * stepDist,
-		rootPos + (forward * 0.6 - right * 0.8).Unit * stepDist,
-		rootPos + right * 12,
-		rootPos - right * 12,
-	}
-	for _, cand in ipairs(candidates) do
-		local adjusted = Vector3.new(cand.X, goal.Y, cand.Z)
-		if not self:SegmentBlocked(rootPos, adjusted, hazards, rayParams) then
-			return adjusted
+	local side = (now - self.lastSideTime) < 2.5 and self.lastSide or 1
+	local angles = side == 1 and { 35, 65, 95, -35, -65, -95, 125, -125 } or { -35, -65, -95, 35, 65, 95, -125, 125 }
+	for _, deg in ipairs(angles) do
+		local rad = math.rad(deg)
+		local steerDir = (forward * math.cos(rad) + right * math.sin(rad)).Unit
+		local cand = Vector3.new(rootPos.X + steerDir.X * stepDist, goal.Y, rootPos.Z + steerDir.Z * stepDist)
+		if not self:SegmentBlocked(rootPos, cand, hazards, rayParams) then
+			self.lastSide = deg >= 0 and 1 or -1
+			self.lastSideTime = now
+			return cand
 		end
 	end
 	return goal
@@ -1541,7 +1594,8 @@ function state.espTracker:Update()
 			bb.Parent = tag
 			local lbl = Instance.new("TextLabel")
 			lbl.Name = "Label"
-			lbl.BackgroundTransparency = 1
+			lbl.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
+			lbl.BackgroundTransparency = 0.3
 			lbl.Size = UDim2.fromScale(1, 1)
 			lbl.Font = Enum.Font.Code
 			lbl.TextSize = 12
@@ -1556,17 +1610,24 @@ function state.espTracker:Update()
 	end
 
 	if showTokens and tracked then
+		tracked.tokenTimes = tracked.tokenTimes or setmetatable({}, { __mode = "k" })
+		local seen = {}
 		local function renderToken(tok)
-			if typeof(tok) == "Instance" and tok.Parent and tok:IsA("BasePart") then
+			if typeof(tok) == "Instance" and tok.Parent and tok:IsA("BasePart") and not seen[tok] then
+				seen[tok] = true
 				local dist = (tok.Position - root.Position).Magnitude
-				if dist <= 110 then
-					local born = tracked.tokenTimes and tracked.tokenTimes[tok] or now
-					local age = now - born
+				if dist <= 120 then
+					if not tracked.tokenTimes[tok] then tracked.tokenTimes[tok] = now end
+					local age = now - tracked.tokenTimes[tok]
 					local remain = math.max(0, 15 - age)
 					local label = string.format("%s\n%.1fs", self:GetTokenName(tok), remain)
-					setTag(tok.Position, label, Color3.fromRGB(255, 240, 130), 2.3)
+					setTag(tok.Position, label, Color3.fromRGB(255, 240, 130), 2.4)
 				end
 			end
+		end
+		local collectibles = workspace:FindFirstChild("Collectibles")
+		if collectibles then
+			for _, tok in ipairs(collectibles:GetChildren()) do renderToken(tok) end
 		end
 		if tracked.tokens then
 			for tok in pairs(tracked.tokens) do renderToken(tok) end
@@ -1576,15 +1637,26 @@ function state.espTracker:Update()
 		end
 	end
 
-	if showMobs and tracked and tracked.mobs then
-		for mob in pairs(tracked.mobs) do
-			local pos = state.avoidance:GetMobPosition(mob)
-			if pos then
-				local dist = (pos - root.Position).Magnitude
-				if dist <= 160 then
-					setTag(pos, string.format("[MOB] %s\n%.0f studs", mob.Name, dist), Color3.fromRGB(255, 95, 95), 3.4)
+	if showMobs then
+		local seenMobs = {}
+		local function renderMob(mob)
+			if typeof(mob) == "Instance" and mob.Parent and not seenMobs[mob] then
+				seenMobs[mob] = true
+				local pos = state.avoidance:GetMobPosition(mob)
+				if pos then
+					local dist = (pos - root.Position).Magnitude
+					if dist <= 160 then
+						setTag(pos, string.format("[MOB] %s\n%.0f studs", mob.Name, dist), Color3.fromRGB(255, 95, 95), 3.6)
+					end
 				end
 			end
+		end
+		local monsters = workspace:FindFirstChild("Monsters")
+		if monsters then
+			for _, mob in ipairs(monsters:GetChildren()) do renderMob(mob) end
+		end
+		if tracked and tracked.mobs then
+			for mob in pairs(tracked.mobs) do renderMob(mob) end
 		end
 	end
 
@@ -9148,11 +9220,20 @@ local function walkTo(target, timeout, range)
 		end
 	end
 
+	local navWps, navIdx
 	if state and state.avoidance then
-		target = state.avoidance:SteerGoal(getRootPart().Position, target)
+		target, navWps, navIdx = state.avoidance:SteerGoal(getRootPart().Position, target)
 	end
 	if state and state.pathTracker then
-		pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }) end)
+		pcall(function()
+			if navWps and navIdx then
+				local pts = { getRootPart().Position }
+				for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
+				state.pathTracker:DrawPoints(pts)
+			else
+				state.pathTracker:DrawPoints({ getRootPart().Position, target })
+			end
+		end)
 	end
 	getHumanoid():MoveTo(target)
 	local now, finished = os.clock()
@@ -9376,7 +9457,18 @@ do
 					stuckTime = 0
 				else
 					stuckTime += RunService.Heartbeat:Wait()
-					if stuckTime > 0.1 then
+					if stuckTime > 0.25 and stuckTime < 0.6 then
+						pcall(function()
+							getHumanoid().Jump = true
+							if state and state.avoidance then
+								local steered = state.avoidance:SteerGoal(getRootPart().Position, waypoint.Position)
+								getHumanoid():MoveTo(steered)
+								if state.pathTracker then
+									state.pathTracker:DrawPoints({ getRootPart().Position, steered })
+								end
+							end
+						end)
+					elseif stuckTime > 1.0 then
 						stopMovement()
 						return
 					end
@@ -53851,11 +53943,20 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
                 local mobs = options.rbc and combat:Mobs(currentField, root.Position) or {}
                 if combat:Safe(ahead, root.Position, currentField, mobs, nil, options) then goal = ahead end
             end
+            local navWps, navIdx
             if state and state.avoidance then
-                goal = state.avoidance:SteerGoal(root.Position, goal)
+                goal, navWps, navIdx = state.avoidance:SteerGoal(root.Position, goal)
             end
             if state and state.pathTracker then
-                pcall(function() state.pathTracker:DrawPoints({ root.Position, goal }) end)
+                pcall(function()
+                    if navWps and navIdx then
+                        local pts = { root.Position }
+                        for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
+                        state.pathTracker:DrawPoints(pts)
+                    else
+                        state.pathTracker:DrawPoints({ root.Position, goal })
+                    end
+                end)
             end
             humanoid:MoveTo(goal)
             return true
@@ -55579,11 +55680,20 @@ end
 						local travelTime = distance / getHumanoid().WalkSpeed
 						nextMoveTime = os.clock() + math.max(0, math.min(1, travelTime) - 0.15)
 						state.rbcCombat.intent, state.rbcCombat.intentTime = "Farming flowers", os.clock()
+						local navWps, navIdx
 						if state and state.avoidance then
-							target = state.avoidance:SteerGoal(getRootPart().Position, target)
+							target, navWps, navIdx = state.avoidance:SteerGoal(getRootPart().Position, target)
 						end
 						if state and state.pathTracker then
-							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }) end)
+							pcall(function()
+								if navWps and navIdx then
+									local pts = { getRootPart().Position }
+									for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
+									state.pathTracker:DrawPoints(pts)
+								else
+									state.pathTracker:DrawPoints({ getRootPart().Position, target })
+								end
+							end)
 						end
 						getHumanoid():MoveTo(target)
 						if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, target) end
@@ -72691,6 +72801,11 @@ more accurate dodging]],
 				cfg.rbc.qolpuffalerts = false
 				cfg.rbc.qolpuffhighlight = false
 				cfg.rbc.autoglitter = false
+				if cfg.vars.showpath == nil then cfg.vars.showpath = true end
+				if cfg.vars.showtaskmanager == nil then cfg.vars.showtaskmanager = true end
+				if cfg.vars.tokentracking == nil then cfg.vars.tokentracking = true end
+				if cfg.vars.mobtracking == nil then cfg.vars.mobtracking = true end
+				if cfg.vars.avoidance == nil then cfg.vars.avoidance = true end
 				local testTab = controls.test
 				local trackingFolder = testTab.AddFolder("Tracking & Avoidance", true)
 				trackingFolder.AddSwitch("Show Task Manager", function(n)
