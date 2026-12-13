@@ -6625,6 +6625,7 @@ do
 		webhook = ui.AddTab("Webhook", "rbxassetid://10723426722", true),
 		config = ui.AddTab("Config", "rbxassetid://10734950309", true),
 		debug = ui.AddTab("Debug", "rbxassetid://10709782845", true),
+		test = ui.AddTab("Test", "rbxassetid://10709782845", true),
 	}
 
 	currentField = nil
@@ -72115,12 +72116,6 @@ more accurate dodging]],
 					setJumpPaths(n)
 				end, "vars", "jumpshortcuts")
 
-				Movement.AddSwitch("Show Movement Path", function(n)
-					if not n and state.pathTracker then
-						state.pathTracker:Clear()
-					end
-				end, "vars", "showpath")
-
 				controls["Use Red Cannon"] = cannonSwitch
 				Movement.AddLabel("If your character is sliding or stuck on ledges change it")
 				Movement.Toggle(true, true)
@@ -72310,6 +72305,21 @@ more accurate dodging]],
 				cfg.rbc.qolpuffalerts = false
 				cfg.rbc.qolpuffhighlight = false
 				cfg.rbc.autoglitter = false
+				local testTab = controls.test
+				local trackingFolder = testTab.AddFolder("Movement Tracking", true)
+				trackingFolder.AddSwitch("Show Movement Path", function(n)
+					if not n and state.pathTracker then
+						state.pathTracker:Clear()
+					end
+				end, "vars", "showpath")
+				trackingFolder.AddButton("Clear Path", function()
+					if state.pathTracker then
+						state.pathTracker:Clear()
+					end
+				end, 90)
+				trackingFolder.AddLabel("Cyan: Travel | Green: Farm | Yellow: WalkTo")
+				trackingFolder.Toggle(true, true)
+
 				local debug_ = controls.debug
 				local Debug = debug_.AddFolder("Debug")
 				local appearance = debug_.AddFolder("GUI Colors and Outlines", true)
