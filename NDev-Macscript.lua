@@ -196,11 +196,6 @@ local cfg = {
 		tweenspeed = 6,
 		jumpshortcuts = false,
 		cannon = false,
-		showpath = true,
-		showtaskmanager = true,
-		tokentracking = true,
-		mobtracking = true,
-		avoidance = true,
 	},
 	autofarm = {
 		enabled = false,
@@ -1225,458 +1220,7 @@ httprequest = function(requestOptions, v25)
 	end
 end
 
-state.pathTracker = {
-	folder = nil,
-	currentDist = 0,
-	currentTarget = nil,
-}
-
-function state.pathTracker:Clear()
-	self.currentDist = 0
-	self.currentTarget = nil
-	if self.folder and self.folder.Parent then
-		self.folder:ClearAllChildren()
-	end
-end
-
-function state.pathTracker:DrawPoints(points, _color)
-	if not cfg or not cfg.vars or not cfg.vars.showpath or type(points) ~= "table" or #points < 2 then
-		self:Clear()
-		return
-	end
-	local cam = workspace.CurrentCamera
-	if not cam then
-		return
-	end
-	if not self.folder or not self.folder.Parent then
-		local existing = cam:FindFirstChild("NDevPathTracker")
-		if existing then
-			existing:Destroy()
-		end
-		local folder = Instance.new("Folder")
-		folder.Name = "NDevPathTracker"
-		folder.Parent = cam
-		self.folder = folder
-	end
-	local segColor = Color3.fromRGB(0, 220, 255)
-	local index = 0
-	local totalDist = 0
-	local lastPoint = nil
-	for i = 1, #points - 1 do
-		local a = points[i]
-		local b = points[i + 1]
-		if typeof(a) == "Vector3" and typeof(b) == "Vector3" then
-			local delta = b - a
-			local dist = delta.Magnitude
-			if dist > 0.4 then
-				totalDist += dist
-				lastPoint = b
-				index += 1
-				local part = self.folder:FindFirstChild(tostring(index))
-				if not part then
-					part = Instance.new("Part")
-					part.Name = tostring(index)
-					part.Anchored = true
-					part.CanCollide = false
-					part.CanTouch = false
-					part.CanQuery = false
-					part.Material = Enum.Material.Neon
-					part.CastShadow = false
-					part.Parent = self.folder
-				end
-				part.Color = segColor
-				part.Size = Vector3.new(0.18, 0.18, dist)
-				local line = part:FindFirstChild("BeamLine")
-				if not line then
-					line = Instance.new("LineHandleAdornment")
-					line.Name = "BeamLine"
-					line.Adornee = part
-					line.AlwaysOnTop = true
-					line.ZIndex = 10
-					line.Thickness = 3
-					line.Parent = part
-				end
-				line.Color3 = segColor
-				line.Length = dist
-				line.CFrame = CFrame.new(0, 0, dist * 0.5)
-				part.CFrame = CFrame.lookAt((a + b) * 0.5, b)
-			end
-		end
-	end
-	self.currentDist = totalDist
-	self.currentTarget = lastPoint
-	local studMarker = self.folder:FindFirstChild("StudMarker")
-	if lastPoint and totalDist > 0.5 then
-		if not studMarker then
-			studMarker = Instance.new("Part")
-			studMarker.Name = "StudMarker"
-			studMarker.Anchored = true
-			studMarker.CanCollide = false
-			studMarker.CanTouch = false
-			studMarker.CanQuery = false
-			studMarker.Transparency = 1
-			studMarker.Size = Vector3.new(0.2, 0.2, 0.2)
-			studMarker.Parent = self.folder
-			local bb = Instance.new("BillboardGui")
-			bb.Name = "StudGui"
-			bb.AlwaysOnTop = true
-			bb.Size = UDim2.fromOffset(110, 24)
-			bb.StudsOffset = Vector3.new(0, 2.2, 0)
-			bb.Parent = studMarker
-			local lbl = Instance.new("TextLabel")
-			lbl.Name = "Label"
-			lbl.BackgroundColor3 = Color3.fromRGB(16, 24, 34)
-			lbl.BackgroundTransparency = 0.25
-			lbl.Size = UDim2.fromScale(1, 1)
-			lbl.Font = Enum.Font.Code
-			lbl.TextSize = 13
-			lbl.TextColor3 = Color3.fromRGB(110, 235, 255)
-			lbl.TextStrokeTransparency = 0.2
-			lbl.Parent = bb
-		end
-		studMarker.Position = lastPoint
-		local bb = studMarker:FindFirstChild("StudGui")
-		if bb and bb:FindFirstChild("Label") then
-			bb.Label.Text = string.format("%.1f studs", totalDist)
-		end
-	elseif studMarker then
-		studMarker:Destroy()
-	end
-	for _, child in ipairs(self.folder:GetChildren()) do
-		if child.Name ~= "StudMarker" then
-			local num = tonumber(child.Name)
-			if num and num > index then
-				child:Destroy()
-			end
-		end
-	end
-end
-
-state.avoidance = {
-	hazardCount = 0,
-	lastNavTime = 0,
-	navGoal = nil,
-	navWaypoints = nil,
-	lastSide = 1,
-	lastSideTime = 0,
-}
-
-function state.avoidance:GetMobPosition(mob)
-	if not mob or not mob.Parent then return nil end
-	if mob:IsA("BasePart") then return mob.Position end
-	local hrp = mob:FindFirstChild("HumanoidRootPart") or mob:FindFirstChild("Head") or mob.PrimaryPart
-	if hrp and hrp:IsA("BasePart") then return hrp.Position end
-	local part = mob:FindFirstChildWhichIsA("BasePart")
-	return part and part.Position or nil
-end
-
-function state.avoidance:GetHazards(rootPos)
-	local hazards = {}
-	if tracked and tracked.mobs then
-		for mob in pairs(tracked.mobs) do
-			local pos = self:GetMobPosition(mob)
-			if pos and (Vector3.new(pos.X - rootPos.X, 0, pos.Z - rootPos.Z)).Magnitude <= 45 then
-				table.insert(hazards, { pos = pos, radius = 12, name = mob.Name })
-			end
-		end
-	end
-	if tracked and tracked.avoid then
-		for obj, radius in pairs(tracked.avoid) do
-			local pos = typeof(obj) == "Vector3" and obj or (typeof(obj) == "Instance" and obj:IsA("BasePart") and obj.Position)
-			if pos and (Vector3.new(pos.X - rootPos.X, 0, pos.Z - rootPos.Z)).Magnitude <= 45 then
-				table.insert(hazards, { pos = pos, radius = tonumber(radius) or 10, name = "Hazard" })
-			end
-		end
-	end
-	self.hazardCount = #hazards
-	return hazards
-end
-
-function state.avoidance:SegmentBlocked(a, b, hazards, rayParams)
-	local flatA = Vector3.new(a.X, 0, a.Z)
-	local flatB = Vector3.new(b.X, 0, b.Z)
-	local ab = flatB - flatA
-	local lenSq = ab:Dot(ab)
-	for _, h in ipairs(hazards) do
-		local flatH = Vector3.new(h.pos.X, 0, h.pos.Z)
-		local t = lenSq > 0.01 and math.clamp((flatH - flatA):Dot(ab) / lenSq, 0, 1) or 0
-		local closest = flatA + ab * t
-		if (closest - flatH).Magnitude < h.radius then
-			return true
-		end
-	end
-	local delta = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
-	local dist = delta.Magnitude
-	if dist > 1.2 then
-		local dir = delta.Unit
-		local right = Vector3.new(-dir.Z, 0, dir.X)
-		local rayLen = math.min(dist, 18)
-		for _, lat in ipairs({ 0, -2.2, 2.2 }) do
-			local origin = a + right * lat + Vector3.new(0, 1.8, 0)
-			local hit = workspace:Raycast(origin, dir * rayLen, rayParams)
-			if hit and hit.Instance and hit.Instance.CanCollide then
-				return true
-			end
-		end
-	end
-	return false
-end
-
-function state.avoidance:SteerGoal(rootPos, goal)
-	if not cfg or not cfg.vars or cfg.vars.avoidance == false or typeof(rootPos) ~= "Vector3" or typeof(goal) ~= "Vector3" then
-		self.hazardCount = 0
-		return goal
-	end
-	local hazards = self:GetHazards(rootPos)
-	local delta = Vector3.new(goal.X - rootPos.X, 0, goal.Z - rootPos.Z)
-	local dist = delta.Magnitude
-	if dist < 1.5 then
-		return goal
-	end
-	local rayParams = RaycastParams.new()
-	rayParams.FilterType = Enum.RaycastFilterType.Exclude
-	local excludes = {}
-	if localPlayer.Character then table.insert(excludes, localPlayer.Character) end
-	if workspace:FindFirstChild("Collectibles") then table.insert(excludes, workspace.Collectibles) end
-	if workspace.CurrentCamera then table.insert(excludes, workspace.CurrentCamera) end
-	if workspace:FindFirstChild("FlowerZones") then table.insert(excludes, workspace.FlowerZones) end
-	if workspace:FindFirstChild("Territories") then table.insert(excludes, workspace.Territories) end
-	rayParams.FilterDescendantsInstances = excludes
-
-	if not self:SegmentBlocked(rootPos, goal, hazards, rayParams) then
-		return goal
-	end
-
-	local now = os.clock()
-	if dist > 8 then
-		if self.navWaypoints and self.navGoal and (self.navGoal - goal).Magnitude < 6 and (now - self.lastNavTime) < 1.2 then
-			for i, wp in ipairs(self.navWaypoints) do
-				local wpFlat = Vector3.new(wp.Position.X - rootPos.X, 0, wp.Position.Z - rootPos.Z).Magnitude
-				if wpFlat > 3.5 then
-					if wp.Action == Enum.PathWaypointAction.Jump then
-						pcall(function() getHumanoid().Jump = true end)
-					end
-					return wp.Position, self.navWaypoints, i
-				end
-			end
-		end
-		if (now - self.lastNavTime) >= 0.45 then
-			self.lastNavTime = now
-			self.navGoal = goal
-			local ok, pfs = pcall(getService, "PathfindingService")
-			if ok and pfs then
-				local navPath = pfs:CreatePath({ AgentRadius = 2.5, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 6 })
-				local computed = pcall(function() navPath:ComputeAsync(rootPos, goal) end)
-				if computed and navPath.Status == Enum.PathStatus.Success then
-					local wps = navPath:GetWaypoints()
-					if wps and #wps >= 2 then
-						self.navWaypoints = wps
-						for i = 2, #wps do
-							local wp = wps[i]
-							if Vector3.new(wp.Position.X - rootPos.X, 0, wp.Position.Z - rootPos.Z).Magnitude > 3.5 then
-								if wp.Action == Enum.PathWaypointAction.Jump then
-									pcall(function() getHumanoid().Jump = true end)
-								end
-								return wp.Position, wps, i
-							end
-						end
-					end
-				end
-			end
-			self.navWaypoints = nil
-		end
-	end
-
-	local forward = delta.Unit
-	local right = Vector3.new(-forward.Z, 0, forward.X)
-	local stepDist = math.min(dist, 16)
-	local side = (now - self.lastSideTime) < 2.5 and self.lastSide or 1
-	local angles = side == 1 and { 35, 65, 95, -35, -65, -95, 125, -125 } or { -35, -65, -95, 35, 65, 95, -125, 125 }
-	for _, deg in ipairs(angles) do
-		local rad = math.rad(deg)
-		local steerDir = (forward * math.cos(rad) + right * math.sin(rad)).Unit
-		local cand = Vector3.new(rootPos.X + steerDir.X * stepDist, goal.Y, rootPos.Z + steerDir.Z * stepDist)
-		if not self:SegmentBlocked(rootPos, cand, hazards, rayParams) then
-			self.lastSide = deg >= 0 and 1 or -1
-			self.lastSideTime = now
-			return cand
-		end
-	end
-	return goal
-end
-
-state.espTracker = {
-	folder = nil,
-	tokenNames = {
-		["1629547638"] = "Token Link",
-		["1629649299"] = "Focus",
-		["1472256444"] = "Baby Love",
-		["4097473201"] = "Dark Heat",
-		["253828517"] = "Melody",
-		["4528208186"] = "Flame Fuel",
-		["8173559749"] = "Precision",
-		["1442859163"] = "Red Boost",
-		["1442863423"] = "Blue Boost",
-		["65867881"] = "Haste",
-		["1472135114"] = "Honey",
-		["1471882621"] = "Red Bomb",
-		["1471882277"] = "Blue Bomb",
-		["1471881961"] = "Buzz Bomb",
-		["1472425802"] = "Inspire",
-		["2000457501"] = "Bear Morph",
-		["1104415222"] = "Scratch",
-		["2319083910"] = "Mark",
-		["1674871631"] = "Pollen",
-		["5877939956"] = "Tornado",
-		["6077288982"] = "Duped/Gummy",
-	},
-}
-
-function state.espTracker:Clear()
-	if self.folder and self.folder.Parent then
-		self.folder:ClearAllChildren()
-	end
-end
-
-function state.espTracker:GetTokenName(token)
-	local tex = ""
-	pcall(function()
-		local decal = token:FindFirstChild("FrontDecal")
-		if decal then tex = tostring(decal.Texture) end
-	end)
-	local id = string.match(tex, "%d+")
-	if id and self.tokenNames[id] then
-		return self.tokenNames[id]
-	end
-	return id and ("Token #" .. id) or "Token"
-end
-
-function state.espTracker:Update()
-	local showTokens = cfg and cfg.vars and cfg.vars.tokentracking
-	local showMobs = cfg and cfg.vars and cfg.vars.mobtracking
-	if not showTokens and not showMobs then
-		self:Clear()
-		return
-	end
-	local cam = workspace.CurrentCamera
-	local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
-	if not cam or not root then
-		return
-	end
-	if not self.folder or not self.folder.Parent then
-		local existing = cam:FindFirstChild("NDevEspTracker")
-		if existing then existing:Destroy() end
-		local folder = Instance.new("Folder")
-		folder.Name = "NDevEspTracker"
-		folder.Parent = cam
-		self.folder = folder
-	end
-
-	local poolIndex = 0
-	local now = os.clock()
-	local function setTag(pos, text, color, offsetY)
-		poolIndex += 1
-		local tag = self.folder:FindFirstChild(tostring(poolIndex))
-		if not tag then
-			tag = Instance.new("Part")
-			tag.Name = tostring(poolIndex)
-			tag.Anchored = true
-			tag.CanCollide = false
-			tag.CanTouch = false
-			tag.CanQuery = false
-			tag.Transparency = 1
-			tag.Size = Vector3.new(0.2, 0.2, 0.2)
-			tag.Parent = self.folder
-			local bb = Instance.new("BillboardGui")
-			bb.Name = "Gui"
-			bb.Adornee = tag
-			bb.AlwaysOnTop = true
-			bb.Size = UDim2.fromOffset(140, 32)
-			bb.Parent = tag
-			local lbl = Instance.new("TextLabel")
-			lbl.Name = "Label"
-			lbl.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
-			lbl.BackgroundTransparency = 0.3
-			lbl.Size = UDim2.fromScale(1, 1)
-			lbl.Font = Enum.Font.Code
-			lbl.TextSize = 12
-			lbl.TextStrokeTransparency = 0.2
-			lbl.Parent = bb
-		end
-		tag.Position = pos
-		local bb = tag:FindFirstChild("Gui")
-		local lbl = bb and bb:FindFirstChild("Label")
-		if bb and lbl then
-			bb.Adornee = tag
-			bb.StudsOffset = Vector3.new(0, offsetY or 2.2, 0)
-			lbl.TextColor3 = color
-			lbl.Text = text
-		end
-	end
-
-	if showTokens and tracked then
-		tracked.tokenTimes = tracked.tokenTimes or setmetatable({}, { __mode = "k" })
-		local seen = {}
-		local function renderToken(tok)
-			if typeof(tok) == "Instance" and tok.Parent and tok:IsA("BasePart") and not seen[tok] then
-				seen[tok] = true
-				local dist = (tok.Position - root.Position).Magnitude
-				if dist <= 120 then
-					if not tracked.tokenTimes[tok] then tracked.tokenTimes[tok] = now end
-					local age = now - tracked.tokenTimes[tok]
-					local remain = math.max(0, 15 - age)
-					local label = string.format("%s\n%.1fs", self:GetTokenName(tok), remain)
-					setTag(tok.Position, label, Color3.fromRGB(255, 240, 130), 2.4)
-				end
-			end
-		end
-		local collectibles = workspace:FindFirstChild("Collectibles")
-		if collectibles then
-			for _, tok in ipairs(collectibles:GetChildren()) do renderToken(tok) end
-		end
-		if tracked.tokens then
-			for tok in pairs(tracked.tokens) do renderToken(tok) end
-		end
-		if tracked.tokenlink then
-			for tok in pairs(tracked.tokenlink) do renderToken(tok) end
-		end
-	end
-
-	if showMobs then
-		local seenMobs = {}
-		local function renderMob(mob)
-			if typeof(mob) == "Instance" and mob.Parent and not seenMobs[mob] then
-				seenMobs[mob] = true
-				local pos = state.avoidance:GetMobPosition(mob)
-				if pos then
-					local dist = (pos - root.Position).Magnitude
-					if dist <= 160 then
-						setTag(pos, string.format("[MOB] %s\n%.0f studs", mob.Name, dist), Color3.fromRGB(255, 95, 95), 3.6)
-					end
-				end
-			end
-		end
-		local monsters = workspace:FindFirstChild("Monsters")
-		if monsters then
-			for _, mob in ipairs(monsters:GetChildren()) do renderMob(mob) end
-		end
-		if tracked and tracked.mobs then
-			for mob in pairs(tracked.mobs) do renderMob(mob) end
-		end
-	end
-
-	for _, child in ipairs(self.folder:GetChildren()) do
-		local num = tonumber(child.Name)
-		if num and num > poolIndex then
-			child:Destroy()
-		end
-	end
-end
-
 stopMovement = function()
-	if state and state.pathTracker then
-		pcall(function() state.pathTracker:Clear() end)
-	end
 	local humanoid = getHumanoid()
 
 	if humanoid.health ~= 0 then
@@ -6998,8 +6542,8 @@ do
 		rbc = ui.AddTab("RBC", "http://www.roblox.com/asset/?id=113324128574355", true),
 		webhook = ui.AddTab("Webhook", "rbxassetid://10723426722", true),
 		config = ui.AddTab("Config", "rbxassetid://10734950309", true),
+		progression = ui.AddTab("Progression", "rbxassetid://10709782845", true),
 		debug = ui.AddTab("Debug", "rbxassetid://10709782845", true),
-		test = ui.AddTab("Test", "rbxassetid://10709782845", true),
 	}
 
 	currentField = nil
@@ -7446,9 +6990,7 @@ do
 			state.fasttween = nil
 		end
 
-		tracked.tokenTimes = tracked.tokenTimes or setmetatable({}, { __mode = "k" })
 		connections:Add("collectibles", workspace.Collectibles.ChildAdded:Connect(function(n)
-			tracked.tokenTimes[n] = os.clock()
 			local u = n.FrontDecal.Texture
 
 			if cfg.detected.fastraretween and not state.stop and not state.fasttween and not state.stopfasttween and (state.rares[string.match(u, "%d+")] or state.rares.Sticker and n:FindFirstChild("Spots")) then
@@ -7463,7 +7005,6 @@ do
 		connections:Add("collectibles2", workspace.Collectibles.ChildRemoved:Connect(function(n)
 			tracked.tokenlink[n] = nil
 			tracked.tokens[n] = nil
-			if tracked.tokenTimes then tracked.tokenTimes[n] = nil end
 		end))
 	end
 
@@ -9225,21 +8766,6 @@ local function walkTo(target, timeout, range)
 		end
 	end
 
-	local navWps, navIdx
-	if state and state.avoidance then
-		target, navWps, navIdx = state.avoidance:SteerGoal(getRootPart().Position, target)
-	end
-	if state and state.pathTracker then
-		pcall(function()
-			if navWps and navIdx then
-				local pts = { getRootPart().Position }
-				for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
-				state.pathTracker:DrawPoints(pts)
-			else
-				state.pathTracker:DrawPoints({ getRootPart().Position, target })
-			end
-		end)
-	end
 	getHumanoid():MoveTo(target)
 	local now, finished = os.clock()
 
@@ -9350,7 +8876,7 @@ local function setJumpPaths(enable)
 	end
 end
 
-local tweenTo, travelTo
+local tweenTo
 local goTo, goToField, pickBoostedField, tokenFilter, memoryMatch, handleAmuletPopup, autoStarAmulet, autoMoonAmulet, skipDialog
 local closePopups, claimHive, autoGiftedBasic, autoMutations, autoRoyalJelly, reportStatus, useToyTimed, farmState, nextMoveTime, tokenPriority
 local patterns, pickTarget, collectObject, collectTarget, farmStep, walkPattern, farmFor, setFacing, equipAccessory, equipCollector
@@ -9363,10 +8889,74 @@ do
 			error("return", 0)
 		end
 
-		travelTo(position2)
+		local character = localPlayer.Character
+		local rootPart = getRootPart()
+		local humanoid = getHumanoid()
+
+		if not state.bees or not (not not (state.bees >= 15) and distanceTo(locations.GummyBearShop) < 500) then
+			if not skipCaveCheck and state.bees then
+				local raycastParams = RaycastParams.new()
+				raycastParams.FilterDescendantsInstances = { workspace.Cave }
+				raycastParams.FilterType = Enum.RaycastFilterType.Include
+				local toTarget = position2 - rootPart.Position
+
+				if workspace:Raycast(rootPart.Position, toTarget.unit * toTarget.magnitude, raycastParams) then
+					tweenTo(workspace.FlowerZones[state.bees >= 25 and "Mountain Top Field" or "Spider Field"].Position + Vector3.new(0, state.bees >= 25 and -20 or 60, 0), nil, true)
+				end
+			end
+		else
+			getHumanoid().Health = 0
+			localPlayer.CharacterAdded:Wait()
+			task.wait(1)
+			error("return", 0)
+		end
+
+		if cfg.vars.tweenspeed > 40 then
+			cfg.vars.tweenspeed = 40
+		elseif cfg.vars.tweenspeed < 1 then
+			cfg.vars.tweenspeed = 1
+		end
+
+		stopMovement()
+		local maxVelocity = cfg.vars.tweenspeed * 10
+		local travelTime = distanceTo(position2) / maxVelocity
+		local AlignPosition = Instance.new("AlignPosition")
+		AlignPosition.Mode = Enum.PositionAlignmentMode.OneAttachment
+		AlignPosition.Attachment0 = rootPart.RootAttachment
+		AlignPosition.Responsiveness = gentle and 10 or 20
+		AlignPosition.MaxForce = math.huge
+		AlignPosition.MaxVelocity = maxVelocity
+		AlignPosition.Position = position2
+		AlignPosition.Parent = rootPart
+		local AlignOrientation = Instance.new("AlignOrientation")
+		AlignOrientation.Attachment0 = rootPart.RootAttachment
+		AlignOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		AlignOrientation.RigidityEnabled = true
+		AlignOrientation.CFrame = rootPart.CFrame
+		AlignOrientation.Parent = rootPart
+		humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+
+		state.tweennoclip = RunService.PreSimulation:Connect(function()
+			for n, n in ipairs(character:GetDescendants()) do
+				if n:IsA("BasePart") and n.CanCollide then
+					n.CanCollide = false
+				end
+			end
+		end)
+
+		local tweennoclip = state.tweennoclip
+		local now = os.clock()
+
+		while not (tweennoclip ~= state.tweennoclip or not (os.clock() - now < travelTime + 2) or not (os.clock() - now < 30) or not (not not (getHumanoid().Health > 0) and not not (distanceTo(position2) > 4))) do
+			RunService.Heartbeat:Wait()
+		end
+
+		if tweennoclip == state.tweennoclip then
+			stopMovement()
+		end
 	end
 
-	travelTo = function(to, stepLabel)
+	local function travelTo(to, stepLabel)
 		if getHumanoid().Health == 0 then
 			error("return", 0)
 		end
@@ -9388,19 +8978,9 @@ do
 			error("return", 0)
 		end
 
-		for wpIndex, waypoint in ipairs(path) do
+		for _, waypoint in ipairs(path) do
 			if not (not state.break1 and getHumanoid().Health ~= 0) then
 				break
-			end
-
-			if state and state.pathTracker and cfg.vars.showpath then
-				pcall(function()
-					local pts = { getRootPart().Position }
-					for k = wpIndex, #path do
-						table.insert(pts, path[k].Position)
-					end
-					state.pathTracker:DrawPoints(pts, Color3.fromRGB(0, 220, 255))
-				end)
 			end
 
 			if not (waypoint.Label == "" or waypoint.Label == "Jump" or waypoint.Label == "Jump1") then
@@ -9462,18 +9042,7 @@ do
 					stuckTime = 0
 				else
 					stuckTime += RunService.Heartbeat:Wait()
-					if stuckTime > 0.25 and stuckTime < 0.6 then
-						pcall(function()
-							getHumanoid().Jump = true
-							if state and state.avoidance then
-								local steered = state.avoidance:SteerGoal(getRootPart().Position, waypoint.Position)
-								getHumanoid():MoveTo(steered)
-								if state.pathTracker then
-									state.pathTracker:DrawPoints({ getRootPart().Position, steered })
-								end
-							end
-						end)
-					elseif stuckTime > 1.0 then
+					if stuckTime > 0.1 then
 						stopMovement()
 						return
 					end
@@ -44786,7 +44355,7 @@ do
 				local ok, result = pcall(function()
 					if not cfg.amulet.moon4 then
 						ui.Notify("Auto Moon Amulet", "No amulet config set")
-						if controls["Auto Moon Amulet"] then controls["Auto Moon Amulet"].Set(false) end
+						controls["Auto Moon Amulet"].Set(false)
 						finished = true
 						return
 					end
@@ -53624,9 +53193,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				if not (not state.break1 and getHumanoid().Health ~= 0) then
 					break
 				end
-				if state and state.pathTracker then
-					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, waypoint.Position }, Color3.fromRGB(80, 255, 120)) end)
-				end
 				getHumanoid():MoveTo(waypoint.Position)
 
 				while distanceTo(waypoint.Position, true) > 6 do
@@ -53670,9 +53236,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					now2 = os.clock()
 
 					if distanceTo(v132.v.Position, true) > 6 then
-						if state and state.pathTracker then
-							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, v132.v.Position }, Color3.fromRGB(80, 255, 120)) end)
-						end
 						getHumanoid():MoveTo(v132.v.Position)
 					end
 
@@ -53744,9 +53307,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				if not (not state.break1 and getHumanoid().Health ~= 0) then
 					break
 				end
-				if state and state.pathTracker then
-					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, waypoint.Position }, Color3.fromRGB(80, 255, 120)) end)
-				end
 				getHumanoid():MoveTo(waypoint.Position)
 
 				while distanceTo(waypoint.Position, true) > 6 do
@@ -53790,9 +53350,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					now2 = os.clock()
 
 					if distanceTo(v134.v.Position, true) > 6 then
-						if state and state.pathTracker then
-							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, v134.v.Position }, Color3.fromRGB(80, 255, 120)) end)
-						end
 						getHumanoid():MoveTo(v134.v.Position)
 					end
 
@@ -53851,9 +53408,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			local target = distanceTo(vector5) > distanceTo(target2) and vector5 or target2
 
 			if distanceTo(target) > 4 then
-				if state and state.pathTracker then
-					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }, Color3.fromRGB(80, 255, 120)) end)
-				end
 				getHumanoid():MoveTo(target)
 			end
 
@@ -53876,75 +53430,31 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 
 		local function walkOnto(targetObject, trackedKey)
-			if not targetObject then return false end
-			tokenWalk = nil
-			local startTime = os.clock()
-			local standStart = nil
-			local lastMove = 0
+			if distanceTo(targetObject.Position, true) > 4 then
+				getHumanoid():MoveTo(targetObject.Position)
+			end
+
+			local now = os.clock()
 
 			while true do
 				if not RunService.Heartbeat:Wait() then
 					return
-				end
-				if state.stop or getHumanoid().Health <= 0 then
-					break
-				end
-				local alive = (targetObject.Name == true or targetObject.Parent)
-					and (targetObject.Name ~= true or tracked[trackedKey][targetObject.ID])
-				if not alive then
-					break
-				end
-				if targetObject.Name ~= true then
-					local okRot, rot = pcall(function() return targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
-					if okRot and rot and rot < 90 then
+				else
+					if os.clock() - now > 6 or not ((targetObject.Name == true or targetObject.Parent) and (targetObject.Name ~= true or tracked[trackedKey][targetObject.ID]) and (targetObject.Name == true or not (targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation < 90))) then
 						break
 					end
-				elseif targetObject.ChargeStart and os.clock() - targetObject.ChargeStart > 1.05 then
-					break
-				end
-				if os.clock() - startTime > 6 then
-					break
-				end
 
-				local root = getRootPart()
-				local dist = distanceTo(targetObject.Position, true)
-				if dist > 2.8 then
-					standStart = nil
-					if os.clock() - lastMove >= 0.15 then
-						lastMove = os.clock()
-						local goal = targetObject.Position
-						local navWps, navIdx
-						if state and state.avoidance then
-							goal, navWps, navIdx = state.avoidance:SteerGoal(root.Position, goal)
-						end
-						if state and state.pathTracker then
-							pcall(function()
-								if navWps and navIdx then
-									local pts = { root.Position }
-									for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
-									state.pathTracker:DrawPoints(pts)
-								else
-									state.pathTracker:DrawPoints({ root.Position, goal })
-								end
-							end)
-						end
-						getHumanoid():MoveTo(goal)
+					if targetObject.Name ~= true or not targetObject.ChargeStart then
+						continue
 					end
-				else
-					if not standStart then
-						standStart = os.clock()
-						getHumanoid():MoveTo(root.Position)
-					end
-					if os.clock() - standStart >= 1.1 then
+					local chargeStart = targetObject.ChargeStart
+					if os.clock() - chargeStart > 1 then
 						break
 					end
 				end
 			end
 
 			tracked[trackedKey][targetObject] = nil
-			if targetObject.ID then
-				tracked[trackedKey][targetObject.ID] = nil
-			end
 			return true
 		end
 
@@ -53972,10 +53482,10 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
                 }
             end
             -- Check the swept path too, so a fast runner can pass a token between ticks.
-            local crossed = combat:SegmentDistance(point, tokenWalk.previous, root.Position) < 2.5
+            local crossed = combat:SegmentDistance(point, tokenWalk.previous, root.Position) < 4
                 and math.abs(delta.Y) < 6
             tokenWalk.previous = root.Position
-            if distance < 2.2 or crossed or now >= tokenWalk.deadline or delta.Magnitude > 200 then
+            if distance < 4 or crossed or now >= tokenWalk.deadline or delta.Magnitude > 200 then
                 tracked.tokenlink[token], tracked.tokens[token] = nil, nil
                 tokenWalk = nil
                 nextMoveTime = nil
@@ -53989,21 +53499,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
                 local mobs = options.rbc and combat:Mobs(currentField, root.Position) or {}
                 if combat:Safe(ahead, root.Position, currentField, mobs, nil, options) then goal = ahead end
             end
-            local navWps, navIdx
-            if state and state.avoidance then
-                goal, navWps, navIdx = state.avoidance:SteerGoal(root.Position, goal)
-            end
-            if state and state.pathTracker then
-                pcall(function()
-                    if navWps and navIdx then
-                        local pts = { root.Position }
-                        for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
-                        state.pathTracker:DrawPoints(pts)
-                    else
-                        state.pathTracker:DrawPoints({ root.Position, goal })
-                    end
-                end)
-            end
             humanoid:MoveTo(goal)
             return true
         end
@@ -54016,21 +53511,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				local smiley = state.smiley:Find(options)
 				if smiley and state.smiley:Step(options,smiley) then return true end
 			end
-
-            -- Commit to the current in-progress token until collected/expired/unsafe instead of switching mid-walk.
-            if tokenWalk and tokenWalk.token then
-                local currentToken = tokenWalk.token
-                local alive = (currentToken.Name == true or currentToken.Parent)
-                    and (tracked.tokens[currentToken] or tracked.tokenlink[currentToken])
-                    and os.clock() < tokenWalk.deadline
-                local safe = alive and (not options.avoid or isPathClear(currentToken.Position, options.avoid))
-                if safe then
-                    state.rbcCombat:SetIntent("Token", currentToken.Position, options)
-                    if collectToken(currentToken) then return true end
-                else
-                    tokenWalk = nil
-                end
-            end
 
             local targetKind, targetObject
             -- Drain nearby pickups in this tick and immediately issue the next movement.
@@ -54667,7 +54147,6 @@ local qolIcons = {
 			self.upgradePanel=panel("Current RBC Upgrades",UDim2.new(),Vector2.new(),UDim2.new(1,-6,0,40))
 			self.upgradePanel.AutomaticSize=Enum.AutomaticSize.Y; self.upgradePanel.Parent=scroll
 			self.movementPanel=panel("Current Movement",UDim2.new(1,-12,1,-12),Vector2.new(1,1),UDim2.new(0,285,0,82))
-			self.taskPanel=panel("Task Manager",UDim2.new(1,-12,1,-102),Vector2.new(1,1),UDim2.new(0,285,0,96))
 			if not self.i18nHooked then
 				self.i18nHooked=true
 				ui.OnLanguageChange(function()
@@ -54694,26 +54173,7 @@ local qolIcons = {
 		local label=self.intentTime and os.clock()-self.intentTime<3 and ui.Tr(self.intent) or ui.Tr("Travelling / farming")
 		if not root or not humanoid or humanoid.Health<=0 then label=ui.Tr("Waiting for character")
 		elseif self:Flat(humanoid.WalkToPoint-root.Position).Magnitude<1 then label=ui.Tr("At destination: ")..ui.Tr(self.intent or "idle") end
-		if self.upgradePanel and self.upgradePanel.Parent and self.upgradePanel.Parent.Name == "AtlasUpgradeOverlay" then
-			self.upgradePanel.Parent.Visible = cfg and cfg.rbc and cfg.rbc.enabled == true
-		end
-		if self.movementPanel then
-			self.movementPanel.Visible = (cfg and cfg.rbc and cfg.rbc.enabled == true) or (cfg and cfg.vars and cfg.vars.showtaskmanager == true)
-		end
 		self.movementPanel.Text=ui.Tr("MOVING TO: ")..label.."\n"..ui.Tr("Bear morph: ")..ui.Tr(buffs and buffs.Bear and "active" or "inactive")
-		if self.taskPanel then
-			self.taskPanel.Visible = cfg and cfg.vars and cfg.vars.showtaskmanager == true
-			if self.taskPanel.Visible then
-				local taskMode = state.stop and "STOPPED" or (cfg.autofarm and cfg.autofarm.enabled and "Autofarm" or "Idle")
-				local fieldTxt = tostring(currentFieldName or "None")
-				local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.4 and string.format("%.1f studs", state.pathTracker.currentDist) or "0 studs"
-				local avoidCount = state.avoidance and state.avoidance.hazardCount or 0
-				self.taskPanel.Text = string.format("TASK MANAGER\nTask: %s | Field: %s\nTarget: %s (%s)\nAvoid: %d hazards", taskMode, fieldTxt, tostring(self.intent or "idle"), studTxt, avoidCount)
-			end
-		end
-		if state and state.espTracker then
-			pcall(function() state.espTracker:Update() end)
-		end
 	end
 
 	function combat:ApplyTheme()
@@ -55642,9 +55102,6 @@ do
 		end
 		if self:Safe(goal, options) then
 			state.rbcCombat:SetIntent(goal == center and "Smiley" or "Smiley preparation", goal, options)
-			if state and state.pathTracker then
-				pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, goal }, Color3.fromRGB(80, 255, 120)) end)
-			end
 			getHumanoid():MoveTo(goal)
 			if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, goal) end
 			return true
@@ -55726,21 +55183,6 @@ end
 						local travelTime = distance / getHumanoid().WalkSpeed
 						nextMoveTime = os.clock() + math.max(0, math.min(1, travelTime) - 0.15)
 						state.rbcCombat.intent, state.rbcCombat.intentTime = "Farming flowers", os.clock()
-						local navWps, navIdx
-						if state and state.avoidance then
-							target, navWps, navIdx = state.avoidance:SteerGoal(getRootPart().Position, target)
-						end
-						if state and state.pathTracker then
-							pcall(function()
-								if navWps and navIdx then
-									local pts = { getRootPart().Position }
-									for k = navIdx, #navWps do table.insert(pts, navWps[k].Position) end
-									state.pathTracker:DrawPoints(pts)
-								else
-									state.pathTracker:DrawPoints({ getRootPart().Position, target })
-								end
-							end)
-						end
 						getHumanoid():MoveTo(target)
 						if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, target) end
 					else
@@ -56077,7 +55519,7 @@ end
 				controls["Auto RBC Mask"].Set(false)
 
 				if label == "Demon Mask" then
-					if controls["Auto Demon Mask"] then controls["Auto Demon Mask"].Set(false) end
+					controls["Auto Demon Mask"].Set(false)
 				end
 
 				logger.warn(label, "is not owned")
@@ -60948,7 +60390,7 @@ do
 						end
 
 						if not string.find(npc.TextBox.Text, "Hey there") then
-							if controls["Auto Stick Bug"] then controls["Auto Stick Bug"].Set(false) end
+							controls["Auto Stick Bug"].Set(false)
 							skipDialog(npc, true)
 						else
 							local questionBox = localPlayer.PlayerGui.ScreenGui.QuestionBox
@@ -69057,7 +68499,87 @@ do
   end)
  end
 
- function p:StartTreasures() self.treasureQueued=false end
+ function p:StartTreasures()
+  if self.hiddenRouteStarting or self.treasureActive then self:Status("Item route is already running");return end
+  local wasStopped=state.stop==true
+  local resume={}
+  threads:Cancel("Hidden Item Route")
+  self.hiddenRouteStarting=true
+  local paused={"Autofarm","fasttween","Auto Moon Amulet","Auto Star Amulet","Auto Royal Jelly","Auto Gifted Basic","Auto Mutations"}
+  for _,name in ipairs(paused) do
+   if threads:Get(name) then
+    threads:Cancel(name)
+    if name=="Autofarm" or name=="fasttween" then resume[name]=true
+    elseif controls[name] then controls[name].Set(false) end
+   end
+  end
+  -- Hive and amulet actions can also be running inside the idle progression task.
+  local owners={self.worker,state.amuletProgression and state.amuletProgression.worker}
+  for _,owner in pairs(owners) do
+   if owner and owner~=coroutine.running() then
+    local found=false
+    for key,worker in pairs(threads.list) do
+     if worker==owner then threads:Cancel(key);found=true;break end
+    end
+    if not found then pcall(function() task.cancel(owner) end) end
+   end
+  end
+  if self.treasureActive then self:FinishTreasureRoute() end
+  if state.amuletProgression then state.amuletProgression.busy=false;state.amuletProgression.worker=nil end
+  self.busy=true
+  self.hiveWork=false
+  self.cancelTreasures=false
+  self.treasureQueued=false
+  state.fasttween=nil
+  state.stop=nil
+  if controls["Stop Everything"] then controls["Stop Everything"].Set(false) end
+  local root,humanoid=self:TreasureCharacter()
+  if root and humanoid then
+   stopMovement()
+   for _,object in ipairs(root:GetChildren()) do
+    if object:IsA("AlignPosition") or object:IsA("AlignOrientation") then object:Destroy() end
+   end
+  end
+  if state.tweennoclip then state.tweennoclip:Disconnect();state.tweennoclip=nil end
+  self:Status("Starting item route at tween speed 40")
+  threads:Add("Hidden Item Route",function()
+   task.wait()
+   self.worker=coroutine.running()
+   local ok,err=pcall(function()
+    for attempt=1,4 do
+     local deadline=os.clock()+30
+     repeat
+      if state.stop or self.cancelTreasures then return end
+      local characterRoot,humanoid=self:TreasureCharacter()
+      if characterRoot and humanoid and humanoid.Health>0 then break end
+      self:Status("Item route: waiting for your character to respawn")
+      task.wait(0.1)
+     until os.clock()>=deadline
+     local before,humanoid=self:TreasureCharacter()
+     if not before or not humanoid or humanoid.Health<=0 then self:Status("Character is not ready. Press Start after respawning.");return end
+     self:CollectTreasures()
+     if state.stop or self.cancelTreasures then return end
+     if self:TreasureCharacter()==before and humanoid.Health>0 then return end
+    end
+   end)
+   self:FinishTreasureRoute()
+   self.busy,self.worker,self.hiddenRouteStarting=false,nil,false
+   threads.list["Hidden Item Route"]=nil
+   if not ok then self:Status("Item route stopped: "..tostring(err));logger.warn(err) end
+   if wasStopped then
+    if controls["Stop Everything"] then controls["Stop Everything"].Set(true) else state.stop=true end
+   end
+   self:StartProgressionIdle()
+   if not state.stop then
+    for name in pairs(resume) do
+     local control=controls[name=="fasttween" and "Run without autofarm" or name]
+     if name~="Autofarm" and control then control.Set(true) end
+    end
+    if cfg.autofarm.enabled and not threads:Get("Autofarm") then threads:Add("Autofarm",autofarmLoop) end
+   end
+  end)
+  self.worker=threads:Get("Hidden Item Route")
+ end
 
  function p:CancelTreasureRoute()
   self.cancelTreasures=true
@@ -69066,7 +68588,124 @@ do
   self:Status("Hidden item route cancelled")
  end
 
- function p:CollectTreasures() self.treasureQueued=false end
+ function p:CollectTreasures()
+  self.treasureQueued=false
+  local folders={}
+  local root,humanoid,character=self:TreasureCharacter()
+  if not root or not humanoid or humanoid.Health<=0 or not character then return end
+  local tokens,queued,attempts={},{},{}
+  local function available(token)
+   if not token.Parent or not token:IsA("BasePart") or token.Transparency>=0.99 then return false end
+   for _,folder in ipairs(folders) do if token:IsDescendantOf(folder) then return true end end
+   return false
+  end
+  local function scan()
+   folders={}
+   local function add(folder) if folder then table.insert(folders,folder) end end
+   add(workspace:FindFirstChild("TreasureCollectibles"))
+   add(workspace:FindFirstChild("Collectibles"))
+   if workspace.CurrentCamera then add(workspace.CurrentCamera:FindFirstChild("Collectibles")) end
+   for _,folder in ipairs(folders) do
+    for _,token in ipairs(folder:GetDescendants()) do
+     if token:IsA("BasePart") and available(token) and not queued[token] and (attempts[token] or 0)<2 then
+      queued[token]=true
+      table.insert(tokens,token)
+     end
+    end
+   end
+  end
+  scan()
+  if #tokens==0 then self:Status("No available item tokens found on this client");return end
+  stopMovement()
+  self.treasureActive=true
+  self.hiddenHumanoid=humanoid
+  self.hiddenAutoRotate=humanoid.AutoRotate
+  self.hiddenCollisions={}
+  state.fasttween=true
+  humanoid.AutoRotate=false
+  humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+  local function noclip()
+   for _,part in ipairs(character:GetDescendants()) do
+    if part:IsA("BasePart") then
+     if self.hiddenCollisions[part]==nil then self.hiddenCollisions[part]=part.CanCollide end
+     part.CanCollide=false
+    end
+   end
+  end
+  noclip()
+  self.hiddenNoclip=RunService.PreSimulation:Connect(noclip)
+  local attachment=root:FindFirstChild("RootAttachment")
+  if not attachment then
+   attachment=Instance.new("Attachment")
+   attachment.Parent=root
+   self.hiddenAttachment=attachment
+  end
+  self.hiddenAlign=Instance.new("AlignPosition")
+  self.hiddenAlign.Mode=Enum.PositionAlignmentMode.OneAttachment
+  self.hiddenAlign.Attachment0=attachment
+  self.hiddenAlign.Responsiveness=200
+  self.hiddenAlign.MaxForce=math.huge
+  self.hiddenAlign.MaxVelocity=40*10
+  self.hiddenAlign.Position=root.Position
+  self.hiddenAlign.Parent=root
+  self.hiddenFacing=Instance.new("AlignOrientation")
+  self.hiddenFacing.Mode=Enum.OrientationAlignmentMode.OneAttachment
+  self.hiddenFacing.Attachment0=attachment
+  self.hiddenFacing.RigidityEnabled=true
+  self.hiddenFacing.CFrame=root.CFrame
+  self.hiddenFacing.Parent=root
+  local reached,collected=0,0
+  local reachedTokens={}
+  local routeDeadline=os.clock()+600
+  local speed=40*10 -- The macro's tween-speed slider uses ten studs/second per unit.
+  while not state.stop and not self.cancelTreasures and os.clock()<routeDeadline do
+   if self:TreasureCharacter()~=root or humanoid.Health<=0 or not root.Parent then break end
+   if #tokens==0 then
+    scan()
+    if #tokens==0 then break end
+   end
+   local nearest,nearestDistance
+   for index,token in ipairs(tokens) do
+    if available(token) then
+     local distance=(token.Position-root.Position).Magnitude
+     if not nearestDistance or distance<nearestDistance then nearest,nearestDistance=index,distance end
+    end
+   end
+   if not nearest then
+    for _,token in ipairs(tokens) do queued[token]=nil end
+    tokens={}
+    continue
+   end
+   local token=table.remove(tokens,nearest)
+   attempts[token]=(attempts[token] or 0)+1
+   self:Status("Hidden items: "..reached.." reached, "..collected.." collected · tween speed 40")
+   local destination=token.Position
+   local duration=math.max(0.05,(destination-root.Position).Magnitude/speed)
+   self.hiddenAlign.Position=destination
+   local deadline=math.min(routeDeadline,os.clock()+duration+2)
+   repeat
+    task.wait(0.03)
+   until os.clock()>=deadline or (root.Position-destination).Magnitude<=1.5 or not available(token)
+    or state.stop or self.cancelTreasures or humanoid.Health<=0 or self:TreasureCharacter()~=root
+   if state.stop or self.cancelTreasures or humanoid.Health<=0 or self:TreasureCharacter()~=root then break end
+   if (root.Position-destination).Magnitude<=4 then
+    if not reachedTokens[token] then reachedTokens[token]=true;reached+=1 end
+    -- Allow normal touch collection and the server's visibility update to arrive.
+    local pickupDeadline=math.min(routeDeadline,os.clock()+0.25)
+    repeat task.wait(0.03) until not available(token) or os.clock()>=pickupDeadline or state.stop or self.cancelTreasures
+   end
+   if not available(token) then collected+=1 end
+   queued[token]=nil
+  end
+  self:FinishTreasureRoute()
+  if self.cancelTreasures or state.stop or humanoid.Health<=0 or self:TreasureCharacter()~=root then
+   self:Status("Hidden item route stopped")
+  elseif os.clock()>=routeDeadline then
+   self:Status("Hidden item route time limit reached: "..collected.." collected")
+  else
+   self:Status("Hidden item route complete: "..reached.." reached, "..collected.." collected")
+  end
+ end
  function p:Step()
   if self.busy or state.stop or state.fasttween or os.clock()<(self.nextAction or 0) then return end
   if not self.treasureQueued and (cfg.rbc.enabled or not state.hive) then return end
@@ -69700,13 +69339,6 @@ ScreenGui.Destroying:Connect(function()
 		uiPart:Destroy()
 	end
 
-	if state.pathTracker then
-		pcall(function() state.pathTracker:Clear() end)
-	end
-	if state.espTracker then
-		pcall(function() state.espTracker:Clear() end)
-	end
-
 	if state.platform then
 		state.platform:Destroy()
 	end
@@ -69771,22 +69403,6 @@ connections:Add("antiafk", localPlayer.Idled:Connect(function()
 	task.wait(1)
 	VirtualUser:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end))
-
-do
-	local lastHudTick = 0
-	connections:Add("ndev_hud_tracker", RunService.Heartbeat:Connect(function()
-		local now = os.clock()
-		if now - lastHudTick < 0.15 then return end
-		lastHudTick = now
-		if not cfg or not cfg.vars or not state then return end
-		if state.rbcCombat and state.rbcCombat.UpdatePanels and (cfg.vars.showtaskmanager or (cfg.rbc and cfg.rbc.enabled)) then
-			pcall(function() state.rbcCombat:UpdatePanels() end)
-		end
-		if state.espTracker and (cfg.vars.tokentracking or cfg.vars.mobtracking) then
-			pcall(function() state.espTracker:Update() end)
-		end
-	end))
-end
 
 threads:Add("antistuck", function()
 	local position2 = nil
@@ -70851,7 +70467,22 @@ which bees and get all 3 targets if
 				local mondoFolder = combat.AddFolder("Mondo Chick")
 				local antFolder = combat.AddFolder("Ant Challenge", true)
 				local snailFolder = combat.AddFolder("Stump Snail", true)
+				local commandoFolder = combat.AddFolder("Commando Chick", true)
 				local combat2 = cfg.combat
+				controls["Auto Demon Mask"] = Combat.AddSwitch("Auto Demon Mask", nil, "combat", "demonmask", { Tween = true, Tooltip = "Default mask is located in\nconvert settings" })
+
+				Combat.AddDropdown("Demon Mask Whitelist", {
+					"Ant Challenge",
+					"Coconut Crab",
+					"Commando Chick",
+					"King Beetle",
+					"Mondo Chick",
+					"Robo Party",
+					"Snowbear",
+					"Stick Bug",
+					"Stump Snail",
+					"Tunnel Bear",
+				}, nil, nil, "combat", "dmwhitelist", { Multiple = true })
 
 				Combat.AddSwitch("Auto Stingers", nil, "combat", "stingers")
 
@@ -70964,10 +70595,25 @@ which bees and get all 3 targets if
 				antFolder.AddSwitch("Auto Ant Amulet", nil, "amulet", "ant")
 				antFolder.AddSwitch("Auto Keep Old", nil, "amulet", "ant2")
 				antFolder.AddAmuletModal("Ant Amulet", "ant")
+				commandoFolder.AddSwitch("Auto Kill Commando Chick", nil, "combat", "killcommando", { Tween = true })
+				commandoFolder.AddDropdown("Kill Method", { "Walk", "Tween" }, nil, nil, "combat", "commandomethod")
+				commandoFolder.AddSwitch("Respawn When Shell", nil, "combat", "commandoshell")
+				commandoFolder.AddSwitch("Help Alt", nil, "combat", "commandohelp")
 				snailFolder.AddSwitch("Train Stump Snail", nil, "combat", "snail")
 				snailFolder.AddSwitch("Auto Shell Amulet", nil, "amulet", "snail")
 				snailFolder.AddSwitch("Auto Keep Old", nil, "amulet", "snail2")
 				snailFolder.AddAmuletModal("Shell Amulet", "snail")
+				local stickBugFolder = combat.AddFolder("Stick Bug Challenge", true)
+				controls["Auto Stick Bug"] = stickBugFolder.AddSwitch("Auto Stick Bug", nil, "stickbug", "enabled", { Tween = true })
+				stickBugFolder.AddSwitch("Tween In Circle", nil, "stickbug", "circle", { Tooltip = "This is to avoid sticknymphs launching\nup and killing you" })
+				stickBugFolder.AddSwitch("Destroy Totems", nil, "stickbug", "totem")
+				stickBugFolder.AddSwitch("Collect Loot", nil, "stickbug", "loot")
+				stickBugFolder.AddSwitch("Auto Spawn", nil, "stickbug", "spawn")
+				stickBugFolder.AddSwitch("Use Tickets", nil, "stickbug", "tickets")
+				stickBugFolder.AddSwitch("Maintain Nymph Blessing", nil, "stickbug", "maintain")
+				stickBugFolder.AddSwitch("Auto Stick Bug Amulet", nil, "amulet", "sb")
+				stickBugFolder.AddSwitch("Auto Keep Old", nil, "amulet", "sb2")
+				stickBugFolder.AddAmuletModal("Stick Bug Amulet", "sb")
 
 				if state.beesmas then
 					local Beesmas = combat.AddFolder("Beesmas", true)
@@ -71072,6 +70718,7 @@ which bees and get all 3 targets if
 				if state.beesmas then
 					mainQuestFolder.AddSwitch("Auto Bee Bear", nil, "autoquest", "beebear")
 					mainQuestFolder.AddSwitch("Auto Gummy Bear", nil, "autoquest", "gummybear")
+					mainQuestFolder.AddSwitch("Auto Stick Bug", nil, "autoquest", "stickbug", { Tween = true })
 				end
 
 				for _, questEntry in ipairs({
@@ -71722,9 +71369,325 @@ which bees and get all 3 targets if
 					"Gifted Mythic Egg",
 				}, nil, nil, "toys", "printereggs", { Multiple = true })
 
+				Stickers.AddSwitch("Auto Collect Hidden Stickers", function(n)
+					if n and not connections:Get("stickers") then
+						connections:Add("stickers", workspace.HiddenStickers.ChildAdded:Connect(function(G)
+							tracked.stickers[G] = true
+						end))
 
+						connections:Add("stickers2", workspace.HiddenStickers.ChildRemoved:Connect(function(G)
+							tracked.stickers[G] = nil
+						end))
+
+						for G, G in ipairs(workspace.HiddenStickers:GetChildren()) do
+							tracked.stickers[G] = true
+						end
+					elseif not n then
+						connections:Cancel("stickers")
+						connections:Cancel("stickers2")
+					end
+				end, "toys", "hiddenstickers", { Tween = true })
 			end
 
+do
+    local builder = state.routeBuilder
+    local folder = controls.progression.AddFolder("Route Builder")
+    controls["Auto Progression"] = folder.AddSwitch("Auto Progression", nil, "toys", "prog")
+    folder.AddButton("Auto-detect route", function()
+        local accepted, message = builder:DetectRoute()
+        ui.Notify("Auto-detect Route", message)
+    end, 180)
+    local anchor = folder.AddLabel("")
+    local host = Instance.new("Frame")
+    host.Name = "ProgressionRouteBuilder"
+    host.BackgroundTransparency = 1
+    host.Size = UDim2.new(1, 0, 0, 625)
+    host.Parent = anchor.Parent
+    anchor:Destroy()
+    local ink = Color3.fromRGB(231, 236, 244)
+    local muted = Color3.fromRGB(161, 174, 192)
+    local panel = Color3.fromRGB(28, 34, 46)
+    local accent = Color3.fromRGB(85, 184, 156)
+
+    local function text(parent, value, x, y, width, height)
+        local label = Instance.new("TextLabel")
+        label.BackgroundTransparency = 1
+        label.Font = Enum.Font.Gotham
+        label.TextSize = 12
+        label.TextColor3 = ink
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.TextYAlignment = Enum.TextYAlignment.Center
+        label.TextWrapped = true
+        label.Text = value
+        label.Position = UDim2.fromOffset(x, y)
+        label.Size = UDim2.new(width, -x, 0, height)
+        label.Parent = parent
+        return label
+    end
+    local function rounded(object)
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 6)
+        corner.Parent = object
+    end
+    local function button(parent, value, position, size, callback)
+        local control = Instance.new("TextButton")
+        control.Position, control.Size = position, size
+        control.BackgroundColor3 = panel
+        control.TextColor3 = ink
+        control.Font = Enum.Font.Gotham
+        control.TextSize = 11
+        control.TextWrapped = true
+        control.Text = value
+        control.Parent = parent
+        rounded(control)
+        control.Activated:Connect(callback)
+        return control
+    end
+    local function input(parent, placeholder, value, position, size, callback)
+        local box = Instance.new("TextBox")
+        box.Position, box.Size = position, size
+        box.BackgroundColor3 = panel
+        box.TextColor3 = ink
+        box.PlaceholderColor3 = muted
+        box.Font, box.TextSize = Enum.Font.Gotham, 12
+        box.ClearTextOnFocus = false
+        box.Text, box.PlaceholderText = value or "", placeholder
+        box.Parent = parent
+        rounded(box)
+        if callback then box.FocusLost:Connect(function() callback(box.Text) end) end
+        return box
+    end
+    local function viewport(y, height)
+        local frame = Instance.new("ScrollingFrame")
+        frame.Position = UDim2.fromOffset(0, y)
+        frame.Size = UDim2.new(1, 0, 0, height)
+        frame.BackgroundTransparency, frame.BorderSizePixel = 1, 0
+        frame.ScrollBarThickness = 3
+        frame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        frame.CanvasSize = UDim2.new()
+        frame.Parent = host
+        return frame
+    end
+
+    local config = builder:Config()
+    local redraw
+    local function changed()
+        remoteData.time = nil
+        builder.farmField = nil
+        saveConfig()
+        if redraw then redraw() end
+    end
+    local enable = button(host, "", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 30), function()
+        config = builder:Config()
+        config.enabled = not config.enabled
+        changed()
+    end)
+    builder.statusLabel = text(host, ui.Tr(builder.status), 2, 36, 1, 35)
+    builder.statusLabel.TextColor3 = muted
+    local yourRouteLabel = text(host, ui.Tr("YOUR ROUTE"), 2, 77, 1, 20)
+    local list = viewport(101, 235)
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 7)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = list
+    local empty = text(list, ui.Tr("Add gear below, or add a bee target. Steps run from top to bottom."), 6, 0, 1, 50)
+    local bees = input(host, ui.Tr("Bee target"), "25", UDim2.fromOffset(0, 345), UDim2.new(0.4, -4, 0, 30))
+    local addBeeBtn = button(host, ui.Tr("+ Bee step"), UDim2.new(0.4, 3, 0, 345), UDim2.new(0.6, -3, 0, 30), function()
+        local count = tonumber(bees.Text)
+        if not count then ui.Notify("Route Builder", "Enter a bee target from 1 to 50."); return end
+        table.insert(builder:Config().steps, {Kind = "Bees", Count = math.clamp(math.floor(count), 1, 50)})
+        changed()
+    end)
+    local addGearLabel = text(host, ui.Tr("ADD GEAR"), 2, 382, 1, 20)
+    local search = input(host, ui.Tr("Search gear, tools or planters"), "", UDim2.fromOffset(0, 406), UDim2.new(1, 0, 0, 30))
+    local catalog = viewport(443, 135)
+    local grid = Instance.new("UIGridLayout")
+    grid.CellSize = UDim2.new(0.5, -5, 0, 38)
+    grid.CellPadding = UDim2.fromOffset(7, 7)
+    grid.SortOrder = Enum.SortOrder.LayoutOrder
+    grid.Parent = catalog
+    local names = {}
+    for _, family in pairs(remoteData.items) do for _, name in ipairs(family) do table.insert(names, name) end end
+    table.sort(names)
+    local function drawCatalog()
+        for _, child in ipairs(catalog:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
+        local query = string.lower(search.Text)
+        for index, name in ipairs(names) do
+            if query == "" or string.find(string.lower(name), query, 1, true) then
+                local tile = button(catalog, "+ " .. name, UDim2.new(), UDim2.new(), function()
+                    table.insert(builder:Config().steps, {Kind = "Gear", Item = name, Craft = false, Tickets = false})
+                    changed()
+                end)
+                tile.LayoutOrder = index
+            end
+        end
+    end
+    search:GetPropertyChangedSignal("Text"):Connect(drawCatalog)
+    local exportRouteBtn = button(host, ui.Tr("Export route"), UDim2.fromOffset(0, 590), UDim2.new(0.5, -4, 0, 28), function()
+        setclipboard(HttpService:JSONEncode({Version = 2, Builder = builder:Config()}))
+        ui.Notify("Route Builder", "Route copied. Import Route accepts this export.")
+    end)
+    local copyRouteBtn = button(host, ui.Tr("Copy existing route"), UDim2.new(0.5, 3, 0, 590), UDim2.new(0.5, -3, 0, 28), function()
+        local steps = builder:Config().steps
+        for _, row in ipairs(cfg.toys.route or remoteData.default) do
+            if row.Type == "Bees" then
+                table.insert(steps, {Kind = "Bees", Count = math.clamp(tonumber(row.Data) or 25, 1, 50)})
+            elseif row.Type == "Purchase" then
+                for _, name in ipairs(type(row.Data) == "table" and row.Data or {row.Data}) do
+                    if builder:Package(name) then table.insert(steps, {Kind = "Gear", Item = name, Craft = row.Craft == true, Tickets = row.BlenderTickets == true}) end
+                end
+            end
+        end
+        changed()
+    end)
+
+    redraw = function()
+        config = builder:Config()
+        enable.Text = (config.enabled and "[x] " or "[ ] ") .. ui.Tr("Use this ordered route")
+        enable.BackgroundColor3 = config.enabled and Color3.fromRGB(35, 84, 73) or panel
+        for _, child in ipairs(list:GetChildren()) do if child:IsA("Frame") then child:Destroy() end end
+        empty.Visible = #config.steps == 0
+        local data = gameApi:Cache()
+        local count = 0
+        for _, column in pairs(data.Honeycomb or {}) do for _ in pairs(column) do count += 1 end end
+        for index, step in ipairs(config.steps) do
+            local card = Instance.new("Frame")
+            card.Name, card.LayoutOrder = "RouteStep", index
+            card.Size = UDim2.new(1, -5, 0, step.Kind == "Gear" and 92 or 72)
+            card.BackgroundColor3 = panel
+            card.Parent = list
+            rounded(card)
+            local done = builder:Complete(step, data, count)
+            local title = text(card, string.format("%02d   %s", index, step.Kind == "Bees" and ui.Tr("Reach " .. step.Count .. " bees") or step.Item), 9, 5, 1, 23)
+            title.Size = UDim2.new(1, -94, 0, 25)
+            title.TextColor3 = done and accent or ink
+            local function swap(offset)
+                local destination = index + offset
+                if destination >= 1 and destination <= #config.steps then
+                    config.steps[index], config.steps[destination] = config.steps[destination], config.steps[index]
+                    changed()
+                end
+            end
+            button(card, ui.Tr("Up"), UDim2.new(1, -81, 0, 6), UDim2.fromOffset(24, 23), function() swap(-1) end)
+            button(card, ui.Tr("Dn"), UDim2.new(1, -55, 0, 6), UDim2.fromOffset(24, 23), function() swap(1) end)
+            button(card, ui.Tr("X"), UDim2.new(1, -29, 0, 6), UDim2.fromOffset(23, 23), function() table.remove(config.steps, index); changed() end)
+            button(card, (step.Enabled ~= false and "[x] " or "[ ] ") .. ui.Tr(done and "Owned / reached" or "Enabled"), UDim2.fromOffset(8, 35), UDim2.new(0.55, -12, 0, 24), function()
+                step.Enabled = step.Enabled == false
+                changed()
+            end)
+            if step.Kind == "Gear" then
+                button(card, (step.Craft and "[x] " or "[ ] ") .. ui.Tr("Craft"), UDim2.fromOffset(8, 63), UDim2.new(0.5, -12, 0, 23), function() step.Craft = not step.Craft; changed() end)
+                local ticket = button(card, (step.Tickets and "[x] " or "[ ] ") .. ui.Tr("Tickets"), UDim2.new(0.5, 0, 0, 63), UDim2.new(0.5, -8, 0, 23), function()
+                    step.Tickets = not step.Tickets
+                    if step.Tickets then step.Craft = true end
+                    changed()
+                end)
+                ticket.TextColor3 = step.Craft and ink or muted
+            else
+                input(card, ui.Tr("Bees"), tostring(step.Count), UDim2.new(0.6, 0, 0, 35), UDim2.new(0.4, -8, 0, 24), function(value)
+                    local number = tonumber(value)
+                    if number then step.Count = math.clamp(math.floor(number), 1, 50); changed() end
+                end)
+            end
+        end
+        folder.Refresh()
+    end
+    builder.Render = redraw
+    ui.OnLanguageChange(function()
+        yourRouteLabel.Text = ui.Tr("YOUR ROUTE")
+        empty.Text = ui.Tr("Add gear below, or add a bee target. Steps run from top to bottom.")
+        bees.PlaceholderText = ui.Tr("Bee target")
+        addBeeBtn.Text = ui.Tr("+ Bee step")
+        addGearLabel.Text = ui.Tr("ADD GEAR")
+        search.PlaceholderText = ui.Tr("Search gear, tools or planters")
+        exportRouteBtn.Text = ui.Tr("Export route")
+        copyRouteBtn.Text = ui.Tr("Copy existing route")
+        builder:Status(builder.status)
+        redraw()
+    end)
+    folder.AddTextBox("Paste exported route", function(value)
+        local ok, decoded = pcall(HttpService.JSONDecode, HttpService, value)
+        if not ok or type(decoded) ~= "table" or decoded.Version ~= 2 then
+            ui.Notify("Route Builder", "Paste a route exported by Route Builder.")
+            return
+        end
+        local accepted, message = builder:Import(decoded.Builder)
+        ui.Notify("Route Builder", accepted and "Route imported." or message)
+    end, nil, nil, {Clear = true, Size = 220})
+    drawCatalog()
+    redraw()
+    folder.Toggle(true, true)
+end
+
+do
+    local folder = controls.progression.AddFolder("Amulet Progression", true)
+    local progression = state.amuletProgression
+    progression.switches = {}
+    folder.AddSwitch("Amulet Progression", function(enabled) progression:SetEnabled(enabled) end, "progression", "amuletprogression", {
+        Tooltip = "Runs independently of gear progression. Enabling with no types selected selects Ant, Moon, and Star. All options start off in a new config.",
+    })
+    local function changed() progression.nextCheck = nil end
+    progression.switches.amuletant = folder.AddSwitch("Get Ant Amulet at 20 Bees", changed, "progression", "amuletant")
+    progression.switches.amuletmoon = folder.AddSwitch("Get First Moon Amulet", changed, "progression", "amuletmoon")
+    progression.switches.amuletstar = folder.AddSwitch("Upgrade Star Amulet Once Per Tier", changed, "progression", "amuletstar", {
+        Tooltip = "Checks your equipped tier and generator requirements. Generates each new tier once and accepts the replacement. History is saved per account across configurations.",
+    })
+    state.amuletProgression.label = folder.AddLabel(ui.Tr(state.amuletProgression.status))
+    state.amuletProgression.label.TextWrapped = true
+    state.amuletProgression.label.Size = UDim2.new(1, 0, 0, 38)
+    ui.OnLanguageChange(function()
+        state.amuletProgression:Status(state.amuletProgression.status)
+    end)
+end
+
+			local Progression = toys.AddFolder("Progression")
+			Progression.AddLabel("Default route is blue.")
+			controls["Next Item"] = Progression.AddLabel("Next item: ?")
+			controls["Hive Slot"] = Progression.AddLabel("Next hive slot: 0?")
+			ui.OnLanguageChange(function()
+				if controls["Next Item"] then
+					controls["Next Item"].Text = ui.Tr("Next item: ") .. (state.legacyNextItem or "?")
+				end
+				if controls["Hive Slot"] then
+					controls["Hive Slot"].Text = ui.Tr("Next hive slot: ") .. (state.legacyHiveSlotAmt or "0?")
+				end
+			end)
+
+			Progression.AddSwitch("Show Blender Messages", nil, "toys", "progblender")
+
+			Progression.AddTextBox("Import Route", function(routeText)
+				if routeText == "" or not string.find(routeText, "{") or not string.find(routeText, "}") then
+					ui.Notify("Auto Progression", "Invalid route data")
+				else
+					local ok, route = pcall(HttpService.JSONDecode, HttpService, routeText)
+
+					if not ok then
+						warn(route)
+						ui.Notify("Auto Progression", "Failed to import route")
+						return
+					end
+
+                    if route.Version == 2 then
+                        local accepted, message = state.routeBuilder:Import(route.Builder)
+                        ui.Notify("Auto Progression", accepted and "Route imported" or message)
+                        return
+                    end
+                    remoteData.time = nil
+                    ui.Notify("Auto Progression", "Route imported")
+					cfg.toys.route = route
+					saveConfig()
+				end
+			end, nil, nil, { Clear = true, Size = 200 })
+
+			Progression.AddButton("Export Route", function()
+				setclipboard(HttpService:JSONEncode(cfg.toys.route or remoteData.default))
+				ui.Notify("Auto Progression", "Exported route to clipboard")
+			end, 95)
+
+			Progression.AddButton("Reset Route", function()
+				cfg.toys.route = false
+				saveConfig()
+			end, 90)
 
 			local dapperShopFolder = toys.AddFolder("Dapper Bear Shop", true)
 			controls["Auto Beequips"] = dapperShopFolder.AddSwitch("Auto Buy Beequips", nil, "misc", "bqbuy")
@@ -71883,7 +71846,31 @@ which bees and get all 3 targets if
 			local nectarCondenserFolder = toys.AddFolder("Nectar Condenser", true)
 			controls["Auto Condenser"] = nectarCondenserFolder.AddSwitch("Auto Nectar Condenser", nil, "toys", "nectarcondenser")
 			nectarCondenserFolder.AddDropdown("Nectars", { "Comforting", "Motivating", "Satisfying", "Refreshing", "Invigorating" }, nil, nil, "toys", "nectars", { Multiple = true })
+			local moonAmuletFolder = toys.AddFolder("Auto Moon Amulet", true)
 
+			controls["Auto Moon Amulet"] = moonAmuletFolder.AddSwitch("Auto Moon Amulet", function(enabled)
+				if not enabled or threads:Get("Auto Moon Amulet") then
+					if not enabled and threads:Get("Auto Moon Amulet") then
+						threads:Cancel("Auto Moon Amulet")
+						stopMovement()
+						controls["Stop Everything"].Set(false)
+					end
+				else
+					for _, otherName in ipairs({ "Star Amulet", "Mutations", "Royal Jelly", "Gifted Basic" }) do
+						if not threads:Get("Auto " .. otherName) then
+							continue
+						end
+						ui.Notify("Warning", "Auto " .. otherName .. " is still running")
+						controls["Auto Moon Amulet"].Set(false)
+						return
+					end
+
+					threads:Add("Auto Moon Amulet", autoMoonAmulet)
+					controls["Stop Everything"].Set(true)
+				end
+			end, nil, nil, { Tween = true, Tooltip = "This will stop after finding an amulet\nto replace" })
+
+			moonAmuletFolder.AddAmuletModal("Moon Amulet", "moon", true)
 			local starAmuletFolder = toys.AddFolder("Auto Star Amulet", true)
 
 			controls["Auto Star Amulet"] = starAmuletFolder.AddSwitch("Auto Star Amulet", function(enabled)
@@ -72636,32 +72623,153 @@ more accurate dodging]],
                 Movement.AddSwitch("Anti-Slide Movement", nil, "vars", "antislide", {Tooltip="Adjust character density/friction and damp grounded sideways drift and overshoot. Applies across walking activities and respawns."})
                 Movement.AddSlider("Player Density", nil, 0.1, 5, "vars", "playerdensity", {Left=true,Decimal=true})
 				local Settings = config.AddFolder("Settings", true)
-				cfg.vars.movement = "Walk"
-				cfg.vars.walkspeedenabled = false
-				cfg.vars.walkdynamic = false
-				cfg.combat.demonmask = false
-				cfg.combat.killcommando = false
-				cfg.combat.commandomethod = "Walk"
-				cfg.stickbug.enabled = false
-				cfg.autoquest.stickbug = false
-				cfg.toys.hiddenstickers = false
-				threads:Cancel("walkspeed")
+				local cannonSwitch = nil
+				local jumpSwitch = nil
+				local tweenSpeedSlider = nil
 
-				pcall(function()
-					UserSettings().GameSettings.TouchCameraMovementMode = 1
-				end)
+				local Movement2 = Movement.AddDropdown("Movement", { "Tween", "Walk" }, nil, function(newMovement, oldMovement)
+					if cannonSwitch then
+						if oldMovement ~= newMovement and threads:Get("Autofarm") then
+							threads:Cancel("Autofarm")
+							stopMovement()
 
-				local cannonSwitch = Movement.AddSwitch("Use Red Cannon", function(n)
+							if not state.stop and not (not cfg.autofarm.enabled or threads:Get("Autofarm")) then
+								threads:Add("Autofarm", autofarmLoop)
+							end
+						end
+
+						local beeGate = workspace.Gates:FindFirstChild("15 Bee Gate")
+
+						if beeGate then
+							beeGate.Frame.CanCollide = false
+						end
+
+						local isWalk = newMovement == "Walk"
+						cannonSwitch.SetVisible(isWalk)
+						jumpSwitch.SetVisible(isWalk)
+						tweenSpeedSlider.SetVisible(not isWalk)
+						Movement.Refresh()
+
+						pcall(function()
+							UserSettings().GameSettings.TouchCameraMovementMode = 1
+						end)
+
+						if newMovement ~= "Tween" then
+							if not (oldMovement ~= "Tween" or newMovement ~= "Walk") then
+								pcall(function()
+									for n, n in ipairs(workspace.Decorations["Diamond Mask Hall"]:GetChildren()) do
+										if n:FindFirstChild("TouchInterest") then
+											n.CanTouch = true
+										end
+									end
+
+									workspace.RetroEvent.RetroChallengePortal.Trigger.CanTouch = true
+									workspace.Decorations["30BeeZone"].Pit.CanTouch = true
+								end)
+							end
+						else
+							pcall(function()
+								for n, n in ipairs(workspace.Decorations["Diamond Mask Hall"]:GetChildren()) do
+									if n:FindFirstChild("TouchInterest") then
+										n.CanTouch = false
+									end
+								end
+
+								workspace.RetroEvent.RetroChallengePortal.Trigger.CanTouch = false
+								workspace.Decorations["30BeeZone"].Pit.CanTouch = false
+							end)
+						end
+					end
+				end, "vars", "movement", { Width = 250 })
+
+				if cfg.vars.movement == "Tween" then
+					cfg.vars.cannon = false
+					cfg.vars.jumpshortcuts = false
+				end
+
+				cannonSwitch = Movement.AddSwitch("Use Red Cannon", function(n)
 					setCannonPaths(n)
 				end, "vars", "cannon")
 
-				Movement.AddSwitch("Use Jump Shortcuts", function(n)
+				jumpSwitch = Movement.AddSwitch("Use Jump Shortcuts", function(n)
 					setJumpPaths(n)
 				end, "vars", "jumpshortcuts")
 
 				controls["Use Red Cannon"] = cannonSwitch
+				local walkSpeedSlider = nil
+				local multiplierSlider = nil
+
+				if cfg.vars.walkspeed > 90 then
+					cfg.vars.walkspeed = 90
+				end
+
+				if cfg.vars.tweenspeed > 40 then
+					cfg.vars.tweenspeed = 40
+				end
+
+				Movement.AddSwitch("Enable Walk Speed", function(enabled)
+					if not enabled then
+						threads:Cancel("walkspeed")
+					else
+						threads:Add("walkspeed", function()
+							while task.wait(0.1) do
+								if not cfg.vars.walkdynamic then
+									local walkspeed = cfg.vars.walkspeed
+
+									if getHumanoid().WalkSpeed < walkspeed then
+										local walkspeed2 = cfg.vars.walkspeed
+										getHumanoid().WalkSpeed = walkspeed2
+										continue
+									end
+								end
+
+								if cfg.vars.walkdynamic then
+									local modifiers = gameApi:Cache({ "ModifierCaches", "Value" })
+
+									if not (not modifiers or not modifiers.PlayerMovespeed or not modifiers.PlayerMovespeed._) then
+										local walkSpeed = modifiers.PlayerMovespeed._ * cfg.vars.walkspeed2
+
+										if cfg.vars.walkspeed < walkSpeed then
+											walkSpeed = cfg.vars.walkspeed
+										end
+
+										if getHumanoid().WalkSpeed < walkSpeed then
+											getHumanoid().WalkSpeed = walkSpeed
+										end
+									end
+								end
+							end
+						end)
+					end
+				end, "vars", "walkspeedenabled")
+
+				local dynamicSpeedSwitch = Movement.AddSwitch("Dynamic Walk Speed", function(n)
+					if walkSpeedSlider then
+						walkSpeedSlider.SetTitle(n and "Maximum Walk Speed" or "Walk Speed")
+						multiplierSlider.SetVisible(n)
+						Movement.Refresh()
+					end
+				end, "vars", "walkdynamic")
+
+				walkSpeedSlider = Movement.AddSlider("Walk Speed", nil, 30, 90, "vars", "walkspeed", { Left = true })
+				multiplierSlider = Movement.AddSlider("Walk Speed Multiplier", nil, 1, 2, "vars", "walkspeed2", { Left = true, Decimal = true })
+
+				tweenSpeedSlider = Movement.AddSlider("Tween Speed", function()
+					if threads:Get("Autofarm") then
+						threads:Cancel("Autofarm")
+						stopMovement()
+
+						if not state.stop and cfg.autofarm.enabled and not threads:Get("Autofarm") then
+							threads:Add("Autofarm", autofarmLoop)
+						end
+					end
+				end, 1, 40, "vars", "tweenspeed", { Left = true })
+
+				Movement.AddLabel("Walk speeds above 70 and tween speeds above 12 are risky")
 				Movement.AddLabel("If your character is sliding or stuck on ledges change it")
 				Movement.Toggle(true, true)
+				dynamicSpeedSwitch.Set(cfg.vars.walkdynamic)
+				Movement2.Set(cfg.vars.movement)
 
 				Movement.AddButton("Copy Discord", function()
 					setclipboard("discord.gg/syncrypt")
@@ -72831,57 +72939,110 @@ more accurate dodging]],
 			end
 
 			do
-				cfg.toys.prog = false
-				cfg.toys.progblender = false
-				if type(cfg.toys.routebuilder) == "table" then cfg.toys.routebuilder.enabled = false end
-				cfg.progression.amuletprogression = false
-				cfg.progression.ssa = false
-				cfg.progression.autolevel = false
-				cfg.progression.buytreats = false
-				cfg.progression.buyjelly = false
-				cfg.progression.cloud = false
-				cfg.progression.beans = false
-				cfg.progression.vicious = false
+do
+ local p=state.hiveProgression
+ local tab=controls.progression
+ local general=tab.AddFolder("SSA and Hive Color",true)
+ p.statusLabel=general.AddLabel("Progression ready")
+ p.giftedLabel=general.AddLabel("Gifted types observed: waiting for hive")
+ general.AddSwitch("Auto Progress Towards SSA",nil,"progression","ssa",{Tooltip="Rolls surplus ungifted bees one jelly at a time. Never replaces gifted, mythic or event bees. Royal Jelly alone cannot produce all 40 gifted types."})
+ general.AddLabel("All gifted, mythic and event bees are protected.")
+ general.AddSwitch("Auto Preferred Hive Color",nil,"progression","prefercolor")
+ general.AddDropdown("Early Game Hive Color",{"Blue","Red","White"},nil,nil,"progression","color")
+ general.AddSwitch("Keep Frosty and Bubble Bees",nil,"progression","keepblue",{Tooltip="Blue preset keeps four ungifted Frostys and four ungifted Bubbles unless you set custom counts. Gifted bees always stay protected."})
+ general.AddSlider("Royal Jelly Budget Per Execution",nil,0,10000,"progression","jellybudget",{Left=true})
+ general.AddSlider("Royal Jelly Reserve",nil,0,10000,"progression","jellyreserve",{Left=true})
+ local function countsFolder(title,key,selection,sliderkey,gifted)
+  local f=tab.AddFolder(title)
+  f.AddDropdown("Bee Types To Keep",p.types,nil,nil,"progression",selection,{Multiple=true})
+  f.AddSlider("Number To Keep Of EACH Selected Type",nil,0,50,"progression",sliderkey,{Left=true})
+  f.AddButton("Apply Count To Selected Bees",function()
+   local count=p:ApplySelectedCounts(key,cfg.progression[selection],cfg.progression[sliderkey])
+   saveConfig();ui.Notify("Progression",count>0 and ("Saved keep counts for "..count.." bee types") or "Select at least one bee type")
+  end)
+  f.AddButton("View Saved Keep Counts",function()
+   local rows={};for _,kind in ipairs(p.types) do if cfg.progression[key][kind]~=nil then table.insert(rows,kind..": "..cfg.progression[key][kind]) end end
+   ui.Notify(title,#rows>0 and table.concat(rows,", ") or "Using default keep counts")
+  end)
+  f.AddLabel("Select multiple types, set a count, then Apply.")
+  f.AddLabel("Other saved bee counts stay unchanged.")
+  f.AddLabel("0 allows replacement only when the bee is ungifted.")
+  f.AddLabel("Gifted quotas are goals; existing gifted bees stay protected.")
+ end
+ countsFolder("Gifted Bee Types Allowed","giftedcounts","giftedselection","giftedcount",true)
+ countsFolder("Ungifted Bee Types Allowed","ungiftedcounts","ungiftedselection","ungiftedcount",false)
+ local view=tab.AddFolder("View Hive",true)
+ view.AddBeeModal("View / Select Bee","progression","selectedcell")
+ view.AddLabel("Click a bee in the hive view to select its cell.")
+ view.AddDropdown("Target Bee Type",p.types,nil,nil,"progression","targettype")
+ view.AddDropdown("Target Status",{"Gifted","Ungifted"},nil,nil,"progression","targetstatus")
+ view.AddButton("Roll Selected Bee Toward Target",function()
+  local c=cfg.progression
+  if not c.selectedcell or c.selectedcell=="" then ui.Notify("Progression","Select a bee first");return end
+  if p.events[c.targettype] or c.targettype=="Basic" then ui.Notify("Progression","Royal Jelly cannot roll this type. Use its egg or the existing Gifted Basic tool.");return end
+  p.editTarget={id=c.selectedcell,kind=c.targettype,gifted=c.targetstatus=="Gifted"}
+  p:Status("Queued roll at "..c.selectedcell.."; protected results stop rolling")
+ end)
+ view.AddButton("Cancel Target Roll",function() p.editTarget=nil;p:Status("Target roll cancelled") end)
+ local levels=tab.AddFolder("Auto Level Up",true)
+ levels.AddSwitch("Auto Level Up",nil,"progression","autolevel")
+ levels.AddSlider("Preferred Hive Level",nil,1,25,"progression","level",{Left=true})
+ levels.AddSwitch("New Bees Catch Up To Hive",nil,"progression","catchup",{Tooltip="Newly occupied slots catch up to the highest existing bee level, within your treat budget."})
+ levels.AddSwitch("Level Preferred Color First",nil,"progression","levelcolor")
+ levels.AddDropdown("Priority Bees For Leveling",p.types,nil,nil,"progression","prioritytypes",{Multiple=true,Tooltip="Selected bee types are fed first until their level goals are reached, then the remaining hive is leveled."})
+ levels.AddDropdown("Higher Level Bee Types",p.types,nil,nil,"progression","priorityselection",{Multiple=true})
+ levels.AddSlider("Higher Level Target",nil,1,25,"progression","prioritylevel",{Left=true})
+ levels.AddButton("Apply Higher Level To Selected Types",function()
+  local count=p:ApplySelectedCounts("prioritylevels",cfg.progression.priorityselection,cfg.progression.prioritylevel)
+  saveConfig();ui.Notify("Progression",count>0 and ("Saved level targets for "..count.." bee types") or "Select at least one bee type")
+ end)
+ levels.AddButton("Apply Higher Level To Selected Cell",function()
+  if cfg.progression.selectedcell and cfg.progression.selectedcell~="" then cfg.progression.celllevels[cfg.progression.selectedcell]=cfg.progression.prioritylevel;saveConfig() end
+ end)
+ levels.AddButton("Clear Higher Level Overrides",function() cfg.progression.prioritylevels={};cfg.progression.celllevels={};saveConfig() end)
+ levels.AddSlider("Treat Budget Per Execution",nil,0,1000000,"progression","treatbudget",{Left=true})
+ levels.AddSlider("Treat Reserve",nil,0,1000000,"progression","treatreserve",{Left=true})
+ local buying=tab.AddFolder("Treat and Royal Jelly Purchases",true)
+ buying.AddSwitch("Auto Buy Treats Needed For Level Goals",nil,"progression","buytreats",{Tooltip="Buys the treat shortfall for your level goals, within the remaining treat budget. Subtracts inventory, retains your reserve, and learns bond per treat from feeding before a bulk purchase."})
+ buying.AddLabel("Treat buying follows your level goals and treat budget.")
+ buying.AddSwitch("Auto Buy Royal Jelly",nil,"progression","buyjelly",{Tooltip="Buys a batch when your Royal Jelly stock reaches the configured reserve or below."})
+ buying.AddSlider("Royal Jelly Amount To Buy",nil,1,1000000,"progression","buyjellyamount",{Left=true})
+ buying.AddSwitch("Buy Maximum Affordable Royal Jelly",nil,"progression","buyjellymax",{Tooltip="Overrides the quantity and spends as much available honey as the game allows on Royal Jelly. Auto-refills only when stock reaches your reserve."})
+ buying.AddButton("Buy Royal Jelly Now",function() p.jellyPurchaseQueued=true;p:Status("Royal Jelly purchase queued") end)
+ buying.AddButton("Cancel Queued Royal Jelly Purchase",function() p.jellyPurchaseQueued=false end)
+ buying.AddLabel("Buy max can spend all available honey.")
+ local items=tab.AddFolder("Hidden Items and Field Buffs",true)
+ items.AddButton("Start",function() p:StartTreasures() end,90)
+ items.AddLabel("Start now from anywhere. Temporarily pauses the current task.")
+ items.AddButton("Stop",function() p:CancelTreasureRoute() end,90)
+ items.AddSwitch("Auto Cloud Vial - No Clouds In Field",nil,"progression","cloud")
+ items.AddSlider("Cloud Vial Budget Per Execution",nil,0,100,"progression","cloudbudget",{Left=true})
+ items.AddSwitch("Auto Jellybean Sharing Buff",nil,"progression","beans",{Tooltip="Uses beans only with another player nearby in the same field. They still need to collect the beans to grant the sharing buff."})
+ items.AddSlider("Jellybean Budget Per Execution",nil,0,100,"progression","beanbudget",{Left=true})
+ local vicious=tab.AddFolder("Auto Vicious Bee",true)
+ vicious.AddSwitch("Auto Vicious Bee",nil,"progression","vicious")
+ local minSlider,maxSlider
+ minSlider=vicious.AddSlider("Minimum Vicious Bee Level",function(n) if maxSlider and n>cfg.progression.viciousmax then maxSlider.Set(n) end end,1,12,"progression","viciousmin",{Left=true})
+ maxSlider=vicious.AddSlider("Maximum Vicious Bee Level",function(n) if minSlider and n<cfg.progression.viciousmin then minSlider.Set(n) end end,1,12,"progression","viciousmax",{Left=true})
+ vicious.AddSwitch("Stop Farming Vicious After Buying",nil,"progression","stopviciousafterbuy",{Tooltip="Stops Progression and Combat Vicious hunting once its egg is owned or hatched. Hatching and catch-up leveling continue. Turn this off to keep farming stingers after purchase."})
+ vicious.AddLabel("Enable farming to hunt Vicious until 250 stingers.")
+ vicious.AddLabel("Claims its egg, then waits for a NEW purchased empty slot.")
+ vicious.AddLabel("No hive slots are purchased automatically by this option.")
+ ui.OnLanguageChange(function()
+  if p.message then p:Status(p.message) elseif p.statusLabel then p.statusLabel.Text = ui.Tr("Progression ready") end
+  if p.giftedLabel then
+   p.giftedLabel.Text = p.giftedCount ~= nil and ui.Tr("Gifted types observed on this account: "..p.giftedCount.." / 40") or ui.Tr("Gifted types observed: waiting for hive")
+  end
+ end)
+ p:Observe()
+ p:StartProgressionIdle()
+end
 
 				cfg.dev.showpanel = false
 				cfg.rbc.qolrares = false
 				cfg.rbc.qolpuffalerts = false
 				cfg.rbc.qolpuffhighlight = false
 				cfg.rbc.autoglitter = false
-				if cfg.vars.showpath == nil then cfg.vars.showpath = true end
-				if cfg.vars.showtaskmanager == nil then cfg.vars.showtaskmanager = true end
-				if cfg.vars.tokentracking == nil then cfg.vars.tokentracking = true end
-				if cfg.vars.mobtracking == nil then cfg.vars.mobtracking = true end
-				if cfg.vars.avoidance == nil then cfg.vars.avoidance = true end
-				local testTab = controls.test
-				local trackingFolder = testTab.AddFolder("Tracking & Avoidance", true)
-				trackingFolder.AddSwitch("Show Task Manager", function(n)
-					if state.rbcCombat and state.rbcCombat.taskPanel then
-						state.rbcCombat.taskPanel.Visible = n
-					end
-				end, "vars", "showtaskmanager")
-				trackingFolder.AddSwitch("Show Movement Path (Blue + Studs)", function(n)
-					if not n and state.pathTracker then
-						state.pathTracker:Clear()
-					end
-				end, "vars", "showpath")
-				trackingFolder.AddSwitch("Token Tracking (Name & Lifespan)", function(n)
-					if not n and state.espTracker then
-						state.espTracker:Update()
-					end
-				end, "vars", "tokentracking")
-				trackingFolder.AddSwitch("Mob Tracking (Name & Studs)", function(n)
-					if not n and state.espTracker then
-						state.espTracker:Update()
-					end
-				end, "vars", "mobtracking")
-				trackingFolder.AddSwitch("Obstacle & Mob Avoidance", nil, "vars", "avoidance")
-				trackingFolder.AddButton("Clear Tracking", function()
-					if state.pathTracker then state.pathTracker:Clear() end
-					if state.espTracker then state.espTracker:Clear() end
-				end, 110)
-				trackingFolder.Toggle(true, true)
-
 				local debug_ = controls.debug
 				local Debug = debug_.AddFolder("Debug")
 				local appearance = debug_.AddFolder("GUI Colors and Outlines", true)
@@ -72895,9 +73056,7 @@ more accurate dodging]],
 				appearance.AddSwitch("Neon Outline", restyle, "rbc", "outlineneon")
 				appearance.AddSlider("Outline Thickness", restyle, 1, 8, "rbc", "outlinethickness", {Left=true})
 				local antiLagFolder = debug_.AddFolder("Anti Lag", true)
-				cfg.detected.fastshowertween = false
-				cfg.detected.fastcoconuttween = false
-				cfg.detected.fastraretween = false
+				local detectedFolder = debug_.AddFolder("Detected Features")
 
 				Debug.AddSwitch("Anonymous Mode", function(enabled)
 					if not state.hive then
@@ -73468,7 +73627,9 @@ Are you sure you want to enable it?]])
 						if n then
 							for L, L in ipairs(n:GetChildren()) do
 								for n, n in ipairs(L:GetChildren()) do
-									if n.Name ~= "Platform" and n.Name ~= "Hive" and n.Name ~= "PlayerRef" then
+									if n.Name == "Platform" then
+										n.CanCollide = false
+									elseif n.Name ~= "Hive" and n.Name ~= "PlayerRef" then
 										n:Destroy()
 									end
 								end
@@ -73641,6 +73802,225 @@ Are you sure you want to enable it?]])
 				end, "antilag", "main")
 
 				antiLagFolder.Toggle(true, true)
+				detectedFolder.AddLabel("Use this at your own risk")
+				local now2 = nil
+
+				local function flyTo(target, trackedCategory)
+					local now3, reachedNear = os.clock()
+					local rootPart = getRootPart()
+					local humanoid = getHumanoid()
+
+					for _, child in ipairs(rootPart:GetChildren()) do
+						if child.ClassName == "AlignPosition" or child.ClassName == "AlignOrientation" then
+							child:Destroy()
+						end
+					end
+
+					humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+					local AlignPosition = Instance.new("AlignPosition")
+					AlignPosition.Mode = Enum.PositionAlignmentMode.OneAttachment
+					AlignPosition.Attachment0 = rootPart.RootAttachment
+					AlignPosition.Responsiveness = 200
+					AlignPosition.MaxForce = math.huge
+					AlignPosition.MaxVelocity = 300
+					AlignPosition.Position = target.Position
+					AlignPosition.Parent = rootPart
+					local AlignOrientation = Instance.new("AlignOrientation")
+					AlignOrientation.Attachment0 = rootPart.RootAttachment
+					AlignOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
+					AlignOrientation.RigidityEnabled = true
+					AlignOrientation.CFrame = rootPart.CFrame
+					AlignOrientation.Parent = rootPart
+					humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+
+					while true do
+						if not state.fasttween then
+							if not RunService.Heartbeat:Wait() then
+								return
+							end
+
+							if not reachedNear and distanceTo(target.Position, true) < 4 then
+								humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+								reachedNear = true
+							end
+
+							if not ((target.Name == true or target.Parent) and (target.Name ~= true or tracked[trackedCategory][target])) then
+								break
+							end
+
+							if not ((wait and 5 or 3) < os.clock() - now3) then
+
+							end
+							break
+						else
+							return
+						end
+					end
+
+					AlignPosition:Destroy()
+					AlignOrientation:Destroy()
+					tracked[trackedCategory][target] = nil
+				end
+
+				controls["Run without autofarm"] = detectedFolder.AddSwitch("Run without autofarm", function(enabled)
+					if not enabled or not (not state.stop and not threads:Get("fasttween")) then
+						if not enabled then
+							threads:Cancel("fasttween")
+						end
+					else
+						threads:Add("fasttween", function()
+							while RunService.Heartbeat:Wait() do
+								if not state.stop and not state.fasttween and not cfg.autofarm.enabled then
+									if getHumanoid().Health == 0 then
+										localPlayer.CharacterAdded:Wait()
+										task.wait(1)
+									end
+
+									local field = getFieldAt(getRootPart().Position)
+									local nearest = nil
+									local flying = nil
+
+									if cfg.autofarm.farmcombococonuts then
+										local comboamount = cfg.autofarm.comboamount
+										local comboamount2 = tracked.comboamount
+										local ok = comboamount == 0 or not comboamount2
+
+										if not ok then
+											local time = comboamount2.time
+											ok = os.clock() - time > 30 or comboamount2.amount < comboamount
+										end
+
+										if ok then
+											for k in pairs(tracked.combococonuts) do
+												if getFieldAt(k.Position) == field then
+													local distance = distanceTo(k.Position, true)
+
+													if not nearest or distance < nearest.d then
+														nearest = { d = distance, v = k }
+													end
+												end
+											end
+
+											if nearest then
+												local nearestTarget = nearest.v
+
+												if comboamount ~= 0 then
+													tracked.comboamount = {
+														time = os.clock(),
+														amount = nearestTarget.Name == true and nearestTarget.Points or tonumber(string.match(nearestTarget.GuiAttach.Gui.TextLabel.Text, "%d+")) or 1,
+													}
+												end
+
+												flying = true
+												flyTo(nearestTarget, "combococonuts")
+											end
+										end
+									end
+
+									if not flying and not (not cfg.detected.fastshowertween or not cfg.autofarm.farmshowers) then
+										for k in pairs(tracked.showers) do
+											local start = k.Name == true and k.Start or k.Transparency
+
+											if (not nearest or start < nearest.t) and getFieldAt(k.Position) == field then
+												nearest = { t = start, v = k }
+											end
+										end
+
+										if nearest then
+											flying = true
+											flyTo(nearest.v, "showers")
+										end
+									end
+
+									if not flying and not (not cfg.detected.fastcoconuttween or not cfg.autofarm.farmcoconuts and (not cfg.convert.coconut or not (cfg.convert.coconutAt <= localPlayer.CoreStats.Pollen.Value / localPlayer.CoreStats.Capacity.Value * 100))) then
+										for k in pairs(tracked.coconuts) do
+											local start = k.Name == true and k.Start or k.Transparency
+
+											if (not nearest or start < nearest.t) and getFieldAt(k.Position) == field then
+												nearest = { t = start, v = k }
+											end
+										end
+
+										if nearest then
+											flyTo(nearest.v, "coconuts")
+										end
+									end
+								end
+							end
+						end)
+					end
+				end, "detected", "background")
+
+				local fastShowerSwitch = nil
+
+				fastShowerSwitch = detectedFolder.AddSwitch("Fast Shower Tween", function(n)
+					if n and fastShowerSwitch and (not now2 or os.clock() - now2 > 4) then
+						now2 = os.clock()
+						fastShowerSwitch.Set(false)
+						ui.Notify("Fast Shower Tween", "This feature is detected and can get you reset.\nAre you sure you want to enable it?")
+					end
+				end, "detected", "fastshowertween")
+
+				local fastCoconutSwitch = nil
+
+				fastCoconutSwitch = detectedFolder.AddSwitch("Fast Coconut Tween", function(n)
+					if n and fastCoconutSwitch and (not now2 or os.clock() - now2 > 4) then
+						now2 = os.clock()
+						fastCoconutSwitch.Set(false)
+						ui.Notify("Fast Coconut Tween", "This feature is detected and can get you reset.\nAre you sure you want to enable it?")
+					end
+				end, "detected", "fastcoconuttween")
+
+				local fastRareSwitch = nil
+
+				fastRareSwitch = detectedFolder.AddSwitch("Fast Tween To Rares", function(n)
+					if n and fastRareSwitch and (not now2 or os.clock() - now2 > 4) then
+						now2 = os.clock()
+						fastRareSwitch.Set(false)
+						ui.Notify("Fast Tween To Rares", "This feature is detected and can get you reset.\nAre you sure you want to enable it?")
+					end
+				end, "detected", "fastraretween")
+
+				local eggIconIds = {
+					Sticker = "Sticker",
+					["Gold Egg"] = "1471849394",
+					["Diamond Egg"] = "1471850677",
+					["Mythic Egg"] = "4520739302",
+					["Gifted Gold Egg"] = "1987255318",
+					["Gifted Diamond Egg"] = "1987257040",
+					["Gifted Mythic Egg"] = "6134473023",
+					["Star Egg"] = "2007771339",
+					["Gingerbread Bear"] = "6077173317",
+					["Tropical Drink"] = "3835877932",
+					["Marshmallow Bee"] = "3027672238",
+					["Super Smoothie"] = "5144657109",
+					["Purple Potion"] = "4935580111",
+					["Loaded Dice"] = "8055428094",
+					["Caustic Wax"] = "8277781666",
+					["Swirled Wax"] = "8277783113",
+					Turpentine = "8310376128",
+					Neonberry = "4483267595",
+					["Cloud Vial"] = "3030569073",
+					["Blue Extract"] = "2495936060",
+					["Red Extract"] = "2495935291",
+					["Star Treat"] = "2028603146",
+					["Star Jelly"] = "2319943273",
+					["Magic Bean"] = "2529092020",
+					Enzymes = "2584584968",
+					Glitter = "2542899798",
+					Glue = "2504978518",
+					Oil = "2545746569",
+				}
+
+				detectedFolder.AddDropdown("Rares List", eggIconIds, true, function(selectedRares)
+					local rares = state.rares
+
+					for k, iconId in pairs(eggIconIds) do
+						rares[iconId] = selectedRares[k] and true or nil
+					end
+				end, "detected", "rares", { Multiple = true })
+
+				detectedFolder.Toggle(true, true)
 			end
 -- Shared walking traction, used by normal farming, RBC, tokens and hive travel.
 do
