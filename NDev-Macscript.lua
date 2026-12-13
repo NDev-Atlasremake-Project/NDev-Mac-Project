@@ -53224,6 +53224,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				if not (not state.break1 and getHumanoid().Health ~= 0) then
 					break
 				end
+				if state and state.pathTracker then
+					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, waypoint.Position }, Color3.fromRGB(80, 255, 120)) end)
+				end
 				getHumanoid():MoveTo(waypoint.Position)
 
 				while distanceTo(waypoint.Position, true) > 6 do
@@ -53267,6 +53270,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					now2 = os.clock()
 
 					if distanceTo(v132.v.Position, true) > 6 then
+						if state and state.pathTracker then
+							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, v132.v.Position }, Color3.fromRGB(80, 255, 120)) end)
+						end
 						getHumanoid():MoveTo(v132.v.Position)
 					end
 
@@ -53338,6 +53344,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				if not (not state.break1 and getHumanoid().Health ~= 0) then
 					break
 				end
+				if state and state.pathTracker then
+					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, waypoint.Position }, Color3.fromRGB(80, 255, 120)) end)
+				end
 				getHumanoid():MoveTo(waypoint.Position)
 
 				while distanceTo(waypoint.Position, true) > 6 do
@@ -53381,6 +53390,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					now2 = os.clock()
 
 					if distanceTo(v134.v.Position, true) > 6 then
+						if state and state.pathTracker then
+							pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, v134.v.Position }, Color3.fromRGB(80, 255, 120)) end)
+						end
 						getHumanoid():MoveTo(v134.v.Position)
 					end
 
@@ -53439,6 +53451,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			local target = distanceTo(vector5) > distanceTo(target2) and vector5 or target2
 
 			if distanceTo(target) > 4 then
+				if state and state.pathTracker then
+					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, target }, Color3.fromRGB(80, 255, 120)) end)
+				end
 				getHumanoid():MoveTo(target)
 			end
 
@@ -53462,6 +53477,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		local function walkOnto(targetObject, trackedKey)
 			if distanceTo(targetObject.Position, true) > 4 then
+				if state and state.pathTracker then
+					pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, targetObject.Position }, Color3.fromRGB(80, 255, 120)) end)
+				end
 				getHumanoid():MoveTo(targetObject.Position)
 			end
 
@@ -53513,10 +53531,10 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
                 }
             end
             -- Check the swept path too, so a fast runner can pass a token between ticks.
-            local crossed = combat:SegmentDistance(point, tokenWalk.previous, root.Position) < 4
+            local crossed = combat:SegmentDistance(point, tokenWalk.previous, root.Position) < 2.5
                 and math.abs(delta.Y) < 6
             tokenWalk.previous = root.Position
-            if distance < 4 or crossed or now >= tokenWalk.deadline or delta.Magnitude > 200 then
+            if distance < 2.2 or crossed or now >= tokenWalk.deadline or delta.Magnitude > 200 then
                 tracked.tokenlink[token], tracked.tokens[token] = nil, nil
                 tokenWalk = nil
                 nextMoveTime = nil
@@ -53529,6 +53547,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
                 local ahead = point + Vector3.new(delta.X, 0, delta.Z).Unit * 4
                 local mobs = options.rbc and combat:Mobs(currentField, root.Position) or {}
                 if combat:Safe(ahead, root.Position, currentField, mobs, nil, options) then goal = ahead end
+            end
+            if state and state.pathTracker then
+                pcall(function() state.pathTracker:DrawPoints({ root.Position, goal }, Color3.fromRGB(80, 255, 120)) end)
             end
             humanoid:MoveTo(goal)
             return true
@@ -55133,6 +55154,9 @@ do
 		end
 		if self:Safe(goal, options) then
 			state.rbcCombat:SetIntent(goal == center and "Smiley" or "Smiley preparation", goal, options)
+			if state and state.pathTracker then
+				pcall(function() state.pathTracker:DrawPoints({ getRootPart().Position, goal }, Color3.fromRGB(80, 255, 120)) end)
+			end
 			getHumanoid():MoveTo(goal)
 			if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, goal) end
 			return true
