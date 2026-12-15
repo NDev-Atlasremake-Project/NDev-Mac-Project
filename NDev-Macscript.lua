@@ -3415,15 +3415,16 @@ do
 	local vector22 = Vector2.new(450, 280)
 	local vector23 = Vector2.new(450, 280)
 	local vector24 = Vector2.new(450, 280)
-	local color_ = Color3.fromRGB(21, 22, 23)
-	local color_2 = Color3.fromRGB(30, 30, 30)
-	local color_3 = Color3.fromRGB(42, 42, 42)
-	local color_4 = Color3.fromRGB(52, 53, 56)
-	local color_5 = Color3.fromRGB(65, 67, 71)
+	local color_ = Color3.fromRGB(11, 15, 24)
+	local color_2 = Color3.fromRGB(17, 24, 38)
+	local color_3 = Color3.fromRGB(23, 33, 52)
+	local color_4 = Color3.fromRGB(32, 46, 70)
+	local color_5 = Color3.fromRGB(44, 64, 96)
 	local ImageLabel = _G.background and Instance.new("ImageLabel") or Instance.new("Frame")
 	ImageLabel.Name = "Window"
 	ImageLabel.Active = true
 	ImageLabel.BackgroundColor3 = color_
+	ImageLabel.BackgroundTransparency = 0.05
 	ImageLabel.BorderSizePixel = 0
 	ImageLabel.ClipsDescendants = true
 	ImageLabel.Position = UDim2.new(0, 5, 0, 100)
@@ -3555,7 +3556,7 @@ connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
 end))
 
 	local title = "NDev-Macscript"
-	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
+	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(14, 165, 233)
 	local isDesktop = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
 	if _G.background then
@@ -3565,56 +3566,60 @@ end))
 	isDesktop = _G.desktop or isDesktop
 	local Frame = Instance.new("Frame")
 	Frame.Name = "Bar"
-	Frame.BackgroundColor3 = uicolor
+	Frame.BackgroundColor3 = Color3.fromRGB(15, 21, 34)
 	Frame.BorderSizePixel = 0
-	Frame.Size = UDim2.new(1, 0, 0, 25)
+	Frame.Size = UDim2.new(1, 0, 0, 38)
+	Frame:SetAttribute("AtlasPreserveBeeColors", true)
 	uiParts.bar = Frame
 	local UICorner = Instance.new("UICorner")
-	UICorner.CornerRadius = UDim.new(0, 5)
+	UICorner.CornerRadius = UDim.new(0, 14)
 	UICorner.Parent = Frame
 	local TextLabel = Instance.new("TextLabel")
 	TextLabel.Name = "Title"
 	TextLabel.BackgroundTransparency = 1
 	TextLabel.Font = Enum.Font.GothamBold
 	TextLabel.Text = title
-	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel.TextColor3 = Color3.fromRGB(240, 248, 255)
 	TextLabel.TextSize = 14
 	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel.Position = UDim2.new(0, 10, 0, 0)
-	TextLabel.Size = UDim2.new(0.5, -10, 0, 25)
+	TextLabel.Position = UDim2.new(0, 28, 0, 0)
+	TextLabel.Size = UDim2.new(0, 145, 0, 38)
 	TextLabel.Parent = Frame
 	local ImageButton = Instance.new("ImageButton")
 	ImageButton.Name = "Indicator"
 	ImageButton.BackgroundTransparency = 1
 	ImageButton.Image = "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=4731371541"
-	ImageButton.Position = UDim2.new(1, -25, 0, 2.5)
+	ImageButton.Position = UDim2.new(1, -25, 0, 9)
 	ImageButton.Rotation = 90
 	ImageButton.Size = UDim2.new(0, 20, 0, 20)
+	ImageButton.Visible = false
 	ImageButton.Parent = Frame
 	local Frame2 = Instance.new("Frame")
-	Frame2.BackgroundColor3 = uicolor
+	Frame2.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
+	Frame2.BackgroundTransparency = 0.72
 	Frame2.BorderSizePixel = 0
-	Frame2.Position = UDim2.new(0, 0, 0.85, 0)
-	Frame2.Size = UDim2.new(1, 0, 0, 4)
+	Frame2.Position = UDim2.new(0, 0, 1, -1)
+	Frame2.Size = UDim2.new(1, 0, 0, 1)
+	Frame2:SetAttribute("AtlasPreserveBeeColors", true)
 	Frame2.Parent = Frame
 	local TextButton = Instance.new("TextButton")
 	TextButton.AutoButtonColor = false
-	TextButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	TextButton.BackgroundTransparency = 0.96
-	TextButton.Font = Enum.Font.GothamBold
-	TextButton.TextColor3 = Color3.fromRGB(237, 237, 237)
-	TextButton.TextSize = 11.5
+	TextButton.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
+	TextButton.BackgroundTransparency = 0.94
+	TextButton.Font = Enum.Font.GothamSemibold
+	TextButton.TextColor3 = Color3.fromRGB(226, 232, 240)
+	TextButton.TextSize = 12
 	TextButton.TextXAlignment = Enum.TextXAlignment.Left
-	TextButton.Size = UDim2.new(1, 0, 0, 23)
+	TextButton.Size = UDim2.new(1, 0, 0, 28)
 	uiParts.tabbutton = TextButton
 	local UICorner2 = Instance.new("UICorner")
-	UICorner2.CornerRadius = UDim.new(0, 4)
+	UICorner2.CornerRadius = UDim.new(0, 9)
 	UICorner2.Parent = TextButton
 	local ImageLabel2 = Instance.new("ImageLabel")
 	ImageLabel2.Name = "TabIcon"
 	ImageLabel2.BackgroundTransparency = 1
-	ImageLabel2.Position = UDim2.new(0, 5, 0, 5)
-	ImageLabel2.Size = UDim2.new(0, 12, 0, 12)
+	ImageLabel2.Position = UDim2.new(0, 7, 0, 7)
+	ImageLabel2.Size = UDim2.new(0, 14, 0, 14)
 	ImageLabel2.Parent = TextButton
 	local Frame3 = Instance.new("Frame")
 	Frame3.BackgroundTransparency = 1
@@ -3635,16 +3640,21 @@ end))
 	TextButton2.AutoButtonColor = false
 	TextButton2.BackgroundColor3 = color_3
 	TextButton2.BorderSizePixel = 0
-	TextButton2.Font = Enum.Font.GothamBold
-	TextButton2.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
+	TextButton2.Font = Enum.Font.GothamSemibold
+	TextButton2.TextColor3 = Color3.fromRGB(224, 242, 254)
 	TextButton2.TextSize = 13
 	TextButton2.TextXAlignment = Enum.TextXAlignment.Left
-	TextButton2.Size = UDim2.new(1, 0, 0, 23)
+	TextButton2.Size = UDim2.new(1, 0, 0, 26)
 	TextButton2.Parent = Frame4
 	local UICorner3 = Instance.new("UICorner")
 	UICorner3.Name = "UICorner"
-	UICorner3.CornerRadius = UDim.new(0, 4)
+	UICorner3.CornerRadius = UDim.new(0, 9)
 	UICorner3.Parent = TextButton2
+	local folderStroke = Instance.new("UIStroke")
+	folderStroke.Color = Color3.fromRGB(56, 189, 248)
+	folderStroke.Thickness = 1
+	folderStroke.Transparency = 0.8
+	folderStroke.Parent = TextButton2
 	local ImageLabel3 = Instance.new("ImageLabel")
 	ImageLabel3.Name = "Indicator"
 	ImageLabel3.BackgroundTransparency = 1
@@ -4402,7 +4412,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.0.8"
+	peekHeader.Text = "NDev-Macscript  •  v2.0.9"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -4533,6 +4543,55 @@ end))
 		clone.Title.Text = "NDev-Macscript"
 		clone.Parent = ImageLabel
 
+		local headerDot = Instance.new("Frame")
+		headerDot.Size = UDim2.fromOffset(9, 9)
+		headerDot.Position = UDim2.new(0, 12, 0.5, -4)
+		headerDot.BackgroundColor3 = Color3.fromRGB(52, 211, 153)
+		headerDot.BorderSizePixel = 0
+		headerDot:SetAttribute("AtlasPreserveBeeColors", true)
+		headerDot.Parent = clone
+		local hdc = Instance.new("UICorner"); hdc.CornerRadius = UDim.new(1, 0); hdc.Parent = headerDot
+
+		local verBadge = Instance.new("TextLabel")
+		verBadge.BackgroundColor3 = Color3.fromRGB(14, 116, 144)
+		verBadge.BackgroundTransparency = 0.45
+		verBadge.Position = UDim2.new(0, 152, 0.5, -10)
+		verBadge.Size = UDim2.fromOffset(54, 20)
+		verBadge.Font = Enum.Font.Code
+		verBadge.TextSize = 11
+		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
+		verBadge.Text = "v2.0.9"
+		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
+		verBadge.Parent = clone
+		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
+
+		local hdrLiveBtn = Instance.new("TextButton")
+		hdrLiveBtn.Size = UDim2.fromOffset(66, 24)
+		hdrLiveBtn.Position = UDim2.new(1, -184, 0.5, -12)
+		hdrLiveBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
+		hdrLiveBtn.TextColor3 = Color3.fromRGB(186, 230, 253)
+		hdrLiveBtn.Font = Enum.Font.GothamSemibold
+		hdrLiveBtn.TextSize = 11
+		hdrLiveBtn.Text = "Live Pill"
+		hdrLiveBtn:SetAttribute("AtlasPreserveBeeColors", true)
+		hdrLiveBtn.Parent = clone
+		local hlc = Instance.new("UICorner"); hlc.CornerRadius = UDim.new(1, 0); hlc.Parent = hdrLiveBtn
+		hdrLiveBtn.MouseButton1Click:Connect(function() di:SetState("peek") end)
+
+		local hdrMinBtn = Instance.new("TextButton")
+		hdrMinBtn.Size = UDim2.fromOffset(102, 24)
+		hdrMinBtn.Position = UDim2.new(1, -112, 0.5, -12)
+		hdrMinBtn.BackgroundColor3 = Color3.fromRGB(136, 19, 55)
+		hdrMinBtn.BackgroundTransparency = 0.35
+		hdrMinBtn.TextColor3 = Color3.fromRGB(254, 205, 211)
+		hdrMinBtn.Font = Enum.Font.GothamSemibold
+		hdrMinBtn.TextSize = 11
+		hdrMinBtn.Text = "Thu len Island"
+		hdrMinBtn:SetAttribute("AtlasPreserveBeeColors", true)
+		hdrMinBtn.Parent = clone
+		local hmc = Instance.new("UICorner"); hmc.CornerRadius = UDim.new(1, 0); hmc.Parent = hdrMinBtn
+		hdrMinBtn.MouseButton1Click:Connect(function() di:SetState("pill") end)
+
 		local windowExpanded = true
 
 		local function toggleWindow()
@@ -4587,8 +4646,8 @@ end))
 	Frame8.BackgroundColor3 = color_2
 	Frame8.BackgroundTransparency = 1
 	Frame8.BorderSizePixel = 0
-	Frame8.Position = UDim2.new(0, 0, 0, 25)
-	Frame8.Size = UDim2.new(0, 90, 1, -25)
+	Frame8.Position = UDim2.new(0, 6, 0, 44)
+	Frame8.Size = UDim2.new(0, 122, 1, -50)
 	Frame8.Parent = ImageLabel
 	local ScrollingFrame = Instance.new("ScrollingFrame")
 	ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -4610,12 +4669,12 @@ end))
 	UIListLayout3.Parent = ScrollingFrame
 
 	if isDesktop then
-		Frame8.BackgroundTransparency = 0
-		ImageLabel.Size = UDim2.new(0, 750, 0, 400)
-		vector2 = Vector2.new(750, 400)
-		vector22 = Vector2.new(750, 400)
+		Frame8.BackgroundTransparency = 0.15
+		ImageLabel.Size = UDim2.new(0, 780, 0, 440)
+		vector2 = Vector2.new(780, 440)
+		vector22 = Vector2.new(780, 440)
 		local UICorner6 = Instance.new("UICorner")
-		UICorner6.CornerRadius = UDim.new(0, 5)
+		UICorner6.CornerRadius = UDim.new(0, 11)
 		UICorner6.Parent = Frame8
 	end
 
@@ -4738,8 +4797,8 @@ end))
 		ScrollingFrame2.ScrollBarImageTransparency = 1
 		ScrollingFrame2.ScrollingDirection = Enum.ScrollingDirection.Y
 		ScrollingFrame2.VerticalScrollBarInset = Enum.ScrollBarInset.None
-		ScrollingFrame2.Position = UDim2.new(0, 95, 0, 30)
-		ScrollingFrame2.Size = UDim2.new(1, -95, 1, -30)
+		ScrollingFrame2.Position = UDim2.new(0, 134, 0, 44)
+		ScrollingFrame2.Size = UDim2.new(1, -140, 1, -50)
 		uiParts[tabName] = ScrollingFrame2
 		local UIPadding3 = Instance.new("UIPadding")
 		UIPadding3.PaddingBottom = UDim.new(0, 5)
@@ -4795,8 +4854,8 @@ end))
 			ScrollingFrame3.ScrollBarImageTransparency = 1
 			ScrollingFrame3.ScrollingDirection = Enum.ScrollingDirection.Y
 			ScrollingFrame3.VerticalScrollBarInset = Enum.ScrollBarInset.None
-			ScrollingFrame3.Position = UDim2.new(0.5, 47.5, 0, 30)
-			ScrollingFrame2.Size = UDim2.new(0.5, -47.5, 1, -30)
+			ScrollingFrame3.Position = UDim2.new(0.5, 67, 0, 44)
+			ScrollingFrame2.Size = UDim2.new(0.5, -71, 1, -50)
 			ScrollingFrame3.Size = ScrollingFrame2.Size
 			local UIPadding4 = Instance.new("UIPadding")
 			UIPadding4.PaddingBottom = UDim.new(0, 5)
@@ -74973,7 +75032,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.8"
+	local SCRIPT_VERSION = "v2.0.9"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
