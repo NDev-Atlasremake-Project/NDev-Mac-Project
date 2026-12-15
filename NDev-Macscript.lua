@@ -54171,9 +54171,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						standStart = os.clock()
 						getHumanoid():MoveTo(getRootPart().Position)
 					end
-					if not hasSignal and os.clock() - standStart >= 1.15 then
-						break
-					elseif hasSignal and os.clock() - standStart >= 1.6 then
+					if os.clock() - standStart >= 1.05 then
 						break
 					end
 				end
@@ -54183,6 +54181,8 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			if targetObject.ID then
 				tracked[trackedKey][targetObject.ID] = nil
 			end
+			touchedMarks[targetObject] = true
+			task.delay(4, function() touchedMarks[targetObject] = nil end)
 			state.dupedLock = nil
 			nextMoveTime = nil
 			return true
@@ -54368,7 +54368,7 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 						local obj = (type(info) == "table" and info.Position) and info or k
 						local born = (type(info) == "table" and (info.Start or info.time)) or now - 3
 						local pos = obj.Position - Vector3.new(0, 10, 0)
-						if now - born > 2 and isPosValid(pos) then
+						if not touchedMarks[obj] and now - born > 2 and isPosValid(pos) then
 							local d = distanceTo(pos, true)
 							if not best or d < best.d then best = { d = d, v = obj } end
 						end
@@ -54381,7 +54381,7 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 						local obj = (type(info) == "table" and info.Position) and info or k
 						local born = (type(info) == "table" and (info.Start or info.time)) or now - 3
 						local pos = obj.Position - Vector3.new(0, 10, 0)
-						if now - born > 2 and isPosValid(pos) then
+						if not touchedMarks[obj] and now - born > 2 and isPosValid(pos) then
 							local d = distanceTo(pos, true)
 							if not best or d < best.d then best = { d = d, v = obj } end
 						end
@@ -54402,7 +54402,7 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 							end
 							if allowed then
 								local pos = obj.Position - Vector3.new(0, 10, 0)
-								if isPosValid(pos) then
+								if not touchedMarks[obj] and isPosValid(pos) then
 									local d = distanceTo(pos, true)
 									if not best or d < best.d then best = { d = d, v = obj } end
 								end
@@ -56145,12 +56145,20 @@ do
 		if not goal then
 			session.claimStarted = session.claimStarted or now
 			goal = center
-			local charged = type(token) == "table" and token.ChargeStart and now - token.ChargeStart > 1
-			if charged then
+			if distanceTo(center, true) <= 3.8 then
+				session.atCenter = session.atCenter or now
+			end
+			local charged = type(token) == "table" and token.ChargeStart and now - token.ChargeStart > 1.02
+			if not charged and type(token) ~= "table" then
+				local okRot, rot = pcall(function() return token.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
+				if okRot and rot and rot < 90 then charged = true end
+			end
+			if charged or (session.atCenter and now - session.atCenter >= 1.05) then
 				self.completed[token] = true
 				tracked.dupedsmiley[type(token) == "table" and token.ID or token] = nil
 				self.session = nil
 				state.dupedLock = nil
+				nextMoveTime = nil
 				return false
 			end
 		end
@@ -74705,7 +74713,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.2"
+	local SCRIPT_VERSION = "v2.0.3"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
