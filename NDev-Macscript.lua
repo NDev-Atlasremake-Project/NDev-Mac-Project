@@ -4266,8 +4266,265 @@ end))
 	end
 
 	local UICorner5 = Instance.new("UICorner")
-	UICorner5.CornerRadius = UDim.new(0, 5)
+	UICorner5.CornerRadius = UDim.new(0, 14)
 	UICorner5.Parent = ImageLabel
+
+	local winStroke = Instance.new("UIStroke")
+	winStroke.Name = "NDevWindowStroke"
+	winStroke.Color = Color3.fromRGB(56, 189, 248)
+	winStroke.Thickness = 1.4
+	winStroke.Transparency = 0.45
+	winStroke.Parent = ImageLabel
+
+	-- Dynamic Island overlay (Collapsed Top Pill / Live Peek / Smooth Morph to Center Menu)
+	local di = { mode = "expanded" }
+	state.dynamicIsland = di
+
+	local diBackdrop = Instance.new("TextButton")
+	diBackdrop.Name = "NDevIslandBackdrop"
+	diBackdrop.Text = ""
+	diBackdrop.AutoButtonColor = false
+	diBackdrop.BackgroundColor3 = Color3.fromRGB(5, 8, 15)
+	diBackdrop.BackgroundTransparency = 0.6
+	diBackdrop.BorderSizePixel = 0
+	diBackdrop.Size = UDim2.fromScale(1, 1)
+	diBackdrop.ZIndex = 1
+	diBackdrop.Visible = false
+	diBackdrop:SetAttribute("AtlasPreserveBeeColors", true)
+	diBackdrop.Parent = ScreenGui
+	ImageLabel.ZIndex = 5
+
+	local island = Instance.new("Frame")
+	island.Name = "NDevDynamicIsland"
+	island.AnchorPoint = Vector2.new(0.5, 0)
+	island.Position = UDim2.new(0.5, 0, 0, 10)
+	island.Size = UDim2.fromOffset(296, 36)
+	island.BackgroundColor3 = Color3.fromRGB(15, 20, 30)
+	island.BackgroundTransparency = 0.08
+	island.BorderSizePixel = 0
+	island.ClipsDescendants = true
+	island.ZIndex = 120
+	island.Visible = false
+	island:SetAttribute("AtlasPreserveBeeColors", true)
+	island.Parent = ScreenGui
+
+	local islandCorner = Instance.new("UICorner")
+	islandCorner.CornerRadius = UDim.new(0, 18)
+	islandCorner.Parent = island
+
+	local islandStroke = Instance.new("UIStroke")
+	islandStroke.Color = Color3.fromRGB(56, 189, 248)
+	islandStroke.Thickness = 1.3
+	islandStroke.Transparency = 0.45
+	islandStroke.Parent = island
+
+	-- Pill view (compact top bar)
+	local pillView = Instance.new("Frame")
+	pillView.Name = "PillView"
+	pillView.BackgroundTransparency = 1
+	pillView.Size = UDim2.fromScale(1, 1)
+	pillView.ZIndex = 121
+	pillView.Parent = island
+
+	local pillClick = Instance.new("TextButton")
+	pillClick.Text = ""
+	pillClick.BackgroundTransparency = 1
+	pillClick.Size = UDim2.new(1, -92, 1, 0)
+	pillClick.ZIndex = 122
+	pillClick.Parent = pillView
+
+	local pillDot = Instance.new("Frame")
+	pillDot.Size = UDim2.fromOffset(9, 9)
+	pillDot.Position = UDim2.new(0, 13, 0.5, -4)
+	pillDot.BackgroundColor3 = Color3.fromRGB(52, 211, 153)
+	pillDot.BorderSizePixel = 0
+	pillDot.ZIndex = 123
+	pillDot:SetAttribute("AtlasPreserveBeeColors", true)
+	pillDot.Parent = pillView
+	local pillDotCorner = Instance.new("UICorner")
+	pillDotCorner.CornerRadius = UDim.new(1, 0)
+	pillDotCorner.Parent = pillDot
+
+	local pillTitle = Instance.new("TextLabel")
+	pillTitle.BackgroundTransparency = 1
+	pillTitle.Position = UDim2.new(0, 28, 0, 0)
+	pillTitle.Size = UDim2.new(1, -122, 1, 0)
+	pillTitle.Font = Enum.Font.GothamSemibold
+	pillTitle.TextSize = 12
+	pillTitle.TextColor3 = Color3.fromRGB(235, 245, 255)
+	pillTitle.TextXAlignment = Enum.TextXAlignment.Left
+	pillTitle.TextTruncate = Enum.TextTruncate.AtEnd
+	pillTitle.Text = "NDev-Macscript  •  Idle"
+	pillTitle.ZIndex = 123
+	pillTitle.Parent = pillView
+
+	local liveBtn = Instance.new("TextButton")
+	liveBtn.Size = UDim2.fromOffset(42, 22)
+	liveBtn.Position = UDim2.new(1, -82, 0.5, -11)
+	liveBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
+	liveBtn.TextColor3 = Color3.fromRGB(186, 230, 253)
+	liveBtn.Font = Enum.Font.GothamMedium
+	liveBtn.TextSize = 11
+	liveBtn.Text = "Live"
+	liveBtn.ZIndex = 124
+	liveBtn:SetAttribute("AtlasPreserveBeeColors", true)
+	liveBtn.Parent = pillView
+	local liveCorner = Instance.new("UICorner"); liveCorner.CornerRadius = UDim.new(1, 0); liveCorner.Parent = liveBtn
+
+	local pauseBtn = Instance.new("TextButton")
+	pauseBtn.Size = UDim2.fromOffset(26, 22)
+	pauseBtn.Position = UDim2.new(1, -34, 0.5, -11)
+	pauseBtn.BackgroundColor3 = Color3.fromRGB(16, 65, 52)
+	pauseBtn.TextColor3 = Color3.fromRGB(110, 231, 183)
+	pauseBtn.Font = Enum.Font.GothamBold
+	pauseBtn.TextSize = 11
+	pauseBtn.Text = "||"
+	pauseBtn.ZIndex = 124
+	pauseBtn:SetAttribute("AtlasPreserveBeeColors", true)
+	pauseBtn.Parent = pillView
+	local pauseCorner = Instance.new("UICorner"); pauseCorner.CornerRadius = UDim.new(1, 0); pauseCorner.Parent = pauseBtn
+
+	-- Peek view (Live Activity expanded pill)
+	local peekView = Instance.new("Frame")
+	peekView.Name = "PeekView"
+	peekView.BackgroundTransparency = 1
+	peekView.Size = UDim2.fromScale(1, 1)
+	peekView.Visible = false
+	peekView.ZIndex = 121
+	peekView.Parent = island
+
+	local peekHeader = Instance.new("TextLabel")
+	peekHeader.BackgroundTransparency = 1
+	peekHeader.Position = UDim2.new(0, 14, 0, 8)
+	peekHeader.Size = UDim2.new(1, -150, 0, 20)
+	peekHeader.Font = Enum.Font.GothamSemibold
+	peekHeader.TextSize = 12
+	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
+	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
+	peekHeader.Text = "NDev-Macscript  •  v2.0.6"
+	peekHeader.ZIndex = 122
+	peekHeader.Parent = peekView
+
+	local peekOpenBtn = Instance.new("TextButton")
+	peekOpenBtn.Size = UDim2.fromOffset(74, 22)
+	peekOpenBtn.Position = UDim2.new(1, -134, 0, 7)
+	peekOpenBtn.BackgroundColor3 = Color3.fromRGB(14, 116, 144)
+	peekOpenBtn.TextColor3 = Color3.fromRGB(224, 242, 254)
+	peekOpenBtn.Font = Enum.Font.GothamSemibold
+	peekOpenBtn.TextSize = 11
+	peekOpenBtn.Text = "Mo Menu"
+	peekOpenBtn.ZIndex = 123
+	peekOpenBtn:SetAttribute("AtlasPreserveBeeColors", true)
+	peekOpenBtn.Parent = peekView
+	local peekOpenCorner = Instance.new("UICorner"); peekOpenCorner.CornerRadius = UDim.new(1, 0); peekOpenCorner.Parent = peekOpenBtn
+
+	local peekHideBtn = Instance.new("TextButton")
+	peekHideBtn.Size = UDim2.fromOffset(44, 22)
+	peekHideBtn.Position = UDim2.new(1, -54, 0, 7)
+	peekHideBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
+	peekHideBtn.TextColor3 = Color3.fromRGB(203, 213, 225)
+	peekHideBtn.Font = Enum.Font.GothamMedium
+	peekHideBtn.TextSize = 11
+	peekHideBtn.Text = "Thu"
+	peekHideBtn.ZIndex = 123
+	peekHideBtn:SetAttribute("AtlasPreserveBeeColors", true)
+	peekHideBtn.Parent = peekView
+	local peekHideCorner = Instance.new("UICorner"); peekHideCorner.CornerRadius = UDim.new(1, 0); peekHideCorner.Parent = peekHideBtn
+
+	local peekStats = Instance.new("TextLabel")
+	peekStats.BackgroundColor3 = Color3.fromRGB(22, 30, 46)
+	peekStats.BackgroundTransparency = 0.25
+	peekStats.Position = UDim2.new(0, 12, 0, 36)
+	peekStats.Size = UDim2.new(1, -24, 0, 28)
+	peekStats.Font = Enum.Font.Code
+	peekStats.TextSize = 12
+	peekStats.TextColor3 = Color3.fromRGB(125, 211, 252)
+	peekStats.Text = "Field: None | Target: idle | Marks: 0/3"
+	peekStats.ZIndex = 122
+	peekStats:SetAttribute("AtlasPreserveBeeColors", true)
+	peekStats.Parent = peekView
+	local peekStatsCorner = Instance.new("UICorner"); peekStatsCorner.CornerRadius = UDim.new(0, 8); peekStatsCorner.Parent = peekStats
+
+	function di:Refresh()
+		local running = not state.stop and cfg and cfg.autofarm and cfg.autofarm.enabled
+		local dotColor = state.stop and Color3.fromRGB(244, 63, 94) or (running and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(148, 163, 184))
+		pillDot.BackgroundColor3 = dotColor
+		pauseBtn.Text = state.stop and ">" or "||"
+		pauseBtn.BackgroundColor3 = state.stop and Color3.fromRGB(127, 29, 29) or Color3.fromRGB(16, 65, 52)
+		local intentTxt = (state.rbcCombat and state.rbcCombat.intent) or (running and "Farming" or "Idle")
+		local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.5 and string.format(" (%.0fs)", state.pathTracker.currentDist) or ""
+		pillTitle.Text = "NDev-Macscript  •  " .. tostring(intentTxt) .. studTxt
+		local markCount = 0
+		if tracked and tracked.precisemark and tracked.marks then
+			for id in pairs(tracked.precisemark) do
+				local m = tracked.marks[id]
+				local pos = (type(m) == "table" and m.Position) or (typeof(id) == "Instance" and id.Position)
+				if pos and currentField and getFieldAt(pos) == currentField then markCount += 1 end
+			end
+		end
+		peekStats.Text = string.format("Field: %s | %s | Marks: %d/3", tostring(currentFieldName or "None"), tostring(intentTxt), markCount)
+	end
+
+	function di:SetState(mode)
+		self.mode = mode
+		local ti = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		local tiFast = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		if mode == "pill" then
+			diBackdrop.Visible = false
+			if ImageLabel.Visible then
+				local targetPos = UDim2.new(0.5, -148, 0, 10)
+				local targetSize = UDim2.fromOffset(296, 36)
+				TweenService:Create(ImageLabel, tiFast, { Position = targetPos, Size = targetSize }):Play()
+				TweenService:Create(UICorner5, tiFast, { CornerRadius = UDim.new(0, 18) }):Play()
+				task.delay(0.24, function()
+					if self.mode ~= "expanded" then ImageLabel.Visible = false end
+				end)
+			end
+			island.Visible = true
+			pillView.Visible = true
+			peekView.Visible = false
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(296, 36), Position = UDim2.new(0.5, 0, 0, 10) }):Play()
+			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 18) }):Play()
+		elseif mode == "peek" then
+			diBackdrop.Visible = false
+			ImageLabel.Visible = false
+			island.Visible = true
+			pillView.Visible = false
+			peekView.Visible = true
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(420, 74), Position = UDim2.new(0.5, 0, 0, 10) }):Play()
+			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 22) }):Play()
+		else
+			island.Visible = false
+			diBackdrop.Visible = true
+			diBackdrop.BackgroundTransparency = 1
+			TweenService:Create(diBackdrop, tiFast, { BackgroundTransparency = 0.62 }):Play()
+			local w, h = vector22.X, vector22.Y
+			if not ImageLabel.Visible then
+				ImageLabel.Position = UDim2.new(0.5, -148, 0, 10)
+				ImageLabel.Size = UDim2.fromOffset(296, 36)
+				UICorner5.CornerRadius = UDim.new(0, 18)
+				ImageLabel.Visible = true
+			end
+			ImageLabel.ClipsDescendants = true
+			TweenService:Create(ImageLabel, ti, {
+				Position = UDim2.new(0.5, -math.floor(w * 0.5), 0.5, -math.floor(h * 0.5)),
+				Size = UDim2.fromOffset(w, h),
+			}):Play()
+			TweenService:Create(UICorner5, ti, { CornerRadius = UDim.new(0, 14) }):Play()
+		end
+	end
+
+	pillClick.MouseButton1Click:Connect(function() di:SetState("expanded") end)
+	liveBtn.MouseButton1Click:Connect(function() di:SetState("peek") end)
+	peekOpenBtn.MouseButton1Click:Connect(function() di:SetState("expanded") end)
+	peekHideBtn.MouseButton1Click:Connect(function() di:SetState("pill") end)
+	diBackdrop.MouseButton1Click:Connect(function() di:SetState("pill") end)
+	pauseBtn.MouseButton1Click:Connect(function()
+		if controls and controls["Stop Everything"] then
+			controls["Stop Everything"].Set(not state.stop)
+		end
+		di:Refresh()
+	end)
 
 	do
 		local clone = uiParts.bar:Clone()
@@ -4278,14 +4535,16 @@ end))
 		local windowExpanded = true
 
 		local function toggleWindow()
-			windowExpanded = not windowExpanded
-			local ok, err = pcall(function()
-				clone.Frame.Visible = windowExpanded
-				ImageLabel.ClipsDescendants = true
-				ImageLabel.Size = windowExpanded and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25)
-				indicator.Rotation = windowExpanded and 90 or 180
-			end)
-			if logger and logger.log then logger.log("Window", windowExpanded and "expanded" or "collapsed", ok and "" or tostring(err)) end
+			if di.mode == "expanded" then
+				windowExpanded = false
+				indicator.Rotation = 180
+				di:SetState("pill")
+			else
+				windowExpanded = true
+				clone.Frame.Visible = true
+				indicator.Rotation = 90
+				di:SetState("expanded")
+			end
 		end
 
 		local function pressOnIndicator(n)
@@ -74585,6 +74844,7 @@ do
 		if now - lastHudTick < 0.15 then return end
 		lastHudTick = now
 		if not cfg or not cfg.vars or not state then return end
+		if state.dynamicIsland then pcall(function() state.dynamicIsland:Refresh() end) end
 		if state.pathTracker then pcall(function() state.pathTracker:UpdateFromHumanoid() end) end
 		if state.espTracker then pcall(function() state.espTracker:Update() end) end
 		if state.rbcCombat and state.rbcCombat.UpdatePanels and (cfg.vars.showtaskmanager ~= false or (cfg.rbc and cfg.rbc.enabled)) then
@@ -74712,7 +74972,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.5"
+	local SCRIPT_VERSION = "v2.0.6"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -79525,6 +79785,9 @@ end
 
 			configStore.ready=true
 			saveConfig()
+			if state.dynamicIsland then
+				pcall(function() state.dynamicIsland:SetState("expanded") end)
+			end
 			connections:Add("configautosave",RunService.Heartbeat:Connect(function()
 				if not cfg or not state or not configStore.ready then return end
 				if configStore.checked and os.clock()-configStore.checked<0.5 then return end
