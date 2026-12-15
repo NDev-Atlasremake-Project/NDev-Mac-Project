@@ -54155,25 +54155,24 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					hasSignal = true
 					if os.clock() - targetObject.ChargeStart > 1.02 then break end
 				end
-				if os.clock() - now > 5 then
+				if os.clock() - now > 2.8 then
 					break
 				end
 
 				local dist = distanceTo(targetObject.Position, true)
-				if dist > 3.5 then
-					standStart = nil
+				if dist <= 6 then
+					standStart = standStart or os.clock()
+					if os.clock() - standStart >= 0.75 then
+						break
+					end
+				end
+				if dist > 2.5 then
 					if os.clock() - lastMove >= 0.12 then
 						lastMove = os.clock()
 						getHumanoid():MoveTo(targetObject.Position)
 					end
 				else
-					if not standStart then
-						standStart = os.clock()
-						getHumanoid():MoveTo(getRootPart().Position)
-					end
-					if os.clock() - standStart >= 1.05 then
-						break
-					end
+					getHumanoid():MoveTo(getRootPart().Position)
 				end
 			end
 
@@ -56145,15 +56144,15 @@ do
 		if not goal then
 			session.claimStarted = session.claimStarted or now
 			goal = center
-			if distanceTo(center, true) <= 3.8 then
+			if distanceTo(center, true) <= 6 then
 				session.atCenter = session.atCenter or now
 			end
-			local charged = type(token) == "table" and token.ChargeStart and now - token.ChargeStart > 1.02
+			local charged = type(token) == "table" and token.ChargeStart and now - token.ChargeStart > 0.9
 			if not charged and type(token) ~= "table" then
 				local okRot, rot = pcall(function() return token.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
 				if okRot and rot and rot < 90 then charged = true end
 			end
-			if charged or (session.atCenter and now - session.atCenter >= 1.05) then
+			if charged or (session.atCenter and now - session.atCenter >= 0.75) then
 				self.completed[token] = true
 				tracked.dupedsmiley[type(token) == "table" and token.ID or token] = nil
 				self.session = nil
@@ -74713,7 +74712,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.3"
+	local SCRIPT_VERSION = "v2.0.4"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
