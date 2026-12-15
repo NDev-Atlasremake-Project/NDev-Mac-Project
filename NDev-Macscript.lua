@@ -1511,17 +1511,13 @@ function state.espTracker:Update()
 		self.folder = folder
 	end
 
-	local now = os.clock()
 	local activeTokens = {}
 	if showTokens then
-		tracked.tokenTimes = tracked.tokenTimes or setmetatable({}, { __mode = "k" })
 		local collectibles = workspace:FindFirstChild("Collectibles")
 		if collectibles then
 			for _, tok in ipairs(collectibles:GetChildren()) do
 				if tok:IsA("BasePart") and tok.Parent and (tok.Position - root.Position).Magnitude <= 120 then
 					activeTokens[tok] = true
-					if not tracked.tokenTimes[tok] then tracked.tokenTimes[tok] = now end
-					local remain = math.max(0, 15 - (now - tracked.tokenTimes[tok]))
 					local gui = self.tokenGuis[tok]
 					if not gui or not gui.Parent then
 						gui = self:CreateTag(tok, 2.4, Color3.fromRGB(255, 240, 130))
@@ -1529,7 +1525,7 @@ function state.espTracker:Update()
 					end
 					gui.Adornee = tok
 					local lbl = gui:FindFirstChild("Label")
-					if lbl then lbl.Text = string.format("%s\n%.1fs", self:GetTokenName(tok), remain) end
+					if lbl then lbl.Text = self:GetTokenName(tok) end
 				end
 			end
 		end
@@ -7564,9 +7560,7 @@ end))
 			state.fasttween = nil
 		end
 
-		tracked.tokenTimes = tracked.tokenTimes or setmetatable({}, { __mode = "k" })
 		connections:Add("collectibles", workspace.Collectibles.ChildAdded:Connect(function(n)
-			tracked.tokenTimes[n] = os.clock()
 			local u = n.FrontDecal.Texture
 
 			if cfg.detected.fastraretween and not state.stop and not state.fasttween and not state.stopfasttween and (state.rares[string.match(u, "%d+")] or state.rares.Sticker and n:FindFirstChild("Spots")) then
@@ -7581,7 +7575,6 @@ end))
 		connections:Add("collectibles2", workspace.Collectibles.ChildRemoved:Connect(function(n)
 			tracked.tokenlink[n] = nil
 			tracked.tokens[n] = nil
-			if tracked.tokenTimes then tracked.tokenTimes[n] = nil end
 		end))
 	end
 
@@ -78264,7 +78257,7 @@ end
 				trackingFolder.AddSwitch("Show Movement Path (Blue + Studs)", function(n)
 					if not n and state.pathTracker then state.pathTracker:Clear() end
 				end, "vars", "showpath")
-				trackingFolder.AddSwitch("Token Tracking (Name & Lifespan)", function(n)
+				trackingFolder.AddSwitch("Token Tracking (Name)", function(n)
 					if not n and state.espTracker then state.espTracker:Update() end
 				end, "vars", "tokentracking")
 				trackingFolder.AddSwitch("Mob Tracking (Name & Studs)", function(n)
