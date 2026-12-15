@@ -55085,87 +55085,56 @@ local qolIcons = {
     function combat:CollectPetal(options)
         if not (cfg.autofarm.farmblooms or cfg.autofarm.farmpetals or options.petals) then
             self.petalSweep = nil
+            self.petalTarget = nil
             return false
         end
         local rootPart, humanoid = getRootPart(), getHumanoid()
-        if not rootPart or not humanoid or humanoid.Health <= 0 then self.petalSweep = nil; return false end
+        if not rootPart or not humanoid or humanoid.Health <= 0 then self.petalTarget = nil; return false end
         local root, now = rootPart.Position, os.clock()
-        if getFieldAt(root) ~= currentField then self.petalSweep = nil; return false end
-        if now >= (self.bloomObserveAt or 0) then
-            self.bloomObserveAt = now + 0.2
-            self.bloomOrigins = self.bloomOrigins or setmetatable({}, {__mode = "k"})
-            for model in pairs(tracked.blooms or {}) do
-                local stem = model.Parent and model:FindFirstChild("Stem")
-                if stem then self.bloomOrigins[model] = stem.Position end
+        if getFieldAt(root) ~= currentField then self.petalTarget = nil; return false end
+        local mobs = options.rbc and self:Mobs(currentField, root) or {}
+        local function petalPoint(petal)
+            if not petal then return nil end
+            if type(petal) == "table" then
+                if petal.ExpiresAt and petal.ExpiresAt <= now then return nil end
+                return petal.Position
+            end
+            return petal.Parent and petal.Position or nil
+        end
+        -- Check if we already arrived at locked petal
+        if self.petalTarget then
+            local p = self.petalTarget.petal
+            local pt = tracked.petals[p] and petalPoint(p)
+            if not pt or now >= self.petalTarget.deadline or self:Flat(pt - root).Magnitude <= 2.5 then
+                if p then tracked.petals[p] = nil end
+                self.petalTarget = nil
             end
         end
-        local session = self.petalSweep
-        if session and (session.field ~= currentField or now - session.started > 10) then session = nil; self.petalSweep = nil end
-        local seed = not session and self:PetalTarget(options) or nil
-        if not session and not seed then return false end
-        local origin = session and session.center or seed.Position
-        local points = {}
-        local active = false
-        for petal in pairs(tracked.petals) do
-            local point = (type(petal) == "table" or petal.Parent) and petal.Position
-            local expires = type(petal) == "table" and petal.ExpiresAt
-            if point and (not expires or expires > now) and getFieldAt(point) == currentField then
-                local distance = self:Flat(point - origin).Magnitude
-                if session and math.abs(distance - session.radius) <= 3 then active = true end
-                if not session and distance <= 40 then
-                    local duplicate = false
-                    for _, known in ipairs(points) do
-                        if self:Flat(point - known).Magnitude < 1 then duplicate = true; break end
+        -- Pick closest valid petal on current field if no locked target
+        if not self.petalTarget then
+            local best
+            for petal in pairs(tracked.petals) do
+                local pt = petalPoint(petal)
+                if pt and getFieldAt(pt) == currentField and (not options.avoid or isPathClear(pt, options.avoid)) then
+                    local dist = self:Flat(pt - root).Magnitude
+                    if dist <= 2.5 then
+                        tracked.petals[petal] = nil
+                    elseif self:Safe(Vector3.new(pt.X, root.Y, pt.Z), root, currentField, mobs, nil, options) then
+                        if not best or dist < best.d then
+                            best = { d = dist, petal = petal, pt = pt }
+                        end
                     end
-                    if not duplicate and #points < 32 then table.insert(points, point) end
                 end
             end
+            if not best then return false end
+            self.petalTarget = { petal = best.petal, deadline = now + math.min(3, 1 + best.d / math.max(1, humanoid.WalkSpeed)) }
         end
-        if not session then
-            local seedPoint = seed.Position
-            -- Keep the seed first so nearby blooms cannot move the fit to a disconnected cluster.
-            for i, point in ipairs(points) do
-                if self:Flat(point - seedPoint).Magnitude < 1 then table.remove(points, i); break end
-            end
-            table.insert(points, 1, seedPoint)
-            local ring = self:PetalRing(seedPoint, points, root)
-            if ring then
-                local delta = self:Flat(root - ring.center)
-                local angle = delta.Magnitude > 1 and math.atan2(delta.Z, delta.X)
-                    or math.atan2(seedPoint.Z - ring.center.Z, seedPoint.X - ring.center.X)
-                local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
-                local direction = self:Flat(humanoid.MoveDirection):Dot(tangent) < -0.1 and -1 or 1
-                session = {center = ring.center, radius = ring.radius, field = currentField, started = now,
-                    lastPetal = now, angle = angle, direction = direction}
-                self.petalSweep = session
-                active = true
-            else
-                -- With only one or two petals visible, pass straight through instead of making a tiny orbit.
-                local delta = self:Flat(seedPoint - root)
-                if delta.Magnitude < 0.5 then return false end
-                local goal = Vector3.new(seedPoint.X, root.Y, seedPoint.Z) + delta.Unit * 5
-                local mobs = options.rbc and self:Mobs(currentField, root) or {}
-                if not self:Safe(goal, root, currentField, mobs, nil, options) then return false end
-                self.motionUntil = now + 0.15
-                self:SetIntent("Sweeping bloom petals", goal, options)
-                humanoid:MoveTo(goal)
-                return true
-            end
-        end
-        if active then session.lastPetal = now end
-        if now - session.lastPetal > 0.35 then self.petalSweep = nil; return false end
-        local delta = self:Flat(root - session.center)
-        if delta.Magnitude > session.radius * 0.4 then session.angle = math.atan2(delta.Z, delta.X) end
-        local ahead = math.clamp(humanoid.WalkSpeed * 0.18, 6, 14)
-        local radial = Vector3.new(math.cos(session.angle), 0, math.sin(session.angle))
-        local tangent = Vector3.new(-radial.Z, 0, radial.X) * session.direction
-        local goal = Vector3.new(session.center.X, root.Y, session.center.Z)
-            + radial * session.radius + tangent * ahead
-        local mobs = options.rbc and self:Mobs(currentField, root) or {}
-        if not self:Safe(goal, root, currentField, mobs, nil, options) then return false end
-        self.motionUntil = now + 0.15
+        local pt = petalPoint(self.petalTarget.petal)
+        if not pt then self.petalTarget = nil; return false end
+        local goal = Vector3.new(pt.X, root.Y, pt.Z)
+        self.motionUntil = now + 0.12
         nextMoveTime = nil
-        self:SetIntent("Sweeping bloom petal ring", goal, options)
+        self:SetIntent("Collecting petal", goal, options)
         humanoid:MoveTo(goal)
         return true
     end
@@ -74736,7 +74705,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.1"
+	local SCRIPT_VERSION = "v2.0.2"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
