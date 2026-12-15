@@ -239,11 +239,12 @@ local cfg = {
 		prio_duped = 1,
 		prio_bloom = 2,
 		prio_farmprecise = 3,
-		prio_trackprecise = 4,
+		prio_farmprecisemark = 4,
 		prio_farmfire = 5,
 		duped_smiley = true,
 		duped_bear = true,
 		duped_other = true,
+		smartprecisemark = true,
 		farmfireflies = false,
 		farmfires = false,
 		farmfuzzbombs = false,
@@ -1567,6 +1568,10 @@ function state.espTracker:Update()
 end
 
 stopMovement = function()
+	if state then
+		state.dupedLock = nil
+		state.scorchLock = nil
+	end
 	if state and state.pathTracker then
 		pcall(function() state.pathTracker:Clear() end)
 	end
@@ -54120,31 +54125,122 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 
 		local function walkOnto(targetObject, trackedKey)
-			if distanceTo(targetObject.Position, true) > 4 then
-				getHumanoid():MoveTo(targetObject.Position)
-			end
-
+			if not targetObject then return false end
+			state.dupedLock = true
 			local now = os.clock()
+			local standStart = nil
+			local lastMove = 0
 
 			while true do
 				if not RunService.Heartbeat:Wait() then
+					state.dupedLock = nil
 					return
-				else
-					if os.clock() - now > 6 or not ((targetObject.Name == true or targetObject.Parent) and (targetObject.Name ~= true or tracked[trackedKey][targetObject.ID]) and (targetObject.Name == true or not (targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation < 90))) then
+				end
+				if state.stop or getHumanoid().Health <= 0 then
+					break
+				end
+				local alive = (targetObject.Name == true or targetObject.Parent)
+					and (targetObject.Name ~= true or tracked[trackedKey][targetObject.ID])
+				if not alive then
+					break
+				end
+				if targetObject.Name ~= true then
+					local okRot, rot = pcall(function() return targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
+					if okRot and rot and rot < 90 then
 						break
 					end
+				elseif targetObject.ChargeStart and os.clock() - targetObject.ChargeStart > 1.05 then
+					break
+				end
+				if os.clock() - now > 6 then
+					break
+				end
 
-					if targetObject.Name ~= true or not targetObject.ChargeStart then
-						continue
+				local dist = distanceTo(targetObject.Position, true)
+				if dist > 2.8 then
+					standStart = nil
+					if os.clock() - lastMove >= 0.15 then
+						lastMove = os.clock()
+						getHumanoid():MoveTo(targetObject.Position)
 					end
-					local chargeStart = targetObject.ChargeStart
-					if os.clock() - chargeStart > 1 then
+				else
+					if not standStart then
+						standStart = os.clock()
+						getHumanoid():MoveTo(getRootPart().Position)
+					end
+					if os.clock() - standStart >= 1.1 then
 						break
 					end
 				end
 			end
 
 			tracked[trackedKey][targetObject] = nil
+			if targetObject.ID then
+				tracked[trackedKey][targetObject.ID] = nil
+			end
+			state.dupedLock = nil
+			return true
+		end
+
+		local function hasPrioritySmiley(options)
+			local waitSec = tonumber(cfg.autofarm and cfg.autofarm.smileytime) or 4
+			if waitSec <= 0 then return false end
+			local collectibles = workspace:FindFirstChild("Collectibles")
+			if collectibles then
+				for _, tok in ipairs(collectibles:GetChildren()) do
+					if tok:IsA("BasePart") and tok.Parent and getFieldAt(tok.Position) == currentField then
+						local okTex, tex = pcall(function() return tok.FrontDecal and tostring(tok.FrontDecal.Texture) or "" end)
+						if okTex and string.find(tex, "5877939956", 1, true) then
+							return true
+						end
+					end
+				end
+			end
+			if state.smiley and state.smiley:Find(options) then
+				return true
+			end
+			return false
+		end
+
+		local function holdScorchThird(targetObject, options)
+			if not targetObject then return false end
+			state.scorchLock = true
+			local startTime = os.clock()
+			local standStart = nil
+			local lastMove = 0
+
+			while true do
+				if not RunService.Heartbeat:Wait() then
+					state.scorchLock = nil
+					return
+				end
+				if state.stop or getHumanoid().Health <= 0 then break end
+				if buffs and buffs["Scorching Star Aura"] then break end
+				if hasPrioritySmiley(options) then break end
+				local alive = (targetObject.Name == true and tracked.precise2 and tracked.precise2[targetObject.ID] and not targetObject.Touched)
+					or (targetObject.Name ~= true and targetObject.Parent)
+				if not alive then break end
+				if os.clock() - startTime > 3.2 then break end
+
+				local dist = distanceTo(targetObject.Position, true)
+				if dist > 2.5 then
+					standStart = nil
+					if os.clock() - lastMove >= 0.15 then
+						lastMove = os.clock()
+						getHumanoid():MoveTo(targetObject.Position)
+					end
+				else
+					if not standStart then
+						standStart = os.clock()
+						getHumanoid():MoveTo(getRootPart().Position)
+					end
+					if os.clock() - standStart >= 2.6 then break end
+				end
+			end
+
+			touchedMarks[targetObject] = true
+			task.delay(3, function() touchedMarks[targetObject] = nil end)
+			state.scorchLock = nil
 			return true
 		end
 
@@ -54282,43 +54378,127 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 				return nil, nil
 			end
 
-			local function findFarmPrecise()
-				if not af.farmprecise and not af.farmprecisemark then return nil, nil end
-				if af.farmprecise then
-					local best
-					for k in pairs(tracked.precise or {}) do
-						if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" and k.BrickColor.Name ~= "Red flip/flop" and isPosValid(k.Position) then
-							local d = distanceTo(k.Position, true)
-							if not best or d < best.d then best = { d = d, v = k } end
-						end
+			local function countFieldMarks()
+				local count = 0
+				for k, m in pairs(tracked.marks or {}) do
+					local pos = (type(m) == "table" and m.Position) or (typeof(k) == "Instance" and k.Position)
+					if pos and getFieldAt(pos) == currentField then
+						count += 1
 					end
-					if best then return "Precise", best.v end
 				end
-				if af.farmprecisemark then
-					local best
-					for _, k in pairs(tracked.precise2 or {}) do
-						if not k.Touched and not touchedMarks[k] and not k.Purple and isPosValid(k.Position) then
-							local d = distanceTo(k.Position, true)
-							if not best or d < best.d then best = { d = d, v = k } end
-						end
+				return count
+			end
+
+			local function isScorchingReadyAndInactive()
+				if buffs and buffs["Scorching Star Aura"] then return false end
+				if not state.passivesgrid then return false end
+				for _, child in ipairs(state.passivesgrid:GetChildren()) do
+					local bg = child:FindFirstChild("BG")
+					local icon = bg and bg:FindFirstChild("Icon")
+					if icon and icon.Image == "rbxassetid://2594637519" then
+						return icon.ImageTransparency == 0
 					end
-					if best then return "Precise2", best.v end
 				end
+				return false
+			end
+
+			local function findScorchThirdTarget()
+				local best
+				for k, mark in pairs(tracked.precise2 or {}) do
+					if not mark.Touched and not touchedMarks[mark] and mark.Mark and isPosValid(mark.Position) then
+						local ownGroup = tracked.precisegroup and tracked.precisegroup[k]
+						if ownGroup then
+							for k2, gv in pairs(tracked.precisegroup) do
+								if gv == ownGroup and k2 ~= k then
+									local other = tracked.precise2[k2]
+									if other and not other.Mark and not other.Touched then
+										opts.avoid = opts.avoid or {}
+										opts.avoid[other] = 7
+									end
+								end
+							end
+						end
+						local d = distanceTo(mark.Position, true)
+						if not best or d < best.d then best = { d = d, v = mark } end
+					end
+				end
+				if best then return "ScorchThird", best.v end
+				for k in pairs(tracked.precise or {}) do
+					if k.Parent and not touchedMarks[k] and k.BrickColor.Name == "Red flip/flop" and isPosValid(k.Position) then
+						local d = distanceTo(k.Position, true)
+						if not best or d < best.d then best = { d = d, v = k } end
+					end
+				end
+				if best then return "ScorchThird", best.v end
 				return nil, nil
 			end
 
-			local function findTrackPrecise()
-				if not cfg.convert.standInPrecise and not state.precise then return nil, nil end
-				if cfg.convert.standInPrecise and bagPercent() < (cfg.convert.preciseAt or 0) then return nil, nil end
-				for k in pairs(tracked.precise or {}) do
-					if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" and k.BrickColor.Name ~= "Red flip/flop" and isPosValid(k.Position) then
-						return "Precise Convert", k
+			local function findFarmPrecise()
+				if not af.farmprecise then return nil, nil end
+				if af.smartprecisemark then
+					if isScorchingReadyAndInactive() then
+						local k, obj = findScorchThirdTarget()
+						if k and obj then return k, obj end
+					end
+					if countFieldMarks() < 3 then
+						return nil, nil
 					end
 				end
+				local convertMode = (cfg.convert.standInPrecise and bagPercent() >= (cfg.convert.preciseAt or 0)) or state.precise
+				local best
+				for k in pairs(tracked.precise or {}) do
+					if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" and k.BrickColor.Name ~= "Red flip/flop" and isPosValid(k.Position) then
+						local d = distanceTo(k.Position, true)
+						if not best or d < best.d then best = { d = d, v = k } end
+					end
+				end
+				if best then return convertMode and "Precise Convert" or "Precise", best.v end
 				for _, k in pairs(tracked.precise2 or {}) do
 					if not k.Touched and not touchedMarks[k] and not k.Purple and isPosValid(k.Position) then
-						return "Precise2Convert", k
+						local d = distanceTo(k.Position, true)
+						if not best or d < best.d then best = { d = d, v = k } end
 					end
+				end
+				if best then return convertMode and "Precise2Convert" or "Precise2", best.v end
+				return nil, nil
+			end
+
+			local function findFarmPreciseMark()
+				if not af.farmprecisemark then return nil, nil end
+				if af.smartprecisemark then
+					if isScorchingReadyAndInactive() then
+						local k, obj = findScorchThirdTarget()
+						if k and obj then return k, obj end
+					end
+					if countFieldMarks() >= 3 then
+						return nil, nil
+					end
+				end
+				local convertMode = (cfg.convert.standInPrecise and bagPercent() >= (cfg.convert.preciseAt or 0)) or state.precise
+				local best
+				for k, mark in pairs(tracked.precise2 or {}) do
+					if not mark.Touched and not touchedMarks[mark] and isPosValid(mark.Position) then
+						if mark.Mark then
+							local ownGroup = tracked.precisegroup and tracked.precisegroup[k]
+							if ownGroup then
+								for k2, gv in pairs(tracked.precisegroup) do
+									if gv == ownGroup and k2 ~= k then
+										local other = tracked.precise2[k2]
+										if other and not other.Mark and not other.Touched then
+											opts.avoid = opts.avoid or {}
+											opts.avoid[other] = 7
+										end
+									end
+								end
+							end
+						end
+						local d = distanceTo(mark.Position, true)
+						if not best or d < best.d then best = { d = d, v = mark, isMark = mark.Mark } end
+					end
+				end
+				if best then
+					if convertMode then return "Precise2Convert", best.v end
+					return best.isMark and "Precise2Purple" or "Precise2All", best.v
 				end
 				return nil, nil
 			end
@@ -54340,7 +54520,7 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 				{ prio = tonumber(af.prio_duped) or 1, order = 1, fn = findDuped },
 				{ prio = tonumber(af.prio_bloom) or 2, order = 2, fn = findBloom },
 				{ prio = tonumber(af.prio_farmprecise) or 3, order = 3, fn = findFarmPrecise },
-				{ prio = tonumber(af.prio_trackprecise) or 4, order = 4, fn = findTrackPrecise },
+				{ prio = tonumber(af.prio_farmprecisemark) or 4, order = 4, fn = findFarmPreciseMark },
 				{ prio = tonumber(af.prio_farmfire) or 5, order = 5, fn = findFarmFire },
 			}
 			table.sort(tasks, function(a, b)
@@ -54409,6 +54589,10 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 
 			if targetKind == "Precise2Convert" then
 				return followMarks(targetObject, options)
+			end
+
+			if targetKind == "ScorchThird" then
+				return holdScorchThird(targetObject, options)
 			end
 
 			if targetKind == "Precise2Purple" then
@@ -55928,7 +56112,12 @@ do
 	end
 
 	function smiley:Step(options, token)
-		if not token or not self:Alive(token, "dupedsmiley") then self.session = nil; return false end
+		if not token or not self:Alive(token, "dupedsmiley") then
+			self.session = nil
+			state.dupedLock = nil
+			return false
+		end
+		state.dupedLock = true
 		local now = os.clock()
 		local session = self.session
 		if not session or session.token ~= token then
@@ -55971,6 +56160,7 @@ do
 				self.completed[token] = true
 				tracked.dupedsmiley[type(token) == "table" and token.ID or token] = nil
 				self.session = nil
+				state.dupedLock = nil
 				return false
 			end
 		end
@@ -56023,7 +56213,7 @@ do
 end
 
 		farmStep = function(options)
-			if state.tunnelFighting then return end
+			if state.tunnelFighting or state.dupedLock or state.scorchLock then return end
             state.rbcCombat.farmingTick=os.clock();state.rbcCombat.farmingOptions=options
             if state.dev then
                 local flags={};for k,v in pairs(options) do if type(v)~="table" and typeof(v)~="Instance" then table.insert(flags,tostring(k).."="..tostring(v)) end end
@@ -75030,11 +75220,14 @@ do
 					watchStations(n)
 				end, "autofarm", "farmprecisemark")
 
+				if cfg.autofarm.smartprecisemark == nil then cfg.autofarm.smartprecisemark = true end
+				farmFolder.AddSwitch("Smart Precise Mark & Scorch", nil, "autofarm", "smartprecisemark", { Tooltip = "If < 3 marks on field, farm marks; if >= 3 marks, farm Precise normally. When Scorching Star is ready and inactive, stand at the 3rd target without triggering the first 2." })
+
 				if cfg.autofarm.usepriority == nil then cfg.autofarm.usepriority = true end
 				if cfg.autofarm.prio_duped == nil then cfg.autofarm.prio_duped = 1 end
 				if cfg.autofarm.prio_bloom == nil then cfg.autofarm.prio_bloom = 2 end
 				if cfg.autofarm.prio_farmprecise == nil then cfg.autofarm.prio_farmprecise = 3 end
-				if cfg.autofarm.prio_trackprecise == nil then cfg.autofarm.prio_trackprecise = 4 end
+				if cfg.autofarm.prio_farmprecisemark == nil then cfg.autofarm.prio_farmprecisemark = 4 end
 				if cfg.autofarm.prio_farmfire == nil then cfg.autofarm.prio_farmfire = 5 end
 				if cfg.autofarm.duped_smiley == nil then cfg.autofarm.duped_smiley = true end
 				if cfg.autofarm.duped_bear == nil then cfg.autofarm.duped_bear = true end
@@ -75048,7 +75241,7 @@ do
 				prioFolder.AddSwitch("  -> Duped: Other Tokens", nil, "autofarm", "duped_other")
 				prioFolder.AddSlider("Bloom Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_bloom", { Left = true })
 				prioFolder.AddSlider("Farm Precise Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmprecise", { Left = true })
-				prioFolder.AddSlider("Track Precise Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_trackprecise", { Left = true })
+				prioFolder.AddSlider("Farm Precise Mark Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmprecisemark", { Left = true })
 				prioFolder.AddSlider("Farm Fire Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmfire", { Left = true })
 				prioFolder.AddLabel("1 = Highest Priority | 5 = Lowest Priority")
 
