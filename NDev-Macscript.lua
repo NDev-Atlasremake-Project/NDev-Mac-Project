@@ -4288,16 +4288,15 @@ end))
 	diBackdrop.BackgroundTransparency = 0.6
 	diBackdrop.BorderSizePixel = 0
 	diBackdrop.Size = UDim2.fromScale(1, 1)
-	diBackdrop.ZIndex = 1
+	diBackdrop.ZIndex = 0
 	diBackdrop.Visible = false
 	diBackdrop:SetAttribute("AtlasPreserveBeeColors", true)
 	diBackdrop.Parent = ScreenGui
-	ImageLabel.ZIndex = 5
 
 	local island = Instance.new("Frame")
 	island.Name = "NDevDynamicIsland"
 	island.AnchorPoint = Vector2.new(0.5, 0)
-	island.Position = UDim2.new(0.5, 0, 0, 10)
+	island.Position = UDim2.new(0.5, 0, 0, 46)
 	island.Size = UDim2.fromOffset(296, 36)
 	island.BackgroundColor3 = Color3.fromRGB(15, 20, 30)
 	island.BackgroundTransparency = 0.08
@@ -4401,7 +4400,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.0.6"
+	peekHeader.Text = "NDev-Macscript  •  v2.0.7"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -4472,7 +4471,7 @@ end))
 		if mode == "pill" then
 			diBackdrop.Visible = false
 			if ImageLabel.Visible then
-				local targetPos = UDim2.new(0.5, -148, 0, 10)
+				local targetPos = UDim2.new(0.5, -148, 0, 46)
 				local targetSize = UDim2.fromOffset(296, 36)
 				TweenService:Create(ImageLabel, tiFast, { Position = targetPos, Size = targetSize }):Play()
 				TweenService:Create(UICorner5, tiFast, { CornerRadius = UDim.new(0, 18) }):Play()
@@ -4483,7 +4482,7 @@ end))
 			island.Visible = true
 			pillView.Visible = true
 			peekView.Visible = false
-			TweenService:Create(island, ti, { Size = UDim2.fromOffset(296, 36), Position = UDim2.new(0.5, 0, 0, 10) }):Play()
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(296, 36), Position = UDim2.new(0.5, 0, 0, 46) }):Play()
 			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 18) }):Play()
 		elseif mode == "peek" then
 			diBackdrop.Visible = false
@@ -4491,7 +4490,7 @@ end))
 			island.Visible = true
 			pillView.Visible = false
 			peekView.Visible = true
-			TweenService:Create(island, ti, { Size = UDim2.fromOffset(420, 74), Position = UDim2.new(0.5, 0, 0, 10) }):Play()
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(420, 74), Position = UDim2.new(0.5, 0, 0, 46) }):Play()
 			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 22) }):Play()
 		else
 			island.Visible = false
@@ -4500,7 +4499,7 @@ end))
 			TweenService:Create(diBackdrop, tiFast, { BackgroundTransparency = 0.62 }):Play()
 			local w, h = vector22.X, vector22.Y
 			if not ImageLabel.Visible then
-				ImageLabel.Position = UDim2.new(0.5, -148, 0, 10)
+				ImageLabel.Position = UDim2.new(0.5, -148, 0, 46)
 				ImageLabel.Size = UDim2.fromOffset(296, 36)
 				UICorner5.CornerRadius = UDim.new(0, 18)
 				ImageLabel.Visible = true
@@ -74972,7 +74971,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.6"
+	local SCRIPT_VERSION = "v2.0.7"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
