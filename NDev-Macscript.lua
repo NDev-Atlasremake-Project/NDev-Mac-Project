@@ -54179,6 +54179,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				tracked[trackedKey][targetObject.ID] = nil
 			end
 			state.dupedLock = nil
+			nextMoveTime = nil
 			return true
 		end
 
@@ -54241,6 +54242,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			touchedMarks[targetObject] = true
 			task.delay(3, function() touchedMarks[targetObject] = nil end)
 			state.scorchLock = nil
+			nextMoveTime = nil
 			return true
 		end
 
@@ -56119,6 +56121,7 @@ do
 			if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, goal) end
 			return true
 		end
+		state.dupedLock = nil
 		return false
 	end
 
@@ -74407,6 +74410,8 @@ end
 					state.stopfasttween = nil
 				end
 
+				state.dupedLock = nil
+				state.scorchLock = nil
 				local n, O = pcall(function()
 					if state.bluePlaybook then pcall(function() state.bluePlaybook:Evaluate(false) end) end
 					if not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive()) and (state.hiveProgression.treasureQueued or not state.amuletProgression:Step()) then state.hiveProgression:Step() end
@@ -74428,6 +74433,8 @@ end
 					end
 				end)
 
+				state.dupedLock = nil
+				state.scorchLock = nil
 				if not n and O ~= "return" and not string.find(O, "invalid key to 'next'", 1, true) then
 					task.wait()
 					logger.warn(O)
