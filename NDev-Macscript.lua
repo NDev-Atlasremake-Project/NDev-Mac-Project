@@ -54157,7 +54157,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 
 				local dist = distanceTo(targetObject.Position, true)
-				if dist > 2.8 then
+				if dist > 3.8 then
 					standStart = nil
 					if os.clock() - lastMove >= 0.15 then
 						lastMove = os.clock()
@@ -54168,7 +54168,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						standStart = os.clock()
 						getHumanoid():MoveTo(getRootPart().Position)
 					end
-					if os.clock() - standStart >= 1.1 then
+					if os.clock() - standStart >= 0.65 then
 						break
 					end
 				end
@@ -54309,6 +54309,23 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 					return true
 				end
 				return false
+			end
+
+			if cfg.convert and cfg.convert.standInPrecise and bagPercent() >= (cfg.convert.preciseAt or 0) then
+				local best
+				for k in pairs(tracked.precise or {}) do
+					if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" and k.BrickColor.Name ~= "Red flip/flop" and isPosValid(k.Position) then
+						local d = distanceTo(k.Position, true)
+						if not best or d < best.d then best = { kind = "Precise Convert", d = d, v = k } end
+					end
+				end
+				for _, k in pairs(tracked.precise2 or {}) do
+					if not k.Touched and not touchedMarks[k] and not k.Purple and isPosValid(k.Position) then
+						local d = distanceTo(k.Position, true)
+						if not best or d < best.d then best = { kind = "Precise2Convert", d = d, v = k } end
+					end
+				end
+				if best then return best.kind, best.v end
 			end
 
 			local function findDuped()
@@ -54476,32 +54493,53 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 						return nil, nil
 					end
 				end
-				local convertMode = (cfg.convert.standInPrecise and bagPercent() >= (cfg.convert.preciseAt or 0)) or state.precise
+				-- First pass: avoid the non-Mark (first 2) crosshairs unless one in that group was already touched
+				local touchedGroup = {}
+				for k, mark in pairs(tracked.precise2 or {}) do
+					if not mark.Mark and mark.Touched then
+						local grp = tracked.precisegroup and tracked.precisegroup[k]
+						if grp then touchedGroup[grp] = true end
+					end
+				end
+				for k, mark in pairs(tracked.precise2 or {}) do
+					if not mark.Mark and not mark.Touched and not touchedMarks[mark] then
+						local grp = tracked.precisegroup and tracked.precisegroup[k]
+						if not (grp and touchedGroup[grp]) then
+							opts.avoid = opts.avoid or {}
+							opts.avoid[mark] = 7
+						end
+					end
+				end
+
+				-- Second pass: only pick the purple/3rd Mark crosshair (or group if already touched)
 				local best
 				for k, mark in pairs(tracked.precise2 or {}) do
 					if not mark.Touched and not touchedMarks[mark] and isPosValid(mark.Position) then
-						if mark.Mark then
-							local ownGroup = tracked.precisegroup and tracked.precisegroup[k]
-							if ownGroup then
-								for k2, gv in pairs(tracked.precisegroup) do
-									if gv == ownGroup and k2 ~= k then
-										local other = tracked.precise2[k2]
-										if other and not other.Mark and not other.Touched then
-											opts.avoid = opts.avoid or {}
-											opts.avoid[other] = 7
-										end
-									end
-								end
+						local grp = tracked.precisegroup and tracked.precisegroup[k]
+						local groupTouched = grp and touchedGroup[grp]
+						if mark.Mark or groupTouched then
+							local d = distanceTo(mark.Position, true)
+							if not best or d < best.d then
+								best = { d = d, v = mark, kind = groupTouched and "Precise2All" or "Precise2Purple" }
 							end
 						end
-						local d = distanceTo(mark.Position, true)
-						if not best or d < best.d then best = { d = d, v = mark, isMark = mark.Mark } end
 					end
 				end
-				if best then
-					if convertMode then return "Precise2Convert", best.v end
-					return best.isMark and "Precise2Purple" or "Precise2All", best.v
+				if best then return best.kind, best.v end
+
+				-- Fallback for workspace tracked.precise parts
+				for k in pairs(tracked.precise or {}) do
+					if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" then
+						if k.BrickColor.Name ~= "Red flip/flop" then
+							opts.avoid = opts.avoid or {}
+							opts.avoid[k] = 7
+						elseif isPosValid(k.Position) then
+							local d = distanceTo(k.Position, true)
+							if not best or d < best.d then best = { d = d, v = k, kind = "Precise Purple" } end
+						end
+					end
 				end
+				if best then return best.kind, best.v end
 				return nil, nil
 			end
 
