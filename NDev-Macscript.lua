@@ -235,6 +235,15 @@ local cfg = {
 		farmbubbles = false,
 		farmcoconuts = true,
 		farmdupedtokens = true,
+		usepriority = true,
+		prio_duped = 1,
+		prio_bloom = 2,
+		prio_farmprecise = 3,
+		prio_trackprecise = 4,
+		prio_farmfire = 5,
+		duped_smiley = true,
+		duped_bear = true,
+		duped_other = true,
 		farmfireflies = false,
 		farmfires = false,
 		farmfuzzbombs = false,
@@ -54192,6 +54201,167 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
             return true
         end
 
+		local function pickPriorityTarget(opts)
+			local af = cfg.autofarm
+			if not af or af.usepriority == false or opts.ignoreprio then return nil, nil end
+
+			local function isPosValid(pos)
+				if typeof(pos) ~= "Vector3" then return false end
+				if not ((not opts.ignorefield or getFieldAt(pos)) and not (not opts.ignorefield and getFieldAt(pos) == currentField) or not (not opts.avoid or not isPathClear(pos, opts.avoid))) then
+					for _tb in pairs(tracked.tunnelbear or {}) do
+						local _hrp = _tb:FindFirstChild("HumanoidRootPart")
+						local _hum = _tb:FindFirstChild("Humanoid")
+						if _hrp and (not _hum or _hum.Health > 0) and (pos - _hrp.Position).Magnitude < 35 then
+							return false
+						end
+					end
+					return true
+				end
+				return false
+			end
+
+			local function findDuped()
+				if not af.farmdupedtokens and not opts.dupedtokensquest then return nil, nil end
+				local now = os.clock()
+				if af.duped_smiley ~= false and tracked.dupedsmiley then
+					local best
+					for k, info in pairs(tracked.dupedsmiley) do
+						local obj = (type(info) == "table" and info.Position) and info or k
+						local born = (type(info) == "table" and (info.Start or info.time)) or now - 3
+						local pos = obj.Position - Vector3.new(0, 10, 0)
+						if now - born > 2 and isPosValid(pos) then
+							local d = distanceTo(pos, true)
+							if not best or d < best.d then best = { d = d, v = obj } end
+						end
+					end
+					if best then return "Duped Smiley", best.v end
+				end
+				if af.duped_bear ~= false and tracked.dupedbear then
+					local best
+					for k, info in pairs(tracked.dupedbear) do
+						local obj = (type(info) == "table" and info.Position) and info or k
+						local born = (type(info) == "table" and (info.Start or info.time)) or now - 3
+						local pos = obj.Position - Vector3.new(0, 10, 0)
+						if now - born > 2 and isPosValid(pos) then
+							local d = distanceTo(pos, true)
+							if not best or d < best.d then best = { d = d, v = obj } end
+						end
+					end
+					if best then return "Duped Bear", best.v end
+				end
+				if af.duped_other ~= false and tracked.dupedtokens then
+					local best
+					for k, info in pairs(tracked.dupedtokens) do
+						local obj = (type(info) == "table" and info.Position) and info or k
+						local born = obj.Name == true and obj.Start or (type(info) == "table" and info.time) or now - 3
+						if now - born > 2 then
+							local allowed = opts.dupedtokensquest
+							if not allowed then
+								local icon = obj.Name == true and obj.Icon or (type(info) == "table" and info.decal and info.decal.Texture) or ""
+								local id = string.match(tostring(icon), "%d+")
+								allowed = id and tokenPriority.duped[id]
+							end
+							if allowed then
+								local pos = obj.Position - Vector3.new(0, 10, 0)
+								if isPosValid(pos) then
+									local d = distanceTo(pos, true)
+									if not best or d < best.d then best = { d = d, v = obj } end
+								end
+							end
+						end
+					end
+					if best then return "Duped", best.v end
+				end
+				return nil, nil
+			end
+
+			local function findBloom()
+				if not af.farmblooms and not opts.blooms then return nil, nil end
+				local best
+				for k in pairs(tracked.blooms or {}) do
+					local stem = k:FindFirstChild("Stem")
+					if stem and isPosValid(stem.Position) then
+						local d = distanceTo(stem.Position, true)
+						if not best or d < best.d then best = { d = d, v = stem } end
+					end
+				end
+				if best then return "Bloom", best.v end
+				return nil, nil
+			end
+
+			local function findFarmPrecise()
+				if not af.farmprecise and not af.farmprecisemark then return nil, nil end
+				if af.farmprecise then
+					local best
+					for k in pairs(tracked.precise or {}) do
+						if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" and k.BrickColor.Name ~= "Red flip/flop" and isPosValid(k.Position) then
+							local d = distanceTo(k.Position, true)
+							if not best or d < best.d then best = { d = d, v = k } end
+						end
+					end
+					if best then return "Precise", best.v end
+				end
+				if af.farmprecisemark then
+					local best
+					for _, k in pairs(tracked.precise2 or {}) do
+						if not k.Touched and not touchedMarks[k] and not k.Purple and isPosValid(k.Position) then
+							local d = distanceTo(k.Position, true)
+							if not best or d < best.d then best = { d = d, v = k } end
+						end
+					end
+					if best then return "Precise2", best.v end
+				end
+				return nil, nil
+			end
+
+			local function findTrackPrecise()
+				if not cfg.convert.standInPrecise and not state.precise then return nil, nil end
+				if cfg.convert.standInPrecise and bagPercent() < (cfg.convert.preciseAt or 0) then return nil, nil end
+				for k in pairs(tracked.precise or {}) do
+					if k.Parent and not touchedMarks[k] and k.BrickColor.Name ~= "Flint" and k.BrickColor.Name ~= "Red flip/flop" and isPosValid(k.Position) then
+						return "Precise Convert", k
+					end
+				end
+				for _, k in pairs(tracked.precise2 or {}) do
+					if not k.Touched and not touchedMarks[k] and not k.Purple and isPosValid(k.Position) then
+						return "Precise2Convert", k
+					end
+				end
+				return nil, nil
+			end
+
+			local function findFarmFire()
+				if not af.farmfires then return nil, nil end
+				local best
+				for k in pairs(tracked.flames or {}) do
+					if k.Parent and isPosValid(k.Position) then
+						local d = distanceTo(k.Position, true)
+						if not best or d < best.d then best = { d = d, v = k } end
+					end
+				end
+				if best then return "Flame", best.v end
+				return nil, nil
+			end
+
+			local tasks = {
+				{ prio = tonumber(af.prio_duped) or 1, order = 1, fn = findDuped },
+				{ prio = tonumber(af.prio_bloom) or 2, order = 2, fn = findBloom },
+				{ prio = tonumber(af.prio_farmprecise) or 3, order = 3, fn = findFarmPrecise },
+				{ prio = tonumber(af.prio_trackprecise) or 4, order = 4, fn = findTrackPrecise },
+				{ prio = tonumber(af.prio_farmfire) or 5, order = 5, fn = findFarmFire },
+			}
+			table.sort(tasks, function(a, b)
+				if a.prio ~= b.prio then return a.prio < b.prio end
+				return a.order < b.order
+			end)
+
+			for _, entry in ipairs(tasks) do
+				local kind, obj = entry.fn()
+				if kind and obj then return kind, obj end
+			end
+			return nil, nil
+		end
+
 		collectTarget = function(options)
 			state.rbcCombat.activeOptions = options
 			if state.rbcCombat:Retreat(options) then return true end
@@ -54201,9 +54371,10 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 				if smiley and state.smiley:Step(options,smiley) then return true end
 			end
 
-            local targetKind, targetObject
-            -- Drain nearby pickups in this tick and immediately issue the next movement.
-            for attempt = 1, 16 do
+            local targetKind, targetObject = pickPriorityTarget(options)
+            if not targetKind then
+                -- Drain nearby pickups in this tick and immediately issue the next movement.
+                for attempt = 1, 16 do
                 targetObject = state.rbcCombat:SmartLink(options)
                 targetKind = targetObject and "Token" or nil
                 if not targetObject then targetKind, targetObject = pickTarget(options) end
@@ -54213,6 +54384,9 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
                 if targetKind ~= "Token" then break end
                 if collectToken(targetObject) then return true end
                 targetKind, targetObject = nil, nil
+                end
+            else
+                state.rbcCombat:SetIntent(targetKind, targetObject and targetObject.Position, options)
             end
             tokenWalk = nil
 
@@ -74862,6 +75036,28 @@ do
 				controls["Farm Precise Mark"] = farmFolder.AddSwitch("Farm Precise Mark", function(n)
 					watchStations(n)
 				end, "autofarm", "farmprecisemark")
+
+				if cfg.autofarm.usepriority == nil then cfg.autofarm.usepriority = true end
+				if cfg.autofarm.prio_duped == nil then cfg.autofarm.prio_duped = 1 end
+				if cfg.autofarm.prio_bloom == nil then cfg.autofarm.prio_bloom = 2 end
+				if cfg.autofarm.prio_farmprecise == nil then cfg.autofarm.prio_farmprecise = 3 end
+				if cfg.autofarm.prio_trackprecise == nil then cfg.autofarm.prio_trackprecise = 4 end
+				if cfg.autofarm.prio_farmfire == nil then cfg.autofarm.prio_farmfire = 5 end
+				if cfg.autofarm.duped_smiley == nil then cfg.autofarm.duped_smiley = true end
+				if cfg.autofarm.duped_bear == nil then cfg.autofarm.duped_bear = true end
+				if cfg.autofarm.duped_other == nil then cfg.autofarm.duped_other = true end
+
+				local prioFolder = farming.AddFolder("Farm Task Priority", true)
+				prioFolder.AddSwitch("Enable Task Priority", nil, "autofarm", "usepriority")
+				prioFolder.AddSlider("Duped Token Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_duped", { Left = true })
+				prioFolder.AddSwitch("  -> Duped: Smiley", nil, "autofarm", "duped_smiley")
+				prioFolder.AddSwitch("  -> Duped: Bear Morph", nil, "autofarm", "duped_bear")
+				prioFolder.AddSwitch("  -> Duped: Other Tokens", nil, "autofarm", "duped_other")
+				prioFolder.AddSlider("Bloom Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_bloom", { Left = true })
+				prioFolder.AddSlider("Farm Precise Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmprecise", { Left = true })
+				prioFolder.AddSlider("Track Precise Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_trackprecise", { Left = true })
+				prioFolder.AddSlider("Farm Fire Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmfire", { Left = true })
+				prioFolder.AddLabel("1 = Highest Priority | 5 = Lowest Priority")
 
 				farmFolder.AddSwitch("Track Precise", function(n)
 					if n then
