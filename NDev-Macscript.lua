@@ -3403,6 +3403,7 @@ local watchBlooms, watchNpcBees, watchRbcMobs, findMeteor
 
 do
 	ScreenGui.ScreenInsets = Enum.ScreenInsets.None
+	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	ScreenGui.Parent = gethui and gethui() or getService("CoreGui")
 	_G.atlas = ScreenGui
 	local visible = true
@@ -4288,10 +4289,11 @@ end))
 	diBackdrop.BackgroundTransparency = 0.6
 	diBackdrop.BorderSizePixel = 0
 	diBackdrop.Size = UDim2.fromScale(1, 1)
-	diBackdrop.ZIndex = 0
+	diBackdrop.ZIndex = 1
 	diBackdrop.Visible = false
 	diBackdrop:SetAttribute("AtlasPreserveBeeColors", true)
 	diBackdrop.Parent = ScreenGui
+	ImageLabel.ZIndex = 10
 
 	local island = Instance.new("Frame")
 	island.Name = "NDevDynamicIsland"
@@ -4400,7 +4402,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.0.7"
+	peekHeader.Text = "NDev-Macscript  •  v2.0.8"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -74971,7 +74973,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.7"
+	local SCRIPT_VERSION = "v2.0.8"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -78799,9 +78801,8 @@ end
 					end
 				end, "misc", "farmmultiplefields")
 
-				Debug.AddSwitch("Mobile Toggle Button", function(n)
-					ScreenGui.Button.Visible = n
-				end, "misc", "mobiletoggle")
+				ScreenGui.Button.Visible = false
+				cfg.misc.mobiletoggle = false
 
 				Debug.AddSwitch("Show Atlas Console", function(n)
 					logger.toggle(n)
