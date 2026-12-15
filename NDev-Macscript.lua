@@ -55748,59 +55748,8 @@ local qolIcons = {
   getHumanoid():MoveTo(point);self.motionUntil=os.clock()+0.2
   return true
  end
- function combat:KeepMoving(force)
-  local now=os.clock()
-  if not cfg.autofarm.enabled or state.stop or state.fasttween or state.stopface or state.hiveProgression and state.hiveProgression.busy then return end
-  if not self.farmingTick or now-self.farmingTick>4 then return end
-  local root=getRootPart();local humanoid=getHumanoid()
-  if not root or not humanoid or humanoid.Health<=0 or humanoid.Sit or humanoid.FloorMaterial==Enum.Material.Air or getFieldAt(root.Position)~=currentField then return end
-  local prompt=localPlayer.PlayerGui.ScreenGui:FindFirstChild("RoboBearPrompt")
-  if prompt and prompt.Visible then return end
-  local options=self.farmingOptions or {}
-  if self.motionUntil and now<self.motionUntil then return end
-  if self:DodgeToxin(options) then return end
-  local smiley=state.smiley and state.smiley.session
-  if smiley and smiley.claimStarted and now-smiley.claimStarted<1.5 then return end
-  if self.keepPosition and self:Flat(root.Position-self.keepPosition).Magnitude>0.6 then self.keepPosition=root.Position;self.keepTime=now;if not force then return end end
-  if not self.keepPosition then self.keepPosition=root.Position;self.keepTime=now;if not force then return end end
-  if not force and now-(self.keepTime or now)<0.12 then return end
-  self.keepTime=now
-   local point=self:MovingPoint(options)
-   if not point then
-    -- Always have somewhere to move: pick a random walkable direction.
-    local angle=math.random()*math.pi*2
-    point=root.Position+Vector3.new(math.cos(angle)*6,0,math.sin(angle)*6)
-    if getFieldAt(point)~=currentField or not self:Safe(point,root.Position,currentField,{},nil,options) then point=nil end
-   end
-   if point then
-    nextMoveTime=nil;self:SetIntent("Recovering field movement",point,options)
-    humanoid:MoveTo(point)
-    if state.dev then state.dev:Record("Recovery","New walkable destination issued") end
-   end
- end
-
-	function combat:RecoverMovement(options)
-		local root = getRootPart().Position
-		local now = os.clock()
-		if not self.progressPosition or self:Flat(root-self.progressPosition).Magnitude > 1.5 then
-			self.progressPosition, self.progressTime = root, now
-			return false
-		end
-		if now - (self.progressTime or now) < 0.75 then return false end
-		self.progressTime = now
-		nextMoveTime = nil
-		self.lastUpdate, self.driving, self.lastGoal = nil, nil, nil
-		local mobs = self:Mobs(currentField, root)
-		for i = 1, 12 do
-			local angle = i * math.pi/6 + now % (2*math.pi)
-			local point = root + Vector3.new(math.cos(angle)*7, 0, math.sin(angle)*7)
-			if self:Safe(point, root, currentField, mobs, nil, options) then
-				getHumanoid():MoveTo(point)
-				return true
-			end
-		end
-		return false
-	end
+	function combat:KeepMoving() end
+	function combat:RecoverMovement() return false end
 
 	function combat:FarmDestination(options, fallback)
 		local frame = gameGui.RBChallenge:FindFirstChild("MainFrame")
@@ -56224,7 +56173,6 @@ end
 			if state.hiveProgression then state.hiveProgression:Materials() end
 			if state.rbcCombat:Retreat(options) then return end
 			if state.rbcCombat:CollectPetal(options) then return end
-			if state.rbcCombat:RecoverMovement(options) then return end
 			options.smileyprep = state.smiley:Find(options)
 			if options.smileyprep and state.smiley:Step(options, options.smileyprep) then return end
 			if options.rbc then
@@ -56240,7 +56188,7 @@ end
 				target = state.rbcCombat:ShortHop(options,target)
 
 				if not target or not options.loot and not options.skipoverlap and not (not cfg.autofarm.farmballoons2 and not cfg.autofarm.farmmarks or questTasks:check(target)) then
-					nextMoveTime = nil;state.rbcCombat:KeepMoving(true)
+					nextMoveTime = nil
 				else
 					local distance = distanceTo(target, true)
 
@@ -56251,7 +56199,7 @@ end
 						getHumanoid():MoveTo(target)
 						if options.rbc then state.rbcCombat:DrawPath(getRootPart().Position, target) end
 					else
-						nextMoveTime = nil;state.rbcCombat:KeepMoving(true)
+						nextMoveTime = nil
 					end
 				end
 			end
@@ -79513,8 +79461,7 @@ do
   if state and cfg then
    if state.rbcCombat then
     state.rbcCombat:UpdateFlowerIndex()
-    local ok,err=pcall(function() state.rbcCombat:KeepMoving() end)
-    if not ok and state.dev then state.dev:Record("Movement error",err) end
+
    end
    traction:Step(dt)
   end
