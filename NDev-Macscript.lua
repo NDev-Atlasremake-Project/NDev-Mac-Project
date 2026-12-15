@@ -54160,9 +54160,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 
 				local dist = distanceTo(targetObject.Position, true)
-				if dist <= 6 then
+				if dist <= 10 then
 					standStart = standStart or os.clock()
-					if os.clock() - standStart >= 0.75 then
+					if os.clock() - standStart >= 1.0 then
 						break
 					end
 				end
@@ -56144,15 +56144,15 @@ do
 		if not goal then
 			session.claimStarted = session.claimStarted or now
 			goal = center
-			if distanceTo(center, true) <= 6 then
+			if distanceTo(center, true) <= 10 then
 				session.atCenter = session.atCenter or now
 			end
-			local charged = type(token) == "table" and token.ChargeStart and now - token.ChargeStart > 0.9
+			local charged = type(token) == "table" and token.ChargeStart and now - token.ChargeStart > 1.0
 			if not charged and type(token) ~= "table" then
 				local okRot, rot = pcall(function() return token.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
 				if okRot and rot and rot < 90 then charged = true end
 			end
-			if charged or (session.atCenter and now - session.atCenter >= 0.75) then
+			if charged or (session.atCenter and now - session.atCenter >= 1.0) then
 				self.completed[token] = true
 				tracked.dupedsmiley[type(token) == "table" and token.ID or token] = nil
 				self.session = nil
@@ -74712,7 +74712,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.4"
+	local SCRIPT_VERSION = "v2.0.5"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
