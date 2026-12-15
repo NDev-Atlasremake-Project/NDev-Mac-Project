@@ -1500,15 +1500,15 @@ function state.espTracker:Update()
 		self:Clear()
 		return
 	end
-	local cam = workspace.CurrentCamera
+	local guiHost = _G.atlas or localPlayer:FindFirstChildOfClass("PlayerGui")
 	local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
-	if not cam or not root then return end
-	if not self.folder or not self.folder.Parent then
-		local existing = cam:FindFirstChild("NDevEspTracker")
+	if not guiHost or not guiHost.Parent or not root then return end
+	if not self.folder or self.folder.Parent ~= guiHost then
+		local existing = guiHost:FindFirstChild("NDevEspTracker")
 		if existing then existing:Destroy() end
 		local folder = Instance.new("Folder")
 		folder.Name = "NDevEspTracker"
-		folder.Parent = cam
+		folder.Parent = guiHost
 		self.folder = folder
 	end
 
@@ -54144,22 +54144,25 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				if not alive then
 					break
 				end
+				local hasSignal = false
 				if targetObject.Name ~= true then
 					local okRot, rot = pcall(function() return targetObject.Attachment.BillboardGuiBack.FrontCircle1.Rotation end)
-					if okRot and rot and rot < 90 then
-						break
+					if okRot and rot then
+						hasSignal = true
+						if rot < 90 then break end
 					end
-				elseif targetObject.ChargeStart and os.clock() - targetObject.ChargeStart > 1.05 then
-					break
+				elseif targetObject.ChargeStart then
+					hasSignal = true
+					if os.clock() - targetObject.ChargeStart > 1.02 then break end
 				end
-				if os.clock() - now > 6 then
+				if os.clock() - now > 5 then
 					break
 				end
 
 				local dist = distanceTo(targetObject.Position, true)
-				if dist > 3.8 then
+				if dist > 3.5 then
 					standStart = nil
-					if os.clock() - lastMove >= 0.15 then
+					if os.clock() - lastMove >= 0.12 then
 						lastMove = os.clock()
 						getHumanoid():MoveTo(targetObject.Position)
 					end
@@ -54168,7 +54171,9 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						standStart = os.clock()
 						getHumanoid():MoveTo(getRootPart().Position)
 					end
-					if os.clock() - standStart >= 0.65 then
+					if not hasSignal and os.clock() - standStart >= 1.15 then
+						break
+					elseif hasSignal and os.clock() - standStart >= 1.6 then
 						break
 					end
 				end
@@ -54207,9 +54212,50 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			if not targetObject then return false end
 			state.scorchLock = true
 			local startTime = os.clock()
-			local standStart = nil
-			local lastMove = 0
 
+			-- Walk AROUND the first 2 non-Mark crosshairs to reach the 3rd crosshair safely
+			local avoid = {}
+			if options and options.avoid then
+				for k, v in pairs(options.avoid) do avoid[k] = v end
+			end
+			for _, pm in pairs(tracked.precise2 or {}) do
+				if not pm.Mark and not pm.Touched and not touchedMarks[pm] then
+					avoid[pm.Position] = 10
+				end
+			end
+			for k in pairs(tracked.precise or {}) do
+				if k.Parent and k ~= targetObject and k.BrickColor.Name ~= "Red flip/flop" and k.BrickColor.Name ~= "Flint" then
+					avoid[k.Position] = 10
+				end
+			end
+
+			if distanceTo(targetObject.Position, true) > 3.5 then
+				local nodes, links = buildAvoidGrid(avoid)
+				local path = findPath(getRootPart().Position, targetObject.Position, false, nodes, links)
+				if path then
+					for _, wp in ipairs(path) do
+						if state.stop or getHumanoid().Health <= 0 or (buffs and buffs["Scorching Star Aura"]) or hasPrioritySmiley(options) then
+							break
+						end
+						getHumanoid():MoveTo(wp.Position)
+						while distanceTo(wp.Position, true) > 4.5 do
+							if not RunService.Heartbeat:Wait() then
+								state.scorchLock = nil
+								return
+							end
+							if state.stop or getHumanoid().Health <= 0 or (buffs and buffs["Scorching Star Aura"]) or hasPrioritySmiley(options) or os.clock() - startTime > 3.5 then
+								break
+							end
+						end
+					end
+				else
+					getHumanoid():MoveTo(targetObject.Position)
+				end
+			end
+
+			-- Hold inside the 3rd crosshair until it activates / disappears
+			local standStart = os.clock()
+			getHumanoid():MoveTo(getRootPart().Position)
 			while true do
 				if not RunService.Heartbeat:Wait() then
 					state.scorchLock = nil
@@ -54221,22 +54267,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				local alive = (targetObject.Name == true and tracked.precise2 and tracked.precise2[targetObject.ID] and not targetObject.Touched)
 					or (targetObject.Name ~= true and targetObject.Parent)
 				if not alive then break end
-				if os.clock() - startTime > 3.2 then break end
-
-				local dist = distanceTo(targetObject.Position, true)
-				if dist > 2.5 then
-					standStart = nil
-					if os.clock() - lastMove >= 0.15 then
-						lastMove = os.clock()
-						getHumanoid():MoveTo(targetObject.Position)
-					end
-				else
-					if not standStart then
-						standStart = os.clock()
-						getHumanoid():MoveTo(getRootPart().Position)
-					end
-					if os.clock() - standStart >= 2.6 then break end
-				end
+				if os.clock() - standStart >= 2.6 or os.clock() - startTime > 4.5 then break end
 			end
 
 			touchedMarks[targetObject] = true
@@ -54399,8 +54430,9 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 
 			local function countFieldMarks()
 				local count = 0
-				for k, m in pairs(tracked.marks or {}) do
-					local pos = (type(m) == "table" and m.Position) or (typeof(k) == "Instance" and k.Position)
+				for id in pairs(tracked.precisemark or {}) do
+					local m = tracked.marks and tracked.marks[id]
+					local pos = (type(m) == "table" and m.Position) or (typeof(id) == "Instance" and id.Position)
 					if pos and getFieldAt(pos) == currentField then
 						count += 1
 					end
@@ -74704,8 +74736,10 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
+	local SCRIPT_VERSION = "v2.0.1"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
+	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
 	Home.AddHorizontalAlignment()
 	local sessionHoneyLabel = Home.AddLabel("Session Honey: 0?")
 	local honeyPerHourLabel = Home.AddLabel("Honey per Hour: 0?")
