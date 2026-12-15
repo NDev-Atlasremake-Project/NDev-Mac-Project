@@ -2057,1299 +2057,10 @@ end
 
 local i18n
 do
-	local viDict = {
-		[" Mod(s)"] = " Chỉ số",
-		[" after pollen"] = " sau khi lấy phấn",
-		[" already exists"] = " đã tồn tại",
-		[" drives fed to Digital / hour: "] = " Drive đã cho Digital / giờ: ",
-		[" left"] = " còn lại",
-		[" | Jelly spent: "] = " | Jelly đã dùng: ",
-		[" | link threshold: "] = " | ngưỡng liên kết: ",
-		[" | velocity: "] = " | vận tốc: ",
-		["+ Attack"] = "+ Sát thương (Attack)",
-		["+ Bee step"] = "+ Thêm bước ong",
-		["+ Convert Amount"] = "+ Lượng Convert",
-		["+ Gather Amount"] = "+ Lượng thu hoạch",
-		["+ Movespeed"] = "+ Tốc độ di chuyển",
-		["+% Attack"] = "+% Sát thương (Attack)",
-		["+% Bee Ability Rate"] = "+% Tỉ lệ kỹ năng ong",
-		["+% Convert Amount"] = "+% Lượng Convert",
-		["+% Critical Chance"] = "+% Tỉ lệ chí mạng",
-		["+% Energy"] = "+% Năng lượng (Energy)",
-		["+% Gather Amount"] = "+% Lượng thu hoạch",
-		["+% Instant Conversion"] = "+% Chuyển hóa tức thì",
-		["0 allows replacement only when the bee is ungifted."] = "Số 0 chỉ cho phép thay thế khi con ong đó chưa Gifted.",
-		["?"] = "?",
-		["ADD GEAR"] = "THÊM TRANG BỊ",
-		["API Key"] = "Mã API Key",
-		["Accounts finish puffs in their field before moving"] = "Các acc đánh xong Puff ở bãi hiện tại rồi mới di chuyển",
-		["Add Leaves Stickers"] = "Thêm các Sticker Lá",
-		["Add Sticker"] = "Thêm Sticker",
-		["Add Stickers In Inventory"] = "Thêm Sticker trong túi đồ",
-		["Add a gear or bee step to begin."] = "Thêm một bước trang bị hoặc số ong để bắt đầu.",
-		["Add gear below, or add a bee target. Steps run from top to bottom."] = "Thêm trang bị bên dưới hoặc thêm mục tiêu số ong. Các bước chạy từ trên xuống dưới.",
-		["Adjust character density/friction and damp grounded sideways drift and overshoot. Applies across walking activities and respawns."] = "Điều chỉnh độ bám/ma sát nhân vật và giảm trượt ngang hoặc quá đà trên mặt đất. Áp dụng cho mọi hoạt động đi bộ và khi hồi sinh.",
-		["After at least 45s in the field/round, use Glitter if selected quest progress stalls this long."] = "Sau ít nhất 45s trong bãi/round, dùng Glitter nếu tiến độ nhiệm vụ đã chọn đứng yên lâu chừng này.",
-		["After pollen is complete, move under the nearest required Mechsquito (5) or Mega Mechsquito (15), circling and dodging."] = "Sau khi đủ pollen, di chuyển xuống dưới Mechsquito (5) hoặc Mega Mechsquito (15) gần nhất để xoay vòng và né.",
-		["Aim an active Star Saw at checked enemies during RBC. Uses visible client geometry; returns to normal movement if no saw is detected."] = "Điều khiển Star Saw đang bật nhắm vào quái đã chọn trong RBC. Dựa theo hình thể hiển thị; quay lại di chuyển bình thường nếu không thấy saw.",
-		["All gifted, mythic and event bees are protected."] = "Mọi ong Gifted, Mythic và Event đều được bảo vệ.",
-		["Allow Convert For Cogs"] = "Cho phép Convert để lấy Cog",
-		["Allow Gather Interrupt"] = "Cho phép ngắt khi đang farm",
-		["Allowed Badges"] = "Huy hiệu cho phép",
-		["Allowed Bees To RJ"] = "Ong được phép dùng RJ",
-		["Allowed Boosters"] = "Các loại Booster được phép",
-		["Allowed Duped Tokens"] = "Token nhân bản cho phép",
-		["Allowed Fields"] = "Các bãi được phép",
-		["Allowed Planters"] = "Planter cho phép",
-		["Allowed Rounds"] = "Các Round được phép",
-		["Allowed Slots"] = "Số ô được phép",
-		["Always Delete"] = "Luôn xóa",
-		["Always-visible arrows show the current command and up to two queued farming destinations. Priority targets can change the route."] = "Mũi tên luôn hiển thị lệnh hiện tại và tối đa hai điểm farm kế tiếp. Mục tiêu ưu tiên có thể đổi hướng.",
-		["Amount"] = "Số lượng",
-		["Amount Left: "] = "Còn lại: ",
-		["Amount Left: ?"] = "Còn lại: ?",
-		["Amount Of Conversions"] = "Số lần chuyển mật (Convert)",
-		["Amount To Plant"] = "Số lượng cần trồng",
-		["Amulet Progression"] = "Tiến trình Amulet",
-		["Amulet Settings"] = "Cài đặt Amulet",
-		["Amulet Type"] = "Loại Amulet",
-		["Amulet history could not be saved; generation paused."] = "Không thể lưu lịch sử Amulet; đã tạm dừng tạo Amulet.",
-		["Amulet progression is off."] = "Tiến trình Amulet đang tắt.",
-		["Amulet progression is paused while RBC is enabled."] = "Tiến trình Amulet tạm dừng khi RBC đang bật.",
-		["Anonymous Mode"] = "Chế độ ẩn danh",
-		["Ant Amulet"] = "Ant Amulet",
-		["Ant Challenge"] = "Ant Challenge",
-		["Ant: unlocks at 20 bees."] = "Ant: mở khóa khi đạt 20 ong.",
-		["Ant: waiting for an Ant Pass and a free challenge."] = "Ant: đang chờ Ant Pass và lượt thử thách trống.",
-		["Anti Lag"] = "Giảm Lag (Anti Lag)",
-		["Anti-Slide Movement"] = "Chống trượt khi di chuyển",
-		["Any Common"] = "Bất kỳ Common",
-		["Any Epic"] = "Bất kỳ Epic",
-		["Any Legendary"] = "Bất kỳ Legendary",
-		["Any Mythic"] = "Bất kỳ Mythic",
-		["Any Rare"] = "Bất kỳ Rare",
-		["Applied best drive farming settings"] = "Đã áp dụng cài đặt farm Drive tốt nhất",
-		["Applied round-25 optimization settings"] = "Đã áp dụng cài đặt tối ưu Round 25",
-		["Apply Count To Selected Bees"] = "Áp dụng số lượng cho ong đã chọn",
-		["Apply Higher Level To Selected Cell"] = "Áp dụng cấp cao hơn cho ô đã chọn",
-		["Apply Higher Level To Selected Types"] = "Áp dụng cấp cao hơn cho loại đã chọn",
-		["At destination: "] = "Đã tới đích: ",
-		["Atlas Console"] = "Bảng điều khiển Atlas",
-		["NDev-Macscript"] = "NDev-Macscript",
-		["Attach a locally rendered PNG of rare materials gained/used per active RBC hour. No treats or royal jelly."] = "Đính kèm ảnh PNG vẽ tại máy về vật phẩm hiếm nhận/dùng mỗi giờ RBC. Không tính Treat hay Royal Jelly.",
-		["Auto Activate"] = "Tự động kích hoạt",
-		["Auto Ant Amulet"] = "Tự lấy Ant Amulet",
-		["Auto Ant Challenge"] = "Tự động Ant Challenge",
-		["Auto Ant Pass Dispenser"] = "Tự động nhận Ant Pass Dispenser",
-		["Auto Avoid Mobs"] = "Tự né Quái",
-		["Auto Bee Bear"] = "Tự làm Bee Bear",
-		["Auto Beequips"] = "Tự động Beequip",
-		["Auto Beesmas Feast"] = "Tự động nhận Beesmas Feast",
-		["Auto Black Bear"] = "Tự làm Black Bear",
-		["Auto Blueberry Dispenser"] = "Tự động nhận Blueberry Dispenser",
-		["Auto Boosters"] = "Tự động dùng Booster",
-		["Auto Brown Bear"] = "Tự làm Brown Bear",
-		["Auto Bucko Bee"] = "Tự làm Bucko Bee",
-		["Auto Buy Ant Pass"] = "Tự mua Ant Pass",
-		["Auto Buy Beequips"] = "Tự động mua Beequip",
-		["Auto Buy Robo Pass"] = "Tự động mua Robo Pass",
-		["Auto Buy Royal Jelly"] = "Tự động mua Royal Jelly",
-		["Auto Buy Treats Needed For Level Goals"] = "Tự mua Treat đủ cho mục tiêu cấp",
-		["Auto Buy Upgrades"] = "Tự động mua nâng cấp",
-		["Auto Candles"] = "Tự động nhận Candles",
-		["Auto Claim Badges"] = "Tự nhận Huy hiệu",
-		["Auto Claim Quests"] = "Tự nhận/trả Nhiệm vụ",
-		["Auto Cloud Vial - No Clouds In Field"] = "Tự thả Cloud Vial khi bãi không có mây",
-		["Auto Coconut Dispenser"] = "Tự động nhận Coconut Dispenser",
-		["Auto Cog Amulet"] = "Tự động Cog Amulet",
-		["Auto Collect Hidden Stickers"] = "Tự động nhặt Sticker ẩn",
-		["Auto Dapper Bear"] = "Tự làm Dapper Bear",
-		["Auto Delete Beequips"] = "Tự động xóa Beequip",
-		["Auto Delete Stickers"] = "Tự động xóa Sticker",
-		["Auto Demon Mask"] = "Tự mặc Demon Mask",
-		["Auto Dig"] = "Tự động Đào",
-		["Auto Donate Cloud Vials"] = "Tự hiến Cloud Vial",
-		["Auto Equip Mask"] = "Tự động đeo Mask",
-		["Auto Equip Tool"] = "Tự động cầm Tool",
-		["Auto Extreme Memory Match"] = "Tự động Extreme Memory Match",
-		["Auto Gifted Basic Bee"] = "Tự động quay Gifted Basic Bee",
-		["Auto Gifted Basic is still running"] = "Tự động Gifted Basic vẫn đang chạy",
-		["Auto Gingerbread House"] = "Tự động nhận Gingerbread House",
-		["Auto Glitter"] = "Tự động dùng Glitter",
-		["Auto Glue Dispenser"] = "Tự động nhận Glue Dispenser",
-		["Auto Guiding Star"] = "Tự động Guiding Star",
-		["Auto Gummy Beacon"] = "Tự động Gummy Beacon",
-		["Auto Gummy Bear"] = "Tự làm Gummy Bear",
-		["Auto Gummy Star"] = "Tự động Gummy Star",
-		["Auto Harvest"] = "Tự thu hoạch",
-		["Auto Homepage"] = "Tự động chọn Homepage",
-		["Auto Honey Bee"] = "Tự làm Honey Bee",
-		["Auto Honey Dispenser"] = "Tự động nhận Honey Dispenser",
-		["Auto Honey Mask For Balloon"] = "Tự mặc Honey Mask khi đổi Bóng",
-		["Auto Honey Mask For Honey Wreath"] = "Tự mặc Honey Mask cho Vòng hoa Mật",
-		["Auto Honeystorm"] = "Tự động gọi Honeystorm",
-		["Auto Jellybean Sharing Buff"] = "Tự rải Jellybean lấy buff chia sẻ",
-		["Auto Keep Old"] = "Tự giữ Amulet cũ",
-		["Auto Kill Aphid"] = "Tự đánh Aphid",
-		["Auto Kill Coconut Crab"] = "Tự đánh Coconut Crab",
-		["Auto Kill Commando Chick"] = "Tự đánh Commando Chick",
-		["Auto Kill King Beetle"] = "Tự đánh King Beetle",
-		["Auto Kill Ladybug"] = "Tự đánh Ladybug",
-		["Auto Kill Mantis"] = "Tự đánh Mantis",
-		["Auto Kill Mondo Chick"] = "Tự đánh Mondo Chick",
-		["Auto Kill Rhino Beetle"] = "Tự đánh Rhino Beetle",
-		["Auto Kill Scorpion"] = "Tự đánh Scorpion",
-		["Auto Kill Spider"] = "Tự đánh Spider",
-		["Auto Kill Tunnel Bear"] = "Tự đánh Tunnel Bear",
-		["Auto Kill Vicious Bee"] = "Tự đánh Vicious Bee",
-		["Auto Kill Werewolf"] = "Tự đánh Werewolf",
-		["Auto Kill Windy Bee"] = "Tự đánh Windy Bee",
-		["Auto King Beetle Amulet"] = "Tự lấy King Beetle Amulet",
-		["Auto Level Up"] = "Tự động nâng cấp ong",
-		["Auto Line Up X-Flame"] = "Tự động xếp hàng X-Flame",
-		["Auto Mega Memory Match"] = "Tự động Mega Memory Match",
-		["Auto Memory Match"] = "Tự động Memory Match thường",
-		["Auto Meteor Shower"] = "Tự động gọi Meteor Shower",
-		["Auto Monthly Rewards"] = "Tự nhận Thưởng tháng",
-		["Auto Moon Amulet"] = "Tự động Moon Amulet",
-		["Auto Moon Amulet is still running"] = "Tự động Moon Amulet vẫn đang chạy",
-		["Auto Mother Bear"] = "Tự làm Mother Bear",
-		["Auto Mutations"] = "Tự động quay Mutation",
-		["Auto Mutations is still running"] = "Tự động Đột biến (Mutations) vẫn đang chạy",
-		["Auto Nectar Condenser"] = "Tự động Nectar Condenser",
-		["Auto Night Memory Match"] = "Tự động Night Memory Match",
-		["Auto Oil"] = "Tự dùng Oil",
-		["Auto Onett"] = "Tự làm Onett",
-		["Auto Onett's Lid Art"] = "Tự động nhận Onett's Lid Art",
-		["Auto Panda Bear"] = "Tự làm Panda Bear",
-		["Auto Plant"] = "Tự trồng",
-		["Auto Plant Sprouts"] = "Tự trồng Sprout",
-		["Auto Planters"] = "Tự động Planter",
-		["Auto Polar Bear"] = "Tự làm Polar Bear",
-		["Auto Pop Star"] = "Tự động Pop Star",
-		["Auto Preferred Hive Color"] = "Tự động xây màu tổ ong ưu tiên",
-		["Auto Progress Towards SSA"] = "Tự động tiến tới SSA",
-		["Auto Progression"] = "Tự động Tiến trình",
-		["Auto Quest"] = "Tự làm Nhiệm vụ",
-		["Auto Quest Planters"] = "Planter nhiệm vụ tự động",
-		["Auto RBC"] = "Tự động RBC",
-		["Auto Rejoin"] = "Tự động vào lại (Auto Rejoin)",
-		["Auto Riley Bee"] = "Tự làm Riley Bee",
-		["Auto Robo Party"] = "Tự động Robo Party",
-		["Auto Robo Pass Dispenser"] = "Tự động nhận Robo Pass Dispenser",
-		["Auto Royal Jelly"] = "Tự động quay Royal Jelly",
-		["Auto Royal Jelly Dispenser"] = "Tự động nhận Royal Jelly Dispenser",
-		["Auto Royal Jelly is still running"] = "Tự động Royal Jelly vẫn đang chạy",
-		["Auto Samovar"] = "Tự động nhận Samovar",
-		["Auto Science Bear"] = "Tự làm Science Bear",
-		["Auto Scorching Star"] = "Tự động Scorching Star",
-		["Auto Shell Amulet"] = "Tự lấy Shell Amulet",
-		["Auto Snow Machine"] = "Tự động bật Snow Machine",
-		["Auto Snowbear"] = "Tự đánh Snowbear",
-		["Auto Spawn"] = "Tự triệu hồi",
-		["Auto Spawn Robo Party"] = "Tự triệu hồi Robo Party",
-		["Auto Spirit Bear"] = "Tự làm Spirit Bear",
-		["Auto Sprinkler"] = "Tự động đặt Sprinkler",
-		["Auto Sprout Summoner"] = "Tự động triệu hồi Sprout",
-		["Auto Star Amulet"] = "Tự động Star Amulet",
-		["Auto Star Amulet is still running"] = "Tự động Star Amulet vẫn đang chạy",
-		["Auto Star Saw"] = "Tự động Star Saw",
-		["Auto Stick Bug"] = "Tự động Stick Bug",
-		["Auto Stick Bug Amulet"] = "Tự lấy Stick Bug Amulet",
-		["Auto Sticker Printer"] = "Tự động Sticker Printer",
-		["Auto Sticker Stacker"] = "Tự động Sticker Stacker",
-		["Auto Stingers"] = "Tự dùng Stinger",
-		["Auto Stockings"] = "Tự động nhận Stockings",
-		["Auto Strawberry Dispenser"] = "Tự động nhận Strawberry Dispenser",
-		["Auto Toys"] = "Tự động dùng Toys",
-		["Auto Treat Dispenser"] = "Tự động nhận Treat Dispenser",
-		["Auto Use Materials"] = "Tự động dùng Materials",
-		["Auto Vicious Bee"] = "Tự động Vicious Bee",
-		["Auto Wealth Clock"] = "Tự động nhận Wealth Clock",
-		["Auto Wind Shrine"] = "Tự động hiến Wind Shrine",
-		["Auto Winter Memory Match"] = "Tự động Winter Memory Match",
-		["Auto toys also needs to be enabled"] = "Cần bật cả Tự động Đồ chơi (Auto Toys)",
-		["Auto-detect Route"] = "Tự động nhận diện lộ trình",
-		["Auto-detect route"] = "Tự động nhận diện lộ trình",
-		["Autofarm"] = "Tự động Cày",
-		["Autoload For Username"] = "Tự tải cho tên tài khoản",
-		["Avoid Crowded Farming Routes"] = "Tránh đường farm đông quái",
-		["BQs To Buy"] = "Beequip cần mua",
-		["BQs To Delete"] = "Beequip cần xóa",
-		["Badges"] = "Huy hiệu (Badges)",
-		["Basic"] = "Thường",
-		["Bear Morph"] = "Bear Morph",
-		["Bear morph: "] = "Biến hình Gấu: ",
-		["Bee Types"] = "Loại ong",
-		["Bee Types To Keep"] = "Loại ong cần giữ",
-		["Bee is not radioactive"] = "Ong chưa bị nhiễm phóng xạ (Radioactive)",
-		["Bee is not radioactive and no neonberries"] = "Ong chưa bị nhiễm phóng xạ và không có Neonberry",
-		["Bee target"] = "Mục tiêu số ong",
-		["Bee targets must be 1–50."] = "Mục tiêu số ong phải từ 1–50.",
-		["Beequips To Buy"] = "Beequip cần mua",
-		["Bees"] = "Ong",
-		["Beesmas"] = "Beesmas",
-		["Best Blue Field"] = "Bãi Blue tốt nhất",
-		["Best Blue Mask"] = "Mask Blue tốt nhất",
-		["Best Blue Tool"] = "Tool Blue tốt nhất",
-		["Best Red Field"] = "Bãi Red tốt nhất",
-		["Best Red Mask"] = "Mask Red tốt nhất",
-		["Best Red Tool"] = "Tool Red tốt nhất",
-		["Best White Field"] = "Bãi White tốt nhất",
-		["Best White Mask"] = "Mask White tốt nhất",
-		["Best White Tool"] = "Tool White tốt nhất",
-		["Best-effort dodging of observed shots; yields to movement if no safe dodge exists."] = "Cố gắng né các phát bắn quan sát được; nhường quyền di chuyển nếu không có hướng né an toàn.",
-		["Better Lineups"] = "Xếp Buff tốt hơn",
-		["Better Refresh Flames"] = "Làm mới lửa (Flames) thông minh",
-		["Bitterberry"] = "Bitterberry",
-		["Bitterberry Feed Amount"] = "Số lượng Bitterberry mỗi lần",
-		["Blacklisted Items"] = "Vật phẩm bỏ qua (Blacklist)",
-		["Blue"] = "Xanh dương",
-		["Blue Pollen"] = "Pollen Xanh (Blue)",
-		["Blue preset keeps four ungifted Frostys and four ungifted Bubbles unless you set custom counts. Gifted bees always stay protected."] = "Mẫu Blue giữ 4 Frosty thường và 4 Bubble thường trừ khi bạn đặt số lượng riêng. Ong Gifted luôn được bảo vệ.",
-		["BodyGyro"] = "BodyGyro",
-		["Boosters"] = "Máy Boost",
-		["Boss Timers"] = "Hồi sinh Boss",
-		["Bosses"] = "Boss",
-		["Both"] = "Cả hai",
-		["Bottom"] = "Dưới",
-		["Bottom Left"] = "Dưới trái",
-		["Bottom Right"] = "Dưới phải",
-		["Bronze"] = "Đồng",
-		["Buy Cog Upgrades"] = "Mua nâng cấp Cog",
-		["Buy Maximum Affordable Royal Jelly"] = "Mua tối đa Royal Jelly đủ tiền",
-		["Buy Royal Jelly Now"] = "Mua Royal Jelly ngay",
-		["Buy max can spend all available honey."] = "Mua tối đa có thể tiêu hết toàn bộ Honey hiện có.",
-		["Buy offered cog-income upgrades and lock unaffordable ones until they can be purchased. Prevents rerolls while saving a desired offer."] = "Mua các nâng cấp tăng Cog và khóa món chưa đủ tiền cho tới khi mua được. Tránh reroll làm mất nâng cấp ngon.",
-		["Buys a batch when your Royal Jelly stock reaches the configured reserve or below."] = "Mua thêm một đợt khi lượng Royal Jelly xuống bằng hoặc thấp hơn mức dự trữ.",
-		["Buys the treat shortfall for your level goals, within the remaining treat budget. Subtracts inventory, retains your reserve, and learns bond per treat from feeding before a bulk purchase."] = "Mua lượng Treat còn thiếu cho mục tiêu cấp trong giới hạn ngân sách. Trừ sẵn lượng trong túi, giữ mức dự trữ và đo lượng Bond/Treat trước khi mua sỉ.",
-		["CURRENT RBC UPGRADES"] = "NÂNG CẤP RBC HIỆN TẠI",
-		["Cancel Queued Royal Jelly Purchase"] = "Hủy lệnh mua Royal Jelly",
-		["Cancel Target Roll"] = "Hủy quay ô ong mục tiêu",
-		["Cannot delete currently loaded config"] = "Không thể xóa Config đang được tải",
-		["Caustic Wax Planters"] = "Planter cày Caustic Wax",
-		["Center"] = "Giữa",
-		["Chance: "] = "Tỉ lệ: ",
-		["Change Field During Combo (Alt)"] = "Đổi bãi khi đang Combo (Alt)",
-		["Character is not ready. Press Start after respawning."] = "Nhân vật chưa sẵn sàng. Hãy bấm Bắt đầu sau khi hồi sinh.",
-		["Chase to 15 Bee Zone"] = "Đuổi về khu 15 Ong",
-		["Chase: alts on the same PC split into their own fields"] = "Đuổi Puff: các acc phụ cùng PC sẽ tách ra từng bãi riêng",
-		["Chases puffs anywhere until one hits the level in the zone"] = "Đuổi Puff khắp nơi cho tới khi có Puff đạt cấp trong khu vực",
-		["Check Favour"] = "Kiểm tra Favour",
-		["Check enemy clearance, projectile corridors, field edges, and obstacles before moving."] = "Kiểm tra khoảng cách quái, đường đạn, mép bãi và vật cản trước khi di chuyển.",
-		["Checking selected amulets..."] = "Đang kiểm tra các Amulet đã chọn...",
-		["Checks your equipped tier and generator requirements. Generates each new tier once and accepts the replacement. History is saved per account across configurations."] = "Kiểm tra bậc đang đeo và điều kiện máy tạo. Tạo mỗi bậc mới một lần và tự nhận thay thế. Lịch sử được lưu theo từng tài khoản qua các config.",
-		["Choose Highest Cog Quest"] = "Chọn nhiệm vụ nhiều Cog nhất",
-		["Choose planters and fields for selected nectars; harvest using growth and nectar time left. Manual settings are kept when off."] = "Tự chọn Planter và bãi cho các Nectar đã chọn; thu hoạch theo độ lớn và thời gian Nectar còn lại. Cài đặt thủ công vẫn được giữ khi tắt.",
-		["Choose these bee types before other offered bees; ties use the existing preset ranking."] = "Chọn các loại ong này trước các ong khác được đề xuất; nếu hòa sẽ theo bảng xếp hạng preset.",
-		["Claim a hive first"] = "Hãy nhận một tổ ong trước",
-		["Claims its egg, then waits for a NEW purchased empty slot."] = "Nhận trứng Vicious, sau đó chờ một ô tổ trống MỚI mua.",
-		["Clear Decision History"] = "Xóa lịch sử quyết định",
-		["Clear Higher Level Overrides"] = "Xóa ghi đè cấp cao hơn",
-		["Click a bee in the hive view to select its cell."] = "Nhấn vào một ô ong trong sơ đồ tổ để chọn ô đó.",
-		["Close"] = "Đóng",
-		["Cloud Vial Budget Per Execution"] = "Giới hạn Cloud Vial mỗi lần chạy",
-		["Cloud Vial Materials"] = "Vật phẩm Cloud Vial",
-		["Cloud Vial Minimum Round"] = "Round tối thiểu dùng Cloud Vial",
-		["Cloud Vial Reserve"] = "Giữ lại tối thiểu (Cloud Vial)",
-		["Cloud Vial Rounds"] = "Các Round dùng Cloud Vial",
-		["Cloud Vial Stall Delay (seconds)"] = "Độ trễ đứng tiến độ dùng Cloud Vial (giây)",
-		["Cloud Vial Trigger"] = "Điều kiện dùng Cloud Vial",
-		["Coconut Crab"] = "Coconut Crab",
-		["Coconut Crab: 0?"] = "Coconut Crab: 0?",
-		["Cog Amulet"] = "Cog Amulet",
-		["Cogmowers"] = "Cogmower",
-		["Cogturrets"] = "Cogturret",
-		["Collect Festive Blessing"] = "Nhặt Festive Blessing",
-		["Collect Loot"] = "Nhặt đồ",
-		["Collect Mondo Chick Loot"] = "Nhặt đồ Mondo Chick",
-		["Collect Tokens"] = "Nhặt Token",
-		["Collect available nearby buff tokens before claiming a smiley. Preparation is limited to 5 seconds or the known token expiry."] = "Nhặt các token buff gần đó trước khi ăn Smiley. Thời gian chuẩn bị tối đa 5 giây hoặc đến khi token sắp hết hạn.",
-		["Combat"] = "Chiến đấu",
-		["Combat Tracking"] = "Theo dõi chiến đấu",
-		["Commando Chick"] = "Commando Chick",
-		["Commando Chick: 0?"] = "Commando Chick: 0?",
-		["Common"] = "Thường",
-		["Config"] = "Cấu hình",
-		["Config Error"] = "Lỗi Config",
-		["Config Warning"] = "Cảnh báo Config",
-		["Config name too long"] = "Tên Config quá dài",
-		["Config not found"] = "Không tìm thấy Config",
-		["Configure Amulet"] = "Cấu hình Amulet",
-		["Configure Delete"] = "Cấu hình xóa",
-		["Configure Materials"] = "Cấu hình Materials",
-		["Configure Mutations"] = "Cấu hình Mutation",
-		["Configure Upgrades"] = "Cấu hình nâng cấp",
-		["Control Panel"] = "Bảng điều khiển",
-		["Control Panel  (?) - bug finding and fixing"] = "Bảng điều khiển (?) - tìm và sửa lỗi",
-		["Convert Balloon At (blessing minutes)"] = "Đổi Bóng khi Blessing đạt (phút)",
-		["Convert Balloon When Bag Full"] = "Đổi Bóng khi đầy túi",
-		["Convert Balloon When Bag Full + 6x Bubble Bloat"] = "Đổi Bóng khi đầy túi + 6x Bubble Bloat",
-		["Convert Hive Balloon"] = "Đổi Bóng bay ở tổ",
-		["Convert Honey"] = "Đổi mật",
-		["Convert Honey At"] = "Đổi mật khi túi đạt (%)",
-		["Convert Only When In Field"] = "Chỉ đổi mật khi đang ở bãi",
-		["Convert Pollen"] = "Chuyển hóa Pollen",
-		["Convert Settings"] = "Cài đặt Đổi mật",
-		["Copied custom pattern "] = "Đã sao chép mẫu tùy chỉnh ",
-		["Copied dashboard link to clipboard"] = "Đã sao chép liên kết Dashboard vào clipboard",
-		["Copied the current diagnostic snapshot"] = "Đã sao chép bản chẩn đoán hiện tại",
-		["Copied the invite! (discord.gg/syncrypt)"] = "Đã sao chép lời mời! (discord.gg/syncrypt)",
-		["Copy Diagnostics"] = "Sao chép chẩn đoán",
-		["Copy Discord"] = "Sao chép link Discord",
-		["Copy Link"] = "Sao chép liên kết",
-		["Copy existing route"] = "Chép lộ trình hiện có",
-		["Craft"] = "Chế tạo (Craft)",
-		["Craft Items"] = "Chế tạo vật phẩm",
-		["Create Config"] = "Tạo Config mới",
-		["Create a route or continue using your existing route."] = "Tạo lộ trình mới hoặc tiếp tục dùng lộ trình hiện tại.",
-		["Custom"] = "Tùy chỉnh",
-		["Custom Pattern"] = "Mẫu tùy chỉnh",
-		["Cycle "] = "Chu kỳ ",
-		["Cycle 1"] = "Chu kỳ 1",
-		["Cycle 2"] = "Chu kỳ 2",
-		["Cycle 3"] = "Chu kỳ 3",
-		["Cycle 4"] = "Chu kỳ 4",
-		["Cycle 5"] = "Chu kỳ 5",
-		["Cycles"] = "Chu kỳ",
-		["Daily Round 25 Optimization"] = "Tối ưu Round 25 hằng ngày",
-		["Dapper Bear Shop"] = "Cửa hàng Dapper Bear",
-		["Dark Scythe: with Scorching Star, aim at flames with at most 1.25s left; otherwise wait 1s before refreshing. Uses existing auto-dig."] = "Dark Scythe: khi có Scorching Star, nhắm vào lửa còn tối đa 1.25s; bình thường chờ 1s trước khi làm mới. Dùng auto-dig hiện có.",
-		["Dashboard"] = "Dashboard",
-		["Dashboard Settings"] = "Cài đặt Dashboard",
-		["Debug"] = "Gỡ lỗi",
-		["Default"] = "Mặc định",
-		["Default Mask"] = "Mặt nạ mặc định",
-		["Default mask is located in\nconvert settings"] = "Mặt nạ mặc định nằm trong\nCài đặt Đổi mật",
-		["Default route is blue."] = "Lộ trình mặc định là tổ ong xanh (Blue).",
-		["Defeat Enemies"] = "Tiêu diệt Quái",
-		["Delete Config"] = "Xóa Config",
-		["Delete Pattern"] = "Xóa mẫu (Pattern)",
-		["Deleted custom pattern "] = "Đã xóa mẫu tùy chỉnh ",
-		["Demon Mask Whitelist"] = "Danh sách dùng Demon Mask",
-		["Destroy Balloons"] = "Xóa Bóng bay (Balloons)",
-		["Destroy Decorations"] = "Xóa vật trang trí (Decorations)",
-		["Destroy Textures"] = "Xóa chất liệu bề mặt (Textures)",
-		["Destroy Totems"] = "Phá Totem",
-		["Detect Amulets"] = "Nhận diện Amulet",
-		["Detect Beequips"] = "Nhận diện Beequip",
-		["Detected Features"] = "Tính năng dễ bị phát hiện",
-		["Dev"] = "Dev",
-		["Diamond"] = "Kim cương",
-		["Disable 3D Rendering"] = "Tắt hiển thị 3D",
-		["Disable RBC After Round"] = "Tắt RBC sau khi xong Round",
-		["Disconnect Ping ID"] = "ID Discord cần tag khi mất kết nối",
-		["Discord"] = "Discord",
-		["Dispensers"] = "Máy phát quà",
-		["Dn"] = "Xuống",
-		["Do Duped Tokens"] = "Làm Token nhân bản",
-		["Do Memory Match"] = "Chơi Memory Match",
-		["Do Wind Shrine"] = "Hiến Wind Shrine",
-		["Do Xmas Quests"] = "Làm nhiệm vụ Xmas",
-		["Dodge"] = "Né đòn",
-		["Dodge Mechsquito Toxin"] = "Né độc Mechsquito",
-		["Dodging Mechsquito toxin"] = "Đang né độc Mechsquito",
-		["Don't Harvest Smoking"] = "Không thu hoạch khi đang bốc khói",
-		["Donatable stickers added to list"] = "Đã thêm các Sticker có thể hiến vào danh sách",
-		["Drive Runs"] = "Chạy farm Drive",
-		["Drives To Buy"] = "Drive cần mua",
-		["Drives To Use"] = "Drive cần dùng",
-		["During RBC, favor safe escape steps when health falls below the threshold. Returns to farming if no safe escape exists."] = "Trong RBC, ưu tiên bước né an toàn khi máu xuống dưới ngưỡng. Nếu không có đường thoát an toàn sẽ quay lại farm.",
-		["Dynamic Walk Speed"] = "Tốc độ đi bộ linh hoạt",
-		["Early Game Hive Color"] = "Màu tổ ong đầu game",
-		["East"] = "Đông",
-		["Egg Types"] = "Loại Trứng (Egg)",
-		["Either"] = "Một trong hai",
-		["Enable Walk Speed"] = "Bật chỉnh tốc độ đi bộ",
-		["Enable Webhook"] = "Bật Webhook",
-		["Enable amulet progression to check your next available amulet."] = "Bật tiến trình Amulet để kiểm tra Amulet tiếp theo có thể lấy.",
-		["Enable farming to hunt Vicious until 250 stingers."] = "Bật farm để săn Vicious cho tới khi đủ 250 Stinger.",
-		["Enable to use gumdrops during\ninfinite gumdrop ability"] = "Bật để dùng Gumdrops trong lúc\nkích hoạt kỹ năng Gumdrop vô hạn",
-		["Enabled"] = "Đang bật",
-		["Enemy Distance (studs)"] = "Khoảng cách tới quái (studs)",
-		["Enter a bee target from 1 to 50."] = "Nhập mục tiêu số ong từ 1 đến 50.",
-		["Entire UI Color Hue"] = "Sắc độ màu toàn bộ giao diện",
-		["Epic"] = "Sử thi",
-		["Epic+"] = "Sử thi+",
-		["Equipment Settings"] = "Cài đặt trang bị",
-		["Est. harvest in "] = "Dự kiến thu hoạch sau ",
-		["Expected an ordered route with at most 200 steps."] = "Cần lộ trình theo thứ tự tối đa 200 bước.",
-		["Export Config To Clipboard"] = "Xuất Config ra Clipboard",
-		["Export Pattern"] = "Xuất mẫu",
-		["Export Route"] = "Xuất lộ trình",
-		["Export route"] = "Xuất lộ trình",
-		["Exported route to clipboard"] = "Đã xuất lộ trình vào clipboard",
-		["Extra Enemy Clearance (studs)"] = "Khoảng cách né quái thêm (studs)",
-		["Face Balloons During Tidal Surge"] = "Hướng mặt về Bóng khi Tidal Surge",
-		["Face Blooms"] = "Hướng mặt về Bloom",
-		["Face Bubbles"] = "Hướng mặt về Bong bóng",
-		["Face Center"] = "Hướng mặt về giữa bãi",
-		["Face Fires"] = "Hướng mặt về Lửa",
-		["Face Golden Balloons During Tidal Surge"] = "Hướng mặt về Bóng Vàng khi Tidal Surge",
-		["Face Golden Bubbles"] = "Hướng mặt về Bong bóng Vàng",
-		["Face Method"] = "Cách xoay hướng",
-		["Face Settings"] = "Cài đặt Hướng mặt",
-		["Face fires must be enabled"] = "Phải bật Hướng về Lửa (Face Fires)",
-		["Failed to hook function:\n"] = "Không thể hook hàm:\n",
-		["Failed to import config"] = "Nhập Config thất bại",
-		["Failed to import custom pattern"] = "Không thể nhập mẫu tùy chỉnh",
-		["Failed to import route"] = "Nhập lộ trình thất bại",
-		["Failed to load config"] = "Tải Config thất bại",
-		["Failed to load planter monthly timers"] = "Không thể tải bộ đếm Planter hàng tháng",
-		["Failed to load timers"] = "Không thể tải bộ đếm thời gian",
-		["Failed to save"] = "Lưu thất bại",
-		["Farm "] = "Cày ",
-		["Farm Ants"] = "Đánh Kiến",
-		["Farm Badges"] = "Cày Huy hiệu",
-		["Farm Blooms"] = "Cày Bloom",
-		["Farm Bubbles"] = "Cày Bong bóng",
-		["Farm Caustic Wax"] = "Cày Caustic Wax",
-		["Farm Coconuts"] = "Cày Dừa",
-		["Farm Combo Coconuts"] = "Cày Combo Dừa",
-		["Farm Comforting Nectar"] = "Cày Comforting Nectar",
-		["Farm Duped Tokens"] = "Cày Token nhân bản",
-		["Farm Fireflies"] = "Cày Đom đóm",
-		["Farm Fires"] = "Cày Lửa",
-		["Farm Fuzz Bombs"] = "Cày Bom Fuzz",
-		["Farm Goo"] = "Cày Goo",
-		["Farm In Field"] = "Cày trong bãi có Planter",
-		["Farm Invigorating Nectar"] = "Cày Invigorating Nectar",
-		["Farm Leaves"] = "Cày Lá",
-		["Farm Marks"] = "Cày Mark",
-		["Farm Meteor Showers"] = "Cày Mưa sao băng",
-		["Farm Mobs"] = "Đánh Quái",
-		["Farm Motivating Nectar"] = "Cày Motivating Nectar",
-		["Farm Multiple Fields"] = "Farm nhiều bãi luân phiên",
-		["Farm Near Position"] = "Cày gần vị trí cố định",
-		["Farm Petals"] = "Cày Cánh hoa",
-		["Farm Pollen"] = "Cày Phấn",
-		["Farm Precise"] = "Cày Bia Precise",
-		["Farm Precise Mark"] = "Cày Mark Precise",
-		["Farm Puffshrooms"] = "Cày Puffshroom",
-		["Farm Puppy Ball"] = "Cày Bóng Puppy",
-		["Farm Rage Tokens"] = "Nhặt Token Rage",
-		["Farm Refreshing Nectar"] = "Cày Refreshing Nectar",
-		["Farm Satisfying Nectar"] = "Cày Satisfying Nectar",
-		["Farm Settings"] = "Cài đặt Cày",
-		["Farm Showers"] = "Cày Mưa sao",
-		["Farm Sprouts"] = "Cày Sprout",
-		["Farm Super Smoothie"] = "Cày Super Smoothie",
-		["Farm Swirled Wax"] = "Cày Swirled Wax",
-		["Farm Triangulate"] = "Cày Triangulate",
-		["Farm Under Balloons"] = "Cày dưới Bóng bay",
-		["Farm Under Clouds"] = "Cày dưới Mây",
-		["Farm Winds"] = "Farm theo gió (Winds)",
-		["Farm With Shift Lock"] = "Cày bằng Shift Lock",
-		["Farm flags: "] = "Cờ cày: ",
-		["Farming"] = "Cày phấn",
-		["Farming flowers"] = "Đang cày hoa",
-		["Fast Coconut Tween"] = "Tween nhanh nhặt Coconut",
-		["Fast Shower Tween"] = "Tween nhanh nhặt Star Shower",
-		["Fast Tween To Rares"] = "Tween nhanh tới vật phẩm hiếm",
-		["Favor normal farming destinations nearer any RBC enemy. Token and smiley collection retain priority."] = "Ưu tiên các điểm farm gần quái RBC hơn. Nhặt token và smiley vẫn được ưu tiên.",
-		["Feed Bees"] = "Cho Ong ăn",
-		["Feed Neonberry"] = "Cho ăn Neonberry",
-		["Feed Settings"] = "Cài đặt Cho ăn & Nâng cấp",
-		["Feed Type"] = "Kiểu cho ăn",
-		["Field"] = "Bãi",
-		["Field "] = "Bãi ",
-		["Field 1"] = "Bãi 1",
-		["Field 2"] = "Bãi 2",
-		["Field 3"] = "Bãi 3",
-		["Field 4"] = "Bãi 4",
-		["Field Cogmowers"] = "Cogmower ngoài bãi",
-		["Field Interval (minutes)"] = "Thời gian đổi bãi (phút)",
-		["Field Mechsquitoes"] = "Mechsquito ngoài bãi",
-		["Field Mega Mechsquitoes"] = "Mega Mechsquito ngoài bãi",
-		["Field Position"] = "Vị trí trên bãi",
-		["Field tokens: "] = "Token trên bãi: ",
-		["Field: "] = "Bãi: ",
-		["Fire cannot be dodged if hide flowers is enabled"] = "Không thể né lửa nếu đang bật ẩn hoa",
-		["Flower Health Radius"] = "Bán kính quét hoa",
-		["Flower Health Routing"] = "Ưu tiên vùng hoa nhiều phấn",
-		["Focusing "] = "Đang tập trung ",
-		["Follow Player"] = "Đi theo người chơi",
-		["For When Struggling/Either mode. Requires unchanged pollen/goo progress for this duration and at least 45s elapsed in the round."] = "Dùng cho chế độ Khi gặp khó / Cả hai. Cần tiến độ pollen/goo đứng yên trong thời gian này và đã qua ít nhất 45 giây của round.",
-		["GUI Brightness"] = "Độ sáng giao diện",
-		["GUI Colors and Outlines"] = "Màu sắc & Viền giao diện",
-		["Gather Interrupt Whitelist"] = "Danh sách ưu tiên ngắt farm",
-		["Generator information is not available yet."] = "Thông tin máy tạo Amulet chưa khả dụng.",
-		["Generator is not available yet."] = "Máy tạo Amulet chưa khả dụng.",
-		["Get Ant Amulet at 20 Bees"] = "Lấy Ant Amulet khi đủ 20 ong",
-		["Get First Moon Amulet"] = "Lấy Moon Amulet đầu tiên",
-		["Gifted"] = "Gifted",
-		["Gifted Bee Types Allowed"] = "Các loại ong Gifted được giữ",
-		["Gifted Vicious Only"] = "Chỉ đánh Gifted Vicious",
-		["Gifted quotas are goals; existing gifted bees stay protected."] = "Chỉ tiêu Gifted là mục tiêu; các ong Gifted hiện có luôn được bảo vệ.",
-		["Gifted types observed: waiting for hive"] = "Số loại ong Gifted đã thấy: đang chờ tổ ong",
-		["Glitched"] = "Glitched",
-		["Glitter Stall Delay (seconds)"] = "Độ trễ đứng tiến độ dùng Glitter (giây)",
-		["Glitter Trigger"] = "Điều kiện dùng Glitter",
-		["Glitter for off-color RBC quest"] = "Dùng Glitter cho nhiệm vụ RBC khác màu",
-		["Gold"] = "Vàng",
-		["Golden Cogmowers"] = "Cogmower Vàng",
-		["Goo"] = "Goo",
-		["Goo Method"] = "Cách farm Goo",
-		["Goo Under Smileys"] = "Rải Goo dưới Smiley",
-		["Good Auto Buy Cog Upgrades"] = "Tự mua nâng cấp Cog thông minh",
-		["Graph Settings"] = "Cài đặt biểu đồ",
-		["Guiding Star Settings"] = "Cài đặt Guiding Star",
-		["Gumdrops"] = "Gumdrops",
-		["Gummy"] = "Gummy",
-		["Gummy Beacon"] = "Đèn hiệu Gummy Beacon",
-		["Harvest After Time"] = "Thu hoạch theo thời gian",
-		["Harvest At"] = "Thu hoạch khi đạt (%)",
-		["Harvest At Percentage"] = "Thu hoạch theo phần trăm",
-		["Harvest ETA unavailable"] = "Chưa ước tính được thời gian thu hoạch",
-		["Harvest paused (Auto Planters off)"] = "Tạm dừng thu hoạch (Tự động Planter đang tắt)",
-		["Harvest paused (smoking)"] = "Tạm dừng thu hoạch (đang bốc khói)",
-		["Hatching requires an empty slot"] = "Ấp trứng cần một ô tổ trống",
-		["Help Alt"] = "Hỗ trợ acc phụ",
-		["Hidden Items and Field Buffs"] = "Vật phẩm ẩn và Buff bãi",
-		["Hidden item route cancelled"] = "Đã hủy lộ trình nhặt vật phẩm ẩn",
-		["Hidden item route is already running"] = "Lộ trình nhặt vật phẩm ẩn đang chạy",
-		["Hidden item route queued at tween speed 40"] = "Đã xếp hàng nhặt vật phẩm ẩn ở tốc độ Tween 40",
-		["Hidden item route stopped"] = "Đã dừng lộ trình nhặt vật phẩm ẩn",
-		["Hidden items queued. Resume the macro to start."] = "Đã xếp hàng nhặt vật phẩm ẩn. Tiếp tục macro để bắt đầu.",
-		["Hide BSS UI"] = "Ẩn giao diện gốc BSS",
-		["Hide Bees"] = "Ẩn Ong",
-		["Hide Duped Tokens"] = "Ẩn Duped Token",
-		["Hide Flowers"] = "Ẩn Hoa",
-		["Hide Marks"] = "Ẩn vòng Mark",
-		["Hide Other Players"] = "Ẩn người chơi khác",
-		["Hide Particles"] = "Ẩn hiệu ứng hạt (Particles)",
-		["Hide Precise Targets"] = "Ẩn mục tiêu Precise",
-		["Hide Tokens"] = "Ẩn Token",
-		["High Level Priority"] = "Ưu tiên cấp cao",
-		["Higher Level Bee Types"] = "Loại ong nâng cấp cao hơn",
-		["Higher Level Target"] = "Mục tiêu cấp cao hơn",
-		["Highest Level"] = "Cấp cao nhất",
-		["Highlight Rare Item Tokens"] = "Làm nổi bật Token vật phẩm hiếm",
-		["Highlight Rare Puffshrooms Through Walls"] = "Hiện Puffshroom hiếm xuyên tường",
-		["Hive"] = "Tổ ong (Hive)",
-		["Hive Color"] = "Màu Tổ ong",
-		["Hive data is not available yet."] = "Dữ liệu tổ ong chưa sẵn sàng.",
-		["Home"] = "Trang chủ",
-		["Honey"] = "Honey (Mật)",
-		["Honey per Hour: "] = "Mật mỗi giờ: ",
-		["Honey per Hour: 0?"] = "Mật mỗi giờ: 0?",
-		["I Have A Fuzzy Alt"] = "Tôi có acc phụ Fuzzy",
-		["If Struggling"] = "Khi gặp khó khăn",
-		["If no offered quest matches, reroll once when available; then choose by current bees, upgrades and amulet bonuses."] = "Nếu không có nhiệm vụ nào khớp, quay lại 1 lần nếu có; sau đó tự chọn theo ong, nâng cấp và chỉ số Amulet hiện tại.",
-		["If to stop farming when planters\nor other things are ready"] = "Có dừng farm khi Planter\nhoặc các thứ khác sẵn sàng không",
-		["If you join a vip from a link you will rejoin a\npublic server.\nAre you sure you want to enable it?"] = "Nếu bạn vào server VIP qua link, khi rejoin\nbạn sẽ vào server thường.\nBạn có chắc muốn bật không?",
-		["If your character is sliding or stuck on ledges change it"] = "Nếu nhân vật bị trượt hoặc kẹt ở mép gờ hãy chỉnh lại",
-		["Ignore Everything And Farm Puff"] = "Bỏ qua mọi thứ để cày Puff",
-		["Ignore Everything For"] = "Bỏ qua mọi thứ với độ hiếm",
-		["Ignore Field Degradation"] = "Bỏ qua suy giảm bãi",
-		["Ignore Honey Tokens"] = "Bỏ qua Token Mật",
-		["Import Config"] = "Nhập Config",
-		["Import Pattern"] = "Nhập mẫu (Pattern)",
-		["Import Route"] = "Nhập lộ trình",
-		["Improved Dodging"] = "Né tránh cải tiến",
-		["Show Movement Panel"] = "Hiện bảng di chuyển",
-		["Includes normal and golden cogmowers."] = "Bao gồm cả Cogmower thường và vàng.",
-		["Inspire"] = "Inspire",
-		["Instant Convert"] = "Đổi mật tức thì",
-		["Instant Convert Type"] = "Loại đổi mật tức thì",
-		["Intent: "] = "Mục tiêu: ",
-		["Interval (mins)"] = "Khoảng thời gian (phút)",
-		["Interval (secs)"] = "Khoảng thời gian (giây)",
-		["Invalid config data"] = "Dữ liệu Config không hợp lệ",
-		["Invalid config name"] = "Tên Config không hợp lệ",
-		["Invalid route data"] = "Dữ liệu lộ trình không hợp lệ",
-		["Invalid route step."] = "Bước lộ trình không hợp lệ.",
-		["Invalid username"] = "Tên người dùng không hợp lệ",
-		["Invalid webhook URL"] = "URL Webhook không hợp lệ",
-		["Item Name"] = "Tên vật phẩm",
-		["Item route is already running"] = "Lộ trình nhặt vật phẩm đang chạy",
-		["Item route: waiting for your character to respawn"] = "Lộ trình vật phẩm: đang chờ nhân vật hồi sinh",
-		["Jellybean Budget Per Execution"] = "Giới hạn Jellybean mỗi lần chạy",
-		["Keep Frosty and Bubble Bees"] = "Giữ ong Frosty và Bubble",
-		["Kill Gold Cogmowers"] = "Diệt Gold Cogmower",
-		["Kill Method"] = "Cách đánh",
-		["King Beetle Amulet"] = "King Beetle Amulet",
-		["King Beetle: 0?"] = "King Beetle: 0?",
-		["LIVE SCRIPT DECISIONS AND STATE"] = "TRẠNG THÁI & QUYẾT ĐỊNH SCRIPT TRỰC TIẾP",
-		["Leave Zone After (seconds)"] = "Rời khu vực sau (giây)",
-		["Leaves added to list"] = "Đã thêm các Sticker Lá vào danh sách",
-		["Left"] = "Trái",
-		["Legendary"] = "Huyền thoại",
-		["Legendary / Mythic Puffshroom Alerts"] = "Cảnh báo Puffshroom Legendary / Mythic",
-		["Level Preferred Color First"] = "Ưu tiên nâng cấp màu tổ trước",
-		["Level Up Bees"] = "Nâng cấp Ong",
-		["Limit buff-token detours during Better Lineups. The five-second deadline still applies."] = "Giới hạn khoảng cách rẽ nhặt token buff khi căn hàng (Better Lineups). Giới hạn 5 giây vẫn áp dụng.",
-		["Limit ordinary flower-farming steps to 14 studs so new targets can be reconsidered sooner. Token targets keep their destinations."] = "Giới hạn bước farm hoa thường tối đa 14 studs để sớm đổi mục tiêu mới. Mục tiêu token vẫn giữ nguyên.",
-		["Lineup Buffs"] = "Buff chuẩn bị",
-		["Load Config"] = "Tải Config",
-		["Loaded custom pattern "] = "Đã tải mẫu tùy chỉnh ",
-		["Lock Upgrade"] = "Khóa nâng cấp",
-		["Low Health Retreat"] = "Rút lui khi máu thấp",
-		["Low-health retreat"] = "Rút lui do máu thấp",
-		["Lowest Level"] = "Cấp thấp nhất",
-		["Lowest Pollen Needed"] = "Cần ít phấn nhất",
-		["MOVING TO: "] = "ĐANG DI CHUYỂN TỚI: ",
-		["Made by rosegoldisntgay"] = "Tạo bởi rosegoldisntgay",
-		["Main Quest Toggles"] = "Nhiệm vụ Chính",
-		["Maintain 100x Blessing"] = "Giữ 100x Blessing",
-		["Maintain 10x Precision"] = "Duy trì 10x Precision",
-		["Maintain Cool Breeze When Converting"] = "Giữ Cool Breeze khi đổi mật",
-		["Maintain Nymph Blessing"] = "Giữ Nymph Blessing",
-		["Manage Discard Stickers"] = "Quản lý Sticker bị xóa",
-		["Manage Stacker Stickers"] = "Quản lý Sticker đưa vào Stacker",
-		["Manual"] = "Thủ công",
-		["Materials"] = "Vật phẩm (Materials)",
-		["Max Level"] = "Cấp tối đa",
-		["Maximum Combo 0 = No Limit"] = "Combo tối đa 0 = Không giới hạn",
-		["Maximum Combo Amount"] = "Số Combo tối đa",
-		["Maximum Level"] = "Cấp tối đa",
-		["Maximum Rerolls"] = "Số lần quay lại tối đa",
-		["Maximum Round"] = "Round tối đa",
-		["Maximum Round For Cog Quest"] = "Round tối đa nhận nhiệm vụ Cog",
-		["Maximum Scorching Score"] = "Điểm Scorching tối đa",
-		["Maximum Vicious Bee Level"] = "Cấp Vicious Bee tối đa",
-		["Maximum Walk Speed"] = "Tốc độ đi bộ tối đa",
-		["Memory Match"] = "Lật thẻ Memory Match",
-		["Method"] = "Phương thức",
-		["Min Level"] = "Cấp tối thiểu",
-		["Minimum"] = "Tối thiểu",
-		["Minimum (hours)"] = "Tối thiểu (giờ)",
-		["Minimum Field Boost To Farm"] = "Mức Boost bãi tối thiểu để farm",
-		["Minimum Level"] = "Cấp tối thiểu",
-		["Minimum Potential To Buy"] = "Tiềm năng tối thiểu để mua",
-		["Minimum Potential To Keep"] = "Tiềm năng tối thiểu để giữ",
-		["Minimum Rarity"] = "Độ hiếm tối thiểu",
-		["Minimum Round"] = "Round tối thiểu",
-		["Minimum Round For Reroll"] = "Round tối thiểu để quay lại",
-		["Minimum Time (seconds)"] = "Thời gian tối thiểu (giây)",
-		["Minimum Time Left To Farm Precise (secs)"] = "Thời gian tối thiểu còn lại để cày Precise (giây)",
-		["Minimum Vicious Bee Level"] = "Cấp Vicious Bee tối thiểu",
-		["Miscellaneous"] = "Linh tinh",
-		["Mixed"] = "Hỗn hợp",
-		["Mobile Toggle Button"] = "Nút bật/tắt trên Mobile",
-		["Mobs To Kill"] = "Quái cần đánh",
-		["Mobs To Use For"] = "Quái để sử dụng",
-		["Mode: "] = "Chế độ: ",
-		["Mondo Chick"] = "Mondo Chick",
-		["Monsters"] = "Quái thường",
-		["Monthly Rewards"] = "Phần thưởng tháng",
-		["Moon"] = "Mặt trăng",
-		["Moon Amulet"] = "Moon Amulet",
-		["Moon: waiting for 100 Moon Charms and generator access."] = "Moon: đang chờ 100 Moon Charm và quyền dùng máy tạo.",
-		["Movement"] = "Di chuyển",
-		["Movement owner: "] = "Quyền di chuyển: ",
-		["Mutations"] = "Mutation",
-		["Mythic"] = "Thần thoại",
-		["Natro Macro Branding"] = "Giao diện kiểu Natro Macro",
-		["Natro Patterns"] = "Mẫu chạy Natro",
-		["Nectar"] = "Nectar",
-		["Nectar Condenser"] = "Máy nén Nectar",
-		["Nectars"] = "Nectar",
-		["Neon Outline"] = "Viền Neon",
-		["New Bees Catch Up To Hive"] = "Ong mới tự nâng cấp theo tổ",
-		["Newly occupied slots catch up to the highest existing bee level, within your treat budget."] = "Các ô ong mới sẽ được cho ăn đuổi kịp cấp cao nhất trong tổ, trong giới hạn ngân sách Treat.",
-		["Next bee level is unaffordable; returning to farming"] = "Chưa đủ tiền lên cấp ong tiếp theo; quay lại farm",
-		["Next hive slot: "] = "Ô tổ ong tiếp theo: ",
-		["Next hive slot: 0?"] = "Ô tổ ong tiếp theo: 0?",
-		["Next item: "] = "Vật phẩm tiếp theo: ",
-		["Next item: ?"] = "Vật phẩm tiếp theo: ?",
-		["Next movement delay: "] = "Độ trễ bước tiếp: ",
-		["No amulet config set"] = "Chưa thiết lập cấu hình Amulet",
-		["No available item tokens found on this client"] = "Không thấy token vật phẩm nào khả dụng trên client này",
-		["No badges found"] = "Không tìm thấy Huy hiệu nào",
-		["No bee selected"] = "Chưa chọn ong nào",
-		["No beequips selected"] = "Chưa chọn Beequip nào",
-		["No beequips to delete selected"] = "Chưa chọn Beequip để xóa",
-		["No bees or rarities selected"] = "Chưa chọn loại ong hoặc độ hiếm nào",
-		["No bees selected"] = "Chưa chọn ong nào",
-		["No donatable stickers found"] = "Không tìm thấy Sticker có thể hiến",
-		["No egg types selected"] = "Chưa chọn loại Trứng nào",
-		["No hive slots are purchased automatically by this option."] = "Tùy chọn này không tự động mua ô tổ ong.",
-		["No materials selected"] = "Chưa chọn vật phẩm nào",
-		["No mods configured"] = "Chưa cấu hình chỉ số nào",
-		["No mutations selected"] = "Chưa chọn Mutation nào",
-		["No stickers selected"] = "Chưa chọn Sticker nào",
-		["No unprotected surplus bee to replace"] = "Không còn ong thường dư thừa nào để thay thế",
-		["No upgrades in the local log"] = "Chưa có nâng cấp trong nhật ký",
-		["No upgrades selected"] = "Chưa chọn nâng cấp nào",
-		["None"] = "Không có",
-		["Normal farming"] = "Cày bình thường",
-		["North"] = "Bắc",
-		["Number To Keep Of EACH Selected Type"] = "Số lượng giữ cho MỖI loại đã chọn",
-		["Observed toxin shots: "] = "Số phát độc ghi nhận: ",
-		["Off-Color Quest Glitter"] = "Glitter cho nhiệm vụ khác màu",
-		["Off-color quests"] = "Nhiệm vụ khác màu",
-		["Only Near Mobs on Rounds 10 and 20"] = "Chỉ đứng gần quái ở Round 10 và 20",
-		["Only chase a timed petal if estimated travel leaves this much time to catch it. Zero preserves current behavior."] = "Chỉ đuổi theo cánh hoa có thời gian nếu ước tính kịp tới trước chừng này giây. Đặt 0 để giữ hành vi mặc định.",
-		["Optimize Planters Automatically"] = "Tối ưu Planter tự động",
-		["Other Field Tokens Required For Link"] = "Số token khác cần có để nhặt Link",
-		["Other saved bee counts stay unchanged."] = "Số lượng đã lưu của các ong khác giữ nguyên.",
-		["Outline Boxes and Tabs"] = "Viền khung và các Tab",
-		["Outline Brightness"] = "Độ sáng viền",
-		["Outline Color Hue"] = "Sắc độ màu viền",
-		["Outline Thickness"] = "Độ dày viền",
-		["Overrides the quantity and spends as much available honey as the game allows on Royal Jelly. Auto-refills only when stock reaches your reserve."] = "Bỏ qua số lượng cài đặt và dùng toàn bộ Honey hiện có (trong giới hạn game) để mua Royal Jelly. Chỉ tự mua lại khi tồn kho chạm mức dự trữ.",
-		["Owned / reached"] = "Đã có / đạt",
-		["Passive"] = "Bị động (Passive)",
-		["Paste a route exported by Route Builder."] = "Hãy dán lộ trình được xuất từ Route Builder.",
-		["Paste exported route"] = "Dán lộ trình đã xuất",
-		["Pattern"] = "Mẫu chạy",
-		["Pattern Start"] = "Điểm bắt đầu mẫu",
-		["Pattern not found"] = "Không tìm thấy mẫu",
-		["Pattern with name "] = "Mẫu tên ",
-		["Penalize farming destinations near clusters of RBC enemies. Normal token collection keeps priority."] = "Giảm ưu tiên các điểm farm gần cụm quái RBC. Nhặt token thông thường vẫn được ưu tiên.",
-		["Pending purchase: "] = "Đang chờ mua: ",
-		["Per-Round Quest Preferences"] = "Ưu tiên nhiệm vụ theo từng Round",
-		["Petal Arrival Margin (seconds)"] = "Độ dư thời gian bắt cánh hoa (giây)",
-		["Plant During Day Only"] = "Chỉ trồng ban ngày",
-		["Plant During Night Only"] = "Chỉ trồng ban đêm",
-		["Plant Planters"] = "Trồng Planter",
-		["Planter"] = "Planter",
-		["Planter "] = "Planter ",
-		["Planter 1"] = "Planter 1",
-		["Planter 1: 0?"] = "Planter 1: 0?",
-		["Planter 2"] = "Planter 2",
-		["Planter 2: 0?"] = "Planter 2: 0?",
-		["Planter 3"] = "Planter 3",
-		["Planter 3: 0?"] = "Planter 3: 0?",
-		["Planter Timers"] = "Thời gian Planter",
-		["Planters"] = "Planter",
-		["Player Density"] = "Độ nặng nhân vật (Density)",
-		["Pollen"] = "Pollen",
-		["Pool "] = "Nhóm ",
-		["Prefer farming areas with more flowers (healthier spots). Avoids low-flower areas."] = "Ưu tiên cày ở khu vực có nhiều hoa (điểm khỏe). Tránh vùng hoa thưa.",
-		["Preferred Chase Field"] = "Bãi ưu tiên khi đuổi",
-		["Preferred Hive Level"] = "Cấp độ tổ ong mong muốn",
-		["Prepare To Kill Mondo Chick"] = "Chuẩn bị đánh Mondo Chick",
-		["Preset"] = "Mẫu thiết lập (Preset)",
-		["Print Timers"] = "In thời gian chờ",
-		["Priority"] = "Ưu tiên",
-		["Priority 1 is more important"] = "Ưu tiên 1 là quan trọng nhất",
-		["Priority Bees For Leveling"] = "Ong ưu tiên nâng cấp trước",
-		["Priority Bees For RBC"] = "Ong ưu tiên cho RBC",
-		["Priority Fields"] = "Bãi ưu tiên",
-		["Priority Tokens"] = "Token ưu tiên",
-		["Progression"] = "Tiến trình",
-		["Progression ready"] = "Tiến trình đã sẵn sàng",
-		["Progression: "] = "Tiến trình: ",
-		["Protected bee: skipped"] = "Ong được bảo vệ: bỏ qua",
-		["Puffshrooms"] = "Puffshroom",
-		["Purchase Cooldown (mins)"] = "Thời gian chờ mua (phút)",
-		["Purchase Treats To Level Up"] = "Mua Treat để lên cấp",
-		["Purchase was not confirmed; returning to farming before retry"] = "Chưa xác nhận được giao dịch mua; quay lại farm trước khi thử lại",
-		["QOL"] = "Tiện ích (QOL)",
-		["Quest Cogmowers"] = "Cogmower nhiệm vụ",
-		["Quest Mechsquitoes"] = "Mechsquito nhiệm vụ",
-		["Quest Mega Mechsquitoes"] = "Mega Mechsquito nhiệm vụ",
-		["Quest Preferences By Round"] = "Ưu tiên nhiệm vụ theo Round",
-		["Quest Settings"] = "Cài đặt Nhiệm vụ",
-		["Quests"] = "Nhiệm vụ",
-		["Quit After Round"] = "Thoát sau khi xong Round",
-		["RBC"] = "RBC",
-		["RBC Boosts"] = "Boost RBC",
-		["RBC Combat Tracking"] = "Theo dõi chiến đấu RBC",
-		["RBC GRAPH"] = "Biểu đồ RBC (RBC GRAPH)",
-		["RBC Materials"] = "Vật phẩm RBC",
-		["RBC Optimization"] = "Tối ưu RBC",
-		["RBC Upgrades"] = "Nâng cấp RBC",
-		["RBC automatic stingers will not spend below this inventory count."] = "Tự động dùng Stinger trong RBC sẽ không tiêu xuống dưới số lượng này.",
-		["RBC enabled"] = "Đang bật RBC",
-		["Rainbow GUI"] = "Giao diện cầu vồng (Rainbow)",
-		["Rainbow Speed (degrees/sec)"] = "Tốc độ đổi màu cầu vồng (độ/giây)",
-		["Rare"] = "Hiếm",
-		["Rare Puffshroom"] = "Puffshroom hiếm",
-		["Rare token labels and puffshrooms remain visible through walls."] = "Nhãn token hiếm và Puffshroom vẫn hiển thị xuyên tường.",
-		["Rares List"] = "Danh sách vật phẩm hiếm",
-		["Ready to harvest"] = "Sẵn sàng thu hoạch",
-		["Recent decisions (newest first):"] = "Quyết định gần đây (mới nhất trước):",
-		["Recovering field movement"] = "Đang khôi phục di chuyển trên bãi",
-		["Red"] = "Đỏ",
-		["Red Pollen"] = "Pollen Đỏ (Red)",
-		["Refresh Flames"] = "Làm mới Lửa",
-		["Rename Config"] = "Đổi tên Config",
-		["Repeatable Quest Toggles"] = "Nhiệm vụ Lặp lại",
-		["Require Field Booster"] = "Yêu cầu có Field Booster",
-		["Require the selected number of other visible tokens in the same field before deliberately collecting a Token Link. Applies to ordinary farming and RBC."] = "Yêu cầu đủ số token khác đang thấy trong cùng bãi trước khi chủ động nhặt Token Link. Áp dụng cho cả farm thường và RBC.",
-		["Required"] = "Bắt buộc",
-		["Required mods exceed pool amount"] = "Số chỉ số bắt buộc vượt quá số lượng của nhóm",
-		["Requires Auto Use Materials. Uses at most one vial per round while in a field."] = "Cần bật Tự động dùng Materials. Dùng tối đa 1 lọ mỗi round khi đang ở trong bãi.",
-		["Requires a field booster before using\nany other boosters"] = "Cần có Field Booster trước khi dùng\ncác loại booster khác",
-		["Reroll After Buying"] = "Quay lại sau khi mua",
-		["Reroll Bees For Digital"] = "Quay lại ong tìm Digital Bee",
-		["Reroll If Hive Color Not Met"] = "Quay lại nếu không đúng màu tổ ong",
-		["Reset Route"] = "Đặt lại lộ trình",
-		["Reset Timers"] = "Đặt lại bộ đếm",
-		["Reset When Converting"] = "Reset nhân vật khi đổi mật",
-		["Respawn When Shell"] = "Hồi sinh khi vào vỏ",
-		["Retreat Below Health (%)"] = "Rút lui dưới mức máu (%)",
-		["Right"] = "Phải",
-		["Robo Bear Challenge"] = "Thử thách Robo Bear (RBC)",
-		["Roll Double Passive"] = "Quay Double Passive",
-		["Roll Selected Bee Toward Target"] = "Quay ô ong đã chọn theo mục tiêu",
-		["Rolls surplus ungifted bees one jelly at a time. Never replaces gifted, mythic or event bees. Royal Jelly alone cannot produce all 40 gifted types."] = "Quay từng Royal Jelly lên các ong thường dư thừa. Không bao giờ đè lên ong Gifted, Mythic hay Event. Chỉ dùng Royal Jelly không thể ra đủ cả 40 loại Gifted.",
-		["Round "] = "Vòng ",
-		["Round 25 Opt"] = "Tối ưu Round 25",
-		["Round 5 / 15 Mechsquito Priority"] = "Ưu tiên Mechsquito ở Round 5 / 15",
-		["Rounds To Buy At"] = "Vòng mua nâng cấp",
-		["Rounds To Use At"] = "Vòng sử dụng",
-		["Route Builder"] = "Tạo lộ trình (Route Builder)",
-		["Route complete."] = "Đã hoàn thành lộ trình.",
-		["Route copied. Import Route accepts this export."] = "Đã sao chép lộ trình. Mục Nhập lộ trình hỗ trợ bản xuất này.",
-		["Route imported"] = "Đã nhập lộ trình",
-		["Route imported."] = "Đã nhập lộ trình.",
-		["Royal Jelly"] = "Royal Jelly",
-		["Royal Jelly Amount To Buy"] = "Số lượng Royal Jelly cần mua",
-		["Royal Jelly Budget Per Execution"] = "Giới hạn Royal Jelly mỗi lần chạy",
-		["Royal Jelly Reserve"] = "Giữ lại tối thiểu (Royal Jelly)",
-		["Royal Jelly cannot roll this type. Use its egg or the existing Gifted Basic tool."] = "Royal Jelly không quay ra được loại ong này. Hãy dùng Egg của nó hoặc tính năng Gifted Basic có sẵn.",
-		["Royal Jelly limit reached"] = "Đã đạt giới hạn Royal Jelly",
-		["Royal Jelly purchase queued"] = "Đã xếp hàng lệnh mua Royal Jelly",
-		["Run without autofarm"] = "Chạy không cần bật Autofarm",
-		["Runs independently of gear progression. Enabling with no types selected selects Ant, Moon, and Star. All options start off in a new config."] = "Chạy độc lập với tiến trình trang bị. Bật khi chưa chọn loại nào sẽ tự chọn Ant, Moon và Star. Mọi tùy chọn đều tắt ở config mới.",
-		["SSA and Hive Color"] = "SSA và Màu Tổ ong",
-		["STOPPED"] = "ĐÃ DỪNG",
-		["Save Config"] = "Lưu Config",
-		["Saved"] = "Đã lưu",
-		["Search"] = "Tìm kiếm",
-		["Search gear, tools or planters"] = "Tìm trang bị, dụng cụ hoặc Planter",
-		["Sel"] = "Chọn",
-		["Select Position"] = "Chọn vị trí ô ong",
-		["Select a bee first"] = "Hãy chọn một ô ong trước",
-		["Select an amulet type to progress."] = "Chọn ít nhất một loại Amulet để tiến trình hoạt động.",
-		["Select an occupied bee to roll"] = "Hãy chọn một ô đang có ong để quay",
-		["Select at least one bee type"] = "Hãy chọn ít nhất một loại ong",
-		["Select multiple types, set a count, then Apply."] = "Chọn nhiều loại ong, chỉnh số lượng rồi bấm Áp dụng.",
-		["Selected Config"] = "Config đang chọn",
-		["Selected Rounds"] = "Các Round đã chọn",
-		["Selected amulets are up to date; farming can continue."] = "Các Amulet đã chọn đều đã đạt; có thể tiếp tục farm.",
-		["Selected bee types are fed first until their level goals are reached, then the remaining hive is leveled."] = "Các loại ong được chọn sẽ được cho ăn trước tới khi đạt mục tiêu cấp, rồi mới tới phần còn lại.",
-		["Send Balloon Pollen"] = "Gửi Pollen bóng bay (Balloon)",
-		["Send Beequips"] = "Gửi Beequip",
-		["Send Console"] = "Gửi nhật ký Console",
-		["Send Dapper Bear Shop"] = "Gửi cửa hàng Dapper Bear",
-		["Send Digital Bee Drives"] = "Gửi Drive của Digital Bee",
-		["Send Disconnect"] = "Gửi báo mất kết nối",
-		["Send Items"] = "Gửi vật phẩm (Items)",
-		["Send Nectars"] = "Gửi Nectar",
-		["Send Planters"] = "Gửi Planter",
-		["Send Quest Done"] = "Gửi khi xong nhiệm vụ",
-		["Send Stickers"] = "Gửi Sticker",
-		["Send Test"] = "Gửi thử",
-		["Server Uptime: "] = "Thời gian máy chủ: ",
-		["Session Honey: "] = "Mật phiên này: ",
-		["Session Honey: 0?"] = "Mật phiên này: 0?",
-		["Settings"] = "Cài đặt",
-		["Share Jelly Beans"] = "Rải Jelly Bean",
-		["Shell Amulet"] = "Shell Amulet",
-		["Shift Lock"] = "Shift Lock",
-		["Shift Lock Direction"] = "Hướng Shift Lock",
-		["Short Farming Hops"] = "Bước farm ngắn",
-		["Show Atlas Console"] = "Hiện Atlas Console",
-		["Show Blender Messages"] = "Hiện thông báo Blender",
-		["Show Control Panel"] = "Hiện bảng điều khiển (Control Panel)",
-		["Show Real Potential"] = "Hiện Potential thật",
-		["Shows client-side enemy body and saw part bounds. Server damage hitboxes may differ."] = "Hiển thị vùng va chạm của quái và saw phía client. Hitbox sát thương thực trên server có thể khác.",
-		["Shows observed script state and decisions; no data is sent."] = "Hiển thị trạng thái và quyết định quan sát được của script; không gửi dữ liệu ra ngoài.",
-		["Shows the rarity and field once per puffshroom."] = "Hiển thị độ hiếm và bãi một lần cho mỗi Puffshroom.",
-		["Silver"] = "Bạc",
-		["Smart Farming and RBC"] = "Farm thông minh & RBC",
-		["Smart Token Links"] = "Token Link thông minh",
-		["Smiley"] = "Smiley",
-		["Smiley Buff Detour Limit (studs)"] = "Giới hạn rẽ nhặt buff Smiley (studs)",
-		["Smiley Token Wait Duration (secs)"] = "Thời gian chờ Token Smiley (giây)",
-		["Smiley preparation"] = "Chuẩn bị ăn Smiley",
-		["South"] = "Nam",
-		["Sprinkler Position"] = "Vị trí đặt Sprinkler",
-		["Sprout Rarity"] = "Độ hiếm Sprout",
-		["Sprout Settings"] = "Cài đặt Sprout",
-		["Stack Method"] = "Cách dùng Stacker",
-		["Stand In Precise Crosshair"] = "Đứng vào tâm ngắm Precise",
-		["Stand In Precise Crosshair At"] = "Đứng vào tâm Precise khi túi (%)",
-		["Star Amulet"] = "Star Amulet",
-		["Star Saw Whitelist"] = "Danh sách dùng Star Saw",
-		["Star Saw target"] = "Mục tiêu Star Saw",
-		["Start"] = "Bắt đầu",
-		["Start now from anywhere. Temporarily pauses the current task."] = "Chạy ngay từ bất kỳ đâu. Tạm dừng tác vụ hiện tại.",
-		["Starting item route at tween speed 40"] = "Bắt đầu lộ trình nhặt vật phẩm ở tốc độ Tween 40",
-		["Stay Closer to Enemies"] = "Đứng gần quái hơn",
-		["Stick Bug Amulet"] = "Stick Bug Amulet",
-		["Stick Bug Challenge"] = "Thử thách Stick Bug",
-		["Stickers"] = "Sticker",
-		["Stinger Reserve"] = "Giữ lại tối thiểu (Stinger)",
-		["Stingers Whitelist"] = "Danh sách dùng Stinger",
-		["Stop"] = "Dừng",
-		["Stop Everything"] = "Dừng tất cả",
-		["Stop Farming Vicious After Buying"] = "Ngừng farm Vicious sau khi mua",
-		["Stop On Any Gifted"] = "Dừng khi ra bất kỳ ong Gifted nào",
-		["Stop On Bee Rarity"] = "Dừng theo độ hiếm ong",
-		["Stopped on protected gifted, mythic or event bee"] = "Đã dừng vì gặp ong Gifted, Mythic hoặc Event được bảo vệ",
-		["Stopped. Resume the macro to check amulets."] = "Đã dừng. Tiếp tục macro để kiểm tra Amulet.",
-		["Stops Progression and Combat Vicious hunting once its egg is owned or hatched. Hatching and catch-up leveling continue. Turn this off to keep farming stingers after purchase."] = "Dừng săn Vicious ở Progression và Combat sau khi đã có trứng hoặc nở ong. Việc ấp trứng và nâng cấp bù vẫn tiếp tục. Tắt mục này nếu muốn tiếp tục farm Stinger.",
-		["Struggling: no pollen/goo progress for the configured stall delay, after 45s in the round."] = "Gặp khó khăn: tiến độ pollen/goo không đổi trong khoảng thời gian chờ đã cài, sau 45s trong round.",
-		["Studs to scan for flower density."] = "Số stud để quét mật độ hoa.",
-		["Stump Snail"] = "Stump Snail",
-		["Stump Snail: 0?"] = "Stump Snail: 0?",
-		["Supreme"] = "Tối thượng",
-		["Swap Field After (seconds)"] = "Đổi bãi sau (giây)",
-		["Sweep beneath a smiley for up to 5 seconds during an active goo quest, then claim it. Respects RBC's goo method."] = "Quét dưới Smiley tối đa 5 giây khi đang có nhiệm vụ Goo rồi mới nhặt. Tuân theo phương pháp Goo của RBC.",
-		["Sweeping bloom petal ring"] = "Đang quét vòng cánh hoa Bloom",
-		["Sweeping bloom petals"] = "Đang quét cánh hoa Bloom",
-		["Swirled Wax Planters"] = "Planter cày Swirled Wax",
-		["Target Bee Type"] = "Loại ong mục tiêu",
-		["Target Status"] = "Trạng thái mục tiêu",
-		["Target bee reached"] = "Đã quay trúng ong mục tiêu",
-		["Target roll cancelled"] = "Đã hủy quay ô ong mục tiêu",
-		["Target: "] = "Mục tiêu: ",
-		["The one-vial-per-round controller keeps this many vials in inventory."] = "Bộ điều khiển mỗi round một Cloud Vial sẽ giữ lại ít nhất chừng này lọ trong túi.",
-		["The route contains an unknown gear item or step."] = "Lộ trình chứa trang bị hoặc bước không xác định.",
-		["This feature is detected and can get you reset.\nAre you sure you want to enable it?"] = "Tính năng này dễ bị phát hiện và có thể khiến bạn bị reset.\nBạn có chắc chắn muốn bật không?",
-		["This hides names at hives (client side)"] = "Ẩn tên người chơi tại các tổ ong (chỉ hiển thị phía client)",
-		["This is for bug finding and fixing."] = "Dùng để tìm và sửa lỗi.",
-		["This is for bug finding and fixing. Shows live decisions, targets, movement, blockers, resource usage and recent actions."] = "Dùng để tìm và sửa lỗi. Hiển thị trực tiếp quyết định, mục tiêu, di chuyển, vật cản, tài nguyên tiêu hao và hành động gần đây.",
-		["This is only when 2nd SSA ability is active"] = "Chỉ áp dụng khi kỹ năng SSA thứ 2 đang bật",
-		["This is to avoid sticknymphs launching\nup and killing you"] = "Để tránh Stick Nymph hất tung\nvà giết bạn",
-		["This is useful for when you want to do\nthe next round manually"] = "Hữu ích khi bạn muốn tự đánh\nround tiếp theo bằng tay",
-		["This tracks where the starting and ending\npositions of mobs are using remotes for\nmore accurate dodging"] = "Theo dõi điểm bắt đầu và kết thúc của quái\nbằng remote để né chính xác hơn",
-		["This will detect which targets are from\nwhich bees and get all 3 targets if\n2 were hit by mistake while getting mark"] = "Phát hiện bia nào thuộc về ong nào\nvà bắn đủ cả 3 bia nếu\nlỡ bắn trúng 2 bia khi đang lấy Mark",
-		["This will not work if hide other players is enabled"] = "Sẽ không hoạt động nếu đang bật ẩn người chơi khác",
-		["This will plant POP in Bamboo Field"] = "Sẽ trồng Planter Of Plenty ở Bamboo Field",
-		["This will stop after finding an amulet\nto replace"] = "Sẽ tự dừng sau khi tìm được Amulet\nđể thay thế",
-		["Ticked rarities: every account drops everything for it"] = "Độ hiếm đã tick: mọi acc sẽ bỏ hết việc khác để đánh",
-		["Tickets"] = "Ticket",
-		["Time Before Spawning (seconds)"] = "Thời gian trước khi xuất hiện (giây)",
-		["Time To Harvest (hours)"] = "Thời gian thu hoạch (giờ)",
-		["Time To Kill Mondo Chick At (minutes)"] = "Thời điểm đánh Mondo Chick (phút)",
-		["Time To Wait (seconds)"] = "Thời gian chờ (giây)",
-		["Timers Error"] = "Lỗi bộ đếm",
-		["Tiếng Việt (Vietnamese)"] = "Tiếng Việt (Vietnamese)",
-		["Tokens"] = "Token",
-		["Top"] = "Trên",
-		["Top Left"] = "Trên trái",
-		["Top Right"] = "Trên phải",
-		["Toys"] = "Đồ chơi",
-		["Track Mobs"] = "Theo dõi vị trí Quái",
-		["Track Precise"] = "Theo dõi Precise",
-		["Track Star Saws"] = "Theo dõi Star Saw",
-		["Trail Color Hue"] = "Sắc độ màu vệt di chuyển",
-		["Train Stump Snail"] = "Đánh Stump Snail",
-		["Travelling / farming"] = "Đang di chuyển / cày",
-		["Treat Budget Per Execution"] = "Giới hạn Treat mỗi lần chạy",
-		["Treat Reserve"] = "Giữ lại tối thiểu (Treat)",
-		["Treat and Royal Jelly Purchases"] = "Mua Treat và Royal Jelly",
-		["Treat budget cannot cover the next full level"] = "Giới hạn Treat không đủ cho cấp tiếp theo",
-		["Treat buying follows your level goals and treat budget."] = "Việc mua Treat tuân theo mục tiêu cấp và giới hạn Treat.",
-		["Treat limit reached"] = "Đã đạt giới hạn Treat",
-		["Treats spent: "] = "Treat đã dùng: ",
-		["Tunnel Bear: 0?"] = "Tunnel Bear: 0?",
-		["Tween"] = "Tween",
-		["Tween In Circle"] = "Tween theo vòng tròn",
-		["Tween Speed"] = "Tốc độ Tween",
-		["Tween kill method requires\ntween movement"] = "Cách đánh Tween yêu cầu\nbật di chuyển Tween",
-		["Tween must be enabled in config tab"] = "Phải bật Tween trong tab Cấu hình",
-		["Ungifted"] = "Thường (Ungifted)",
-		["Ungifted Bee Types Allowed"] = "Các loại ong thường được giữ",
-		["Up"] = "Lên",
-		["Upgrade Settings"] = "Cài đặt nâng cấp",
-		["Upgrade Star Amulet Once Per Tier"] = "Nâng cấp Star Amulet mỗi bậc một lần",
-		["Uptime: "] = "Thời gian chạy: ",
-		["Uptime: 00:00:00"] = "Thời gian chạy: 00:00:00",
-		["Use After Interval"] = "Dùng theo chu kỳ",
-		["Use Coconut At Percentage"] = "Dùng Dừa khi túi đạt (%)",
-		["Use Coconut To Convert"] = "Dùng Dừa để đổi mật",
-		["Use Drives On Certain Rounds"] = "Dùng Drive ở các Round chỉ định",
-		["Use Enzymes For Converting Balloon"] = "Dùng Enzymes khi đổi Bóng",
-		["Use Glitter in selected fields/rounds for off-color or struggling pollen/goo quests, using your selected trigger. Respects the shared 15-minute Glitter timer."] = "Dùng Glitter ở các bãi/round đã chọn cho nhiệm vụ khác màu hoặc bị kẹt tiến độ pollen/goo theo điều kiện kích hoạt. Tôn trọng bộ đếm chung 15 phút của Glitter.",
-		["Use Jump Shortcuts"] = "Dùng đường tắt nhảy",
-		["Use One Cloud Vial"] = "Dùng tối đa 1 Cloud Vial",
-		["Use Pattern"] = "Dùng mẫu chạy",
-		["Use Red Cannon"] = "Dùng pháo đỏ (Red Cannon)",
-		["Use Royal Jelly"] = "Dùng Royal Jelly",
-		["Use Snowflake At Percentage"] = "Dùng Bông tuyết khi túi đạt (%)",
-		["Use Snowflake To Convert"] = "Dùng Bông tuyết để đổi mật",
-		["Use Strawberry After (seconds)"] = "Dùng Strawberry sau (giây)",
-		["Use Tickets"] = "Dùng Ticket",
-		["Use Tools"] = "Dùng Công cụ",
-		["Use Toys"] = "Dùng Đồ chơi",
-		["Use Until Star Saw"] = "Dùng đến khi Star Saw",
-		["Use When Gummy Star"] = "Dùng khi có Gummy Star",
-		["Use When Pop Star"] = "Dùng khi có Pop Star",
-		["Use When Scorching Star"] = "Dùng khi có Scorching Star",
-		["Use this at your own risk"] = "Dùng tính năng này tự chịu rủi ro",
-		["Use this ordered route"] = "Dùng lộ trình theo thứ tự này",
-		["Uses beans only with another player nearby in the same field. They still need to collect the beans to grant the sharing buff."] = "Chỉ dùng Jellybean khi có người chơi khác ở gần trong cùng bãi. Họ vẫn cần nhặt hạt đậu để kích hoạt buff chia sẻ.",
-		["Uses growth, nectar time left, and field bonuses."] = "Tính theo độ lớn, thời gian Nectar còn lại và thưởng bãi.",
-		["Using default keep counts"] = "Đang dùng số lượng giữ mặc định",
-		["Vicious Bee"] = "Vicious Bee",
-		["Vicious Bee is hatched"] = "Vicious Bee đã được ấp",
-		["Vicious claim unavailable"] = "Hiện chưa thể nhận Vicious Bee",
-		["Vicious claimer unavailable"] = "Điểm nhận Vicious Bee chưa khả dụng",
-		["Vicious egg ready: waiting for a newly bought empty slot"] = "Trứng Vicious đã sẵn sàng: đang chờ ô tổ trống mới mua",
-		["View / Select Bee"] = "Xem / Chọn ô ong",
-		["View Hitboxes"] = "Hiện Hitbox",
-		["View Hive"] = "Xem Tổ ong",
-		["View Movement Trail"] = "Hiện đường di chuyển",
-		["View Saved Keep Counts"] = "Xem số lượng giữ đã lưu",
-		["Visibility and Alerts"] = "Hiển thị và Cảnh báo",
-		["Wait Before Converting"] = "Chờ trước khi đổi mật",
-		["Wait For Baby Love"] = "Chờ Baby Love",
-		["Waiting for character"] = "Đang chờ nhân vật",
-		["Waiting for generator requirements."] = "Đang chờ đủ điều kiện máy tạo Amulet.",
-		["Waiting for player data; farming continues."] = "Đang chờ dữ liệu người chơi; vẫn tiếp tục farm.",
-		["Waiting for the active amulet roller to finish."] = "Đang chờ bộ quay Amulet hiện tại hoàn tất.",
-		["Waiting for the amulet generators to load."] = "Đang chờ các máy tạo Amulet tải xong.",
-		["Waiting for updated bee bond"] = "Đang chờ cập nhật điểm Bond của ong",
-		["Walk"] = "Đi bộ (Walk)",
-		["Walk Speed"] = "Tốc độ đi bộ",
-		["Walk Speed Multiplier"] = "Hệ số nhân tốc độ đi bộ",
-		["Walk speeds above 70 and tween speeds above 12 are risky"] = "Tốc độ đi bộ trên 70 và tốc độ Tween trên 12 có rủi ro cao",
-		["WalkSpeed: "] = "Tốc độ đi: ",
-		["Wanted Field Boost"] = "Mức Boost bãi mong muốn",
-		["Warning"] = "Cảnh báo",
-		["Warning: Deleting ndev-macscript-planters.json will reset all timers."] = "Cảnh báo: Xóa ndev-macscript-planters.json sẽ đặt lại mọi bộ đếm.",
-		["Webhook"] = "Webhook",
-		["Webhook Interval (minutes)"] = "Chu kỳ gửi Webhook (phút)",
-		["Webhook Settings"] = "Cài đặt Webhook",
-		["Webhook URL"] = "Đường dẫn Webhook (URL)",
-		["West"] = "Tây",
-		["When Struggling"] = "Khi gặp khó khăn",
-		["White"] = "Trắng",
-		["White Pollen"] = "Pollen Trắng (White)",
-		["Wind Shrine"] = "Đền Gió (Wind Shrine)",
-		["Wind Shrine Favour"] = "Favour Wind Shrine",
-		["Windy Bee"] = "Windy Bee",
-		["X"] = "X",
-		["YOUR ROUTE"] = "LỘ TRÌNH CỦA BẠN",
-		["You must enable at least one planter to harvest"] = "Bạn phải bật ít nhất một Planter để thu hoạch",
-		["You must enable at least one planter to plant"] = "Bạn phải bật ít nhất một Planter để trồng",
-		["You must enable the red cannon"] = "Bạn phải bật Đại bác Đỏ",
-		["You must join the bss group"] = "Bạn phải tham gia nhóm BSS",
-		["You must select a harvest condition"] = "Bạn phải chọn một điều kiện thu hoạch",
-		["You must select at least one nectar"] = "Bạn phải chọn ít nhất một Nectar",
-		["You must select at least one nectar type"] = "Bạn phải chọn ít nhất một loại Nectar",
-		["You must select at least one planter"] = "Bạn phải chọn ít nhất một Planter",
-		["You must select at least one planter\nfor cycle 1"] = "Bạn phải chọn ít nhất một Planter\ncho chu kỳ 1",
-		["You need to have atlas in your\nautoexec folder"] = "Bạn cần đặt script Atlas trong\nthư mục autoexec",
-		["Your Hive Color"] = "Màu tổ ong của bạn",
-		["Your executor is not supported."] = "Trình thực thi của bạn không được hỗ trợ.",
-		["Your exploit does not support hooking functions"] = "Trình thực thi của bạn không hỗ trợ hook hàm",
-		["Zone Mode From Level"] = "Bật chế độ khu vực từ cấp",
-		["active"] = "đang bật",
-		["idle"] = "rảnh",
-		["inactive"] = "chưa bật",
-		["n/a"] = "không có",
-		["none"] = "không có",
-		["Auto Blue Farming & Convert"] = "Tự động Farm & Convert Blue",
-		["Auto Blue Planters"] = "Tự động Planter Blue",
-		["Auto Combat Gates"] = "Tự động Cổng Combat",
-		["Auto Hive, Star Treat & SSA"] = "Tự động Tổ ong, Star Treat & SSA",
-		["Auto Playbook"] = "Tự động Playbook",
-		["Auto Purchase & Craft (RJ)"] = "Tự động Mua & Chế tạo (RJ)",
-		["Auto Quest Progression"] = "Tự động Tiến trình Nhiệm vụ",
-		["Auto Toys & Boosters"] = "Tự động Toys & Boosters",
-		["Bees: "] = "Ong: ",
-		["Blue 50-Bee Hive Complete!"] = "Hoàn thành tổ Blue 50 ong!",
-		["Blue SSA Ready"] = "Đã có SSA Blue",
-		["Build Profile & Playbook"] = "Hồ sơ Build & Playbook",
-		["Early Game (1-14)"] = "Đầu game (1-14)",
-		["Final 50-Bee Blue Pivot"] = "Chốt tổ Blue 50 ong",
-		["Gifted Basic (300 RJ + Egg)"] = "Gifted Basic (300 RJ + Trứng)",
-		["Gifted <= Leg (30B)"] = "Gifted <= Leg (30B)",
-		["Gifted: "] = "Gifted: ",
-		["Honey Priority Lock"] = "Khóa ưu tiên Honey",
-		["Honey: "] = "Mật: ",
-		["Mid Game (15-44)"] = "Giữa game (15-44)",
-		["Missing"] = "Chưa có",
-		["Next: "] = "Tiếp: ",
-		["No SSA"] = "Chưa có SSA",
-		["Off (Custom)"] = "Tắt (Tùy chỉnh)",
-		["Paused"] = "Tạm dừng",
-		["Playbook"] = "Playbook",
-		["Playbook step executed"] = "Đã chạy 1 bước Playbook",
-		["Ready"] = "Sẵn sàng",
-		["Roll 40 Gifted / Blue SSA"] = "Quay 40 Gifted / SSA Blue",
-		["Run Playbook Step Now"] = "Chạy bước Playbook ngay",
-		["SSA: "] = "SSA: ",
-		["Stage: "] = "Giai đoạn: ",
-		["Star Eggs (2x Mythic)"] = "Star Egg (2x Mythic)",
-		["Target Build"] = "Build mục tiêu",
-		["Waiting for hive"] = "Đang chờ nhận tổ",
-		["unavailable"] = "chưa có dữ liệu",
-		["unknown field"] = "bãi không xác định",
-		["waiting"] = "đang chờ",
-	}
-
 	local function tr(text)
-		if type(text) ~= "string" then return text end
-		if not state or state.language ~= "vi" then return text end
-		local exact = viDict[text]
-		if exact ~= nil then return exact end
-
-		-- Dynamic prefix / pattern translations
-		local a, b, c
-		a = string.match(text, "^Uptime: (.+)$")
-		if a then return "Thời gian chạy: " .. a end
-		a = string.match(text, "^Server Uptime: (.+)$")
-		if a then return "Thời gian máy chủ: " .. a end
-		a = string.match(text, "^Session Honey: (.+)$")
-		if a then return "Mật phiên này: " .. a end
-		a = string.match(text, "^Honey per Hour: (.+)$")
-		if a then return "Mật mỗi giờ: " .. a end
-		a, b = string.match(text, "^(.+) drives fed to Digital / hour: (.+)$")
-		if a then return (viDict[a] or a) .. " Drive đã cho Digital / giờ: " .. (viDict[b] or b) end
-		a = string.match(text, "^Amount Left: (.+)$")
-		if a then return "Còn lại: " .. a end
-		a = string.match(text, "^Round (%d+)$")
-		if a then return "Vòng " .. a end
-		a = string.match(text, "^Planter (%d+)$")
-		if a then return "Planter " .. a end
-		a = string.match(text, "^Cycle (%d+)$")
-		if a then return "Chu kỳ " .. a end
-		a = string.match(text, "^Field (%d+)$")
-		if a then return "Bãi " .. a end
-		a = string.match(text, "^Field: (.+)$")
-		if a then return "Bãi: " .. a end
-		a = string.match(text, "^Farm (.+) Nectar$")
-		if a then return "Cày " .. a .. " Nectar" end
-		a = string.match(text, "^Auto (.+) is still running$")
-		if a then return "Tự động " .. a .. " vẫn đang chạy" end
-		a = string.match(text, "^Failed to hook function:\n(.+)$")
-		if a then return "Không thể hook hàm:\n" .. a end
-		a = string.match(text, "^Favour: (.+)$")
-		if a then return "Favour: " .. a end
-		a = string.match(text, "^Next item: (.+)$")
-		if a then return "Vật phẩm tiếp theo: " .. a end
-		a = string.match(text, "^Next hive slot: (.+)$")
-		if a then return "Ô tổ ong tiếp theo: " .. a end
-		a = string.match(text, "^Preset set to (.+)$")
-		if a then return "Đã đặt mẫu thành " .. (viDict[a] or a) end
-		a, b = string.match(text, "^Set autoload for (.+) to (.+)$")
-		if a then return "Đã đặt tự tải cho " .. a .. " thành " .. b end
-		a = string.match(text, "^Renamed config to (.+)$")
-		if a then return "Đã đổi tên Config thành " .. a end
-		a = string.match(text, "^Exported config (.+) to clipboard$")
-		if a then return "Đã xuất Config " .. a .. " vào clipboard" end
-		a = string.match(text, "^Are you sure you want to delete\nconfig (.+)%?$")
-		if a then return "Bạn có chắc muốn xóa\nConfig " .. a .. " không?" end
-		a = string.match(text, "^Deleted config (.+)$")
-		if a then return "Đã xóa Config " .. a end
-		a = string.match(text, "^Created config (.+)$")
-		if a then return "Đã tạo Config " .. a end
-		a = string.match(text, "^Imported config as (.+)$")
-		if a then return "Đã nhập Config thành " .. a end
-		a = string.match(text, "^Loaded custom pattern (.+)$")
-		if a then return "Đã tải mẫu tùy chỉnh " .. a end
-		a = string.match(text, "^Pattern with name (.+) already exists$")
-		if a then return "Mẫu tên " .. a .. " đã tồn tại" end
-		a = string.match(text, "^Deleted custom pattern (.+)$")
-		if a then return "Đã xóa mẫu tùy chỉnh " .. a end
-		a = string.match(text, "^Copied custom pattern (.+)$")
-		if a then return "Đã sao chép mẫu tùy chỉnh " .. a end
-		a = string.match(text, "^Saved keep counts for (%d+) bee types$")
-		if a then return "Đã lưu số lượng giữ cho " .. a .. " loại ong" end
-		a = string.match(text, "^Saved level targets for (%d+) bee types$")
-		if a then return "Đã lưu mục tiêu cấp cho " .. a .. " loại ong" end
-		a = string.match(text, "^Queued roll at (.+); protected results stop rolling$")
-		if a then return "Đã xếp hàng quay tại " .. a .. "; gặp ong được bảo vệ sẽ dừng" end
-		a = string.match(text, "^Not enough (.+)$")
-		if a then return "Không đủ " .. (viDict[a] or a) end
-		a = string.match(text, "^Game rejected (.+); retry delayed$")
-		if a then return "Game từ chối " .. a .. "; sẽ thử lại sau" end
-		a, b = string.match(text, "^(.+) used at (.+)$")
-		if a then return "Đã dùng " .. a .. " tại " .. b end
-		a, b = string.match(text, "^Purchased (%d+) (.+)$")
-		if a then return "Đã mua " .. a .. " " .. b end
-		a = string.match(text, "^Waiting for (.+) purchase confirmation; no repeat purchase$")
-		if a then return "Đang chờ xác nhận mua " .. a .. "; không mua lặp lại" end
-		a = string.match(text, "^Cannot afford (.+) or price unavailable$")
-		if a then return "Không đủ tiền mua " .. a .. " hoặc chưa có giá" end
-		a = string.match(text, "^Game rejected (.+) purchase$")
-		if a then return "Game từ chối giao dịch mua " .. a end
-		a, b = string.match(text, "^Leveling (.+) at (.+)$")
-		if a then return "Đang nâng cấp " .. a .. " tại " .. b end
-		a = string.match(text, "^Vicious: (%d+) / 250 stingers; enable farming to hunt$")
-		if a then return "Vicious: " .. a .. " / 250 stinger; bật farm để săn" end
-		a, b = string.match(text, "^Hidden items: (%d+) reached, (%d+) collected · tween speed 40$")
-		if a then return "Vật phẩm ẩn: đã tới " .. a .. ", đã nhặt " .. b .. " · tốc độ tween 40" end
-		a = string.match(text, "^Hidden item route time limit reached: (%d+) collected$")
-		if a then return "Hết thời gian lộ trình vật phẩm ẩn: đã nhặt " .. a end
-		a, b = string.match(text, "^Hidden item route complete: (%d+) reached, (%d+) collected$")
-		if a then return "Hoàn thành lộ trình vật phẩm ẩn: đã tới " .. a .. ", đã nhặt " .. b end
-		a = string.match(text, "^Item route stopped: (.+)$")
-		if a then return "Đã dừng lộ trình vật phẩm: " .. a end
-		a = string.match(text, "^Progression paused: (.+)$")
-		if a then return "Tiến trình tạm dừng: " .. a end
-		a = string.match(text, "^Gifted types observed on this account: (%d+) / 40$")
-		if a then return "Loại ong Gifted đã thấy trên tài khoản này: " .. a .. " / 40" end
-		a = string.match(text, "^Equipped (.+); progression resumed%.$")
-		if a then return "Đã đeo " .. a .. "; tiếp tục tiến trình." end
-		a = string.match(text, "^Need (.+) Honey; farming continues%.$")
-		if a then return "Cần " .. a .. " Honey; vẫn tiếp tục farm." end
-		a, b = string.match(text, "^Need (%d+) (.+); farming continues%.$")
-		if a then return "Cần " .. a .. " " .. b .. "; vẫn tiếp tục farm." end
-		a = string.match(text, "^Star: (.+)$")
-		if a then return "Star: " .. tr(a) end
-		a = string.match(text, "^Waiting for (.+) confirmation%.$")
-		if a then return "Đang chờ xác nhận " .. a .. "." end
-		a = string.match(text, "^Obtaining (.+)$")
-		if a then return "Đang lấy " .. a end
-		a, b, c = string.match(text, "^Detected (.+) progression · (%d+) bees · (%d+) remaining steps$")
-		if a then return "Nhận diện tiến trình " .. (viDict[a] or a) .. " · " .. b .. " ong · còn " .. c .. " bước" end
-		a, b = string.match(text, "^Detected (%d+) editable steps for your (.+) hive%. Tickets are off%.$")
-		if a then return "Nhận diện " .. a .. " bước chỉnh sửa cho tổ " .. (viDict[b] or b) .. ". Đang tắt Ticket." end
-		a, b = string.match(text, "^Step (%d+) · Reach (%d+) bees$")
-		if a then return "Bước " .. a .. " · Đạt " .. b .. " ong" end
-		a, b = string.match(text, "^Step (%d+) · (.+)$")
-		if a then return "Bước " .. a .. " · " .. b end
-		a = string.match(text, "^Blender · (.+)$")
-		if a then return "Máy xay (Blender) · " .. a end
-		a, b, c = string.match(text, "^Crafting (.+) (.+) for (.+)$")
-		if a then return "Đang chế " .. a .. " " .. b .. " cho " .. c end
-		a, b, c = string.match(text, "^Farming (.+) · need (.+) (.+)$")
-		if a then return "Đang cày " .. a .. " · cần " .. b .. " " .. c end
-		a = string.match(text, "^Unlock a field for (.+)$")
-		if a then return "Hãy mở khóa bãi cho " .. a end
-		a, b, c = string.match(text, "^Waiting for (.+) (.+) for (.+)$")
-		if a then return "Đang chờ " .. a .. " " .. b .. " cho " .. c end
-		a = string.match(text, "^Reach (%d+) bees$")
-		if a then return "Đạt " .. a .. " ong" end
-		a = string.match(text, "^Focusing (.+) after pollen$")
-		if a then return "Đang tập trung " .. a .. " sau khi lấy phấn" end
-		a = string.match(text, "^At destination: (.+)$")
-		if a then return "Đã tới đích: " .. (viDict[a] or a) end
-		a = string.match(text, "^Projectile tracking unavailable; using visible enemy geometry%.\n(.+)$")
-		if a then return "Không thể theo dõi đạn bay; đang dùng vị trí quái hiển thị.\n" .. a end
-		a = string.match(text, "^You must select at least one planter\nfor cycle (%d+)$")
-		if a then return "Bạn phải chọn ít nhất một Planter\ncho chu kỳ " .. a end
-		a, b = string.match(text, "^(%a+) Puffshroom %- (.+)$")
-		if a then return (viDict[a] or a) .. " Puffshroom - " .. (viDict[b] or b) end
-		a = string.match(text, "^Planter (%d+): 0%?$")
-		if a then return "Planter " .. a .. ": 0?" end
-		if string.find(text, "Harvest paused (Auto Planters off)", 1, true) then
-			return (string.gsub(text, "Harvest paused %(Auto Planters off%)", "Tạm dừng thu hoạch (Tự động Planter đang tắt)"))
-		end
-		if string.find(text, "Harvest paused (smoking)", 1, true) then
-			return (string.gsub(text, "Harvest paused %(smoking%)", "Tạm dừng thu hoạch (đang bốc khói)"))
-		end
-		if string.find(text, "Harvest ETA unavailable", 1, true) then
-			return (string.gsub(text, "Harvest ETA unavailable", "Chưa ước tính được thời gian thu hoạch"))
-		end
-		if string.find(text, "Ready to harvest", 1, true) then
-			return (string.gsub(text, "Ready to harvest", "Sẵn sàng thu hoạch"))
-		end
-		if string.find(text, "Est. harvest in ", 1, true) then
-			return (string.gsub(text, "Est%. harvest in ", "Dự kiến thu hoạch sau "))
-		end
-		if string.find(text, " left", 1, true) then
-			return (string.gsub(text, " left", " còn lại"))
-		end
-		a, b = string.match(text, "^Buying (.+) RoyalJelly for (.+)$")
-		if a then return "Đang mua " .. a .. " RoyalJelly cho " .. (b or "") end
-		a = string.match(text, "^Auto (.+)$")
-		if a then return "Tự động " .. (viDict[a] or a) end
 		return text
 	end
-
-	i18n = { dict = viDict, tr = tr }
+	i18n = { dict = {}, tr = tr }
 end
 
 local ui = {}
@@ -3386,8 +2097,8 @@ ui.OnLanguageChange = function(fn)
 	end
 end
 
-ui.SetLanguage = function(lang)
-	state.language = (lang == "vi") and "vi" or "en"
+ui.SetLanguage = function()
+	state.language = "en"
 	for _, entry in ipairs(i18nRefreshers) do
 		pcall(entry)
 	end
@@ -4412,7 +3123,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.0.9"
+	peekHeader.Text = "NDev-Macscript  •  v2.1.0"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -4423,7 +3134,7 @@ end))
 	peekOpenBtn.TextColor3 = Color3.fromRGB(224, 242, 254)
 	peekOpenBtn.Font = Enum.Font.GothamSemibold
 	peekOpenBtn.TextSize = 11
-	peekOpenBtn.Text = "Mo Menu"
+	peekOpenBtn.Text = "Open Menu"
 	peekOpenBtn.ZIndex = 123
 	peekOpenBtn:SetAttribute("AtlasPreserveBeeColors", true)
 	peekOpenBtn.Parent = peekView
@@ -4436,7 +3147,7 @@ end))
 	peekHideBtn.TextColor3 = Color3.fromRGB(203, 213, 225)
 	peekHideBtn.Font = Enum.Font.GothamMedium
 	peekHideBtn.TextSize = 11
-	peekHideBtn.Text = "Thu"
+	peekHideBtn.Text = "Hide"
 	peekHideBtn.ZIndex = 123
 	peekHideBtn:SetAttribute("AtlasPreserveBeeColors", true)
 	peekHideBtn.Parent = peekView
@@ -4560,14 +3271,14 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.0.9"
+		verBadge.Text = "v2.1.0"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
 
 		local hdrLiveBtn = Instance.new("TextButton")
 		hdrLiveBtn.Size = UDim2.fromOffset(66, 24)
-		hdrLiveBtn.Position = UDim2.new(1, -184, 0.5, -12)
+		hdrLiveBtn.Position = UDim2.new(1, -158, 0.5, -12)
 		hdrLiveBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
 		hdrLiveBtn.TextColor3 = Color3.fromRGB(186, 230, 253)
 		hdrLiveBtn.Font = Enum.Font.GothamSemibold
@@ -4579,14 +3290,14 @@ end))
 		hdrLiveBtn.MouseButton1Click:Connect(function() di:SetState("peek") end)
 
 		local hdrMinBtn = Instance.new("TextButton")
-		hdrMinBtn.Size = UDim2.fromOffset(102, 24)
-		hdrMinBtn.Position = UDim2.new(1, -112, 0.5, -12)
+		hdrMinBtn.Size = UDim2.fromOffset(76, 24)
+		hdrMinBtn.Position = UDim2.new(1, -86, 0.5, -12)
 		hdrMinBtn.BackgroundColor3 = Color3.fromRGB(136, 19, 55)
 		hdrMinBtn.BackgroundTransparency = 0.35
 		hdrMinBtn.TextColor3 = Color3.fromRGB(254, 205, 211)
 		hdrMinBtn.Font = Enum.Font.GothamSemibold
 		hdrMinBtn.TextSize = 11
-		hdrMinBtn.Text = "Thu len Island"
+		hdrMinBtn.Text = "Minimize"
 		hdrMinBtn:SetAttribute("AtlasPreserveBeeColors", true)
 		hdrMinBtn.Parent = clone
 		local hmc = Instance.new("UICorner"); hmc.CornerRadius = UDim.new(1, 0); hmc.Parent = hdrMinBtn
@@ -64921,7 +63632,7 @@ do
 		if autofarmLoop and not threads:Get("Autofarm") then
 			threads:Add("Autofarm", autofarmLoop)
 		end
-		self:Status("Bắt đầu chuỗi sửa Robo Bear (quest khác tạm ngưng)")
+		self:Status("Starting Robo Bear repair chain (other quests paused)")
 	end
 
 	function roboRepair:RestoreFarmmarks()
@@ -64944,7 +63655,7 @@ do
 		self:ClearFlags()
 		self:RestoreFarmmarks()
 		self:RestoreTool()
-		self:Status("Đã tắt, khôi phục tool cũ")
+		self:Status("Disabled, restoring previous tool")
 	end
 
 	function roboRepair:Finish()
@@ -64960,8 +63671,8 @@ do
 				controls["Auto Robo Bear Repair"].Set(false)
 			end)
 		end
-		ui.Notify("Robo Bear Repair", "Đã sửa xong Robo Bear!")
-		self:Status("Hoàn tất sửa Robo Bear")
+		ui.Notify("Robo Bear Repair", "Robo Bear repair complete!")
+		self:Status("Robo Bear repair complete")
 	end
 
 	function roboRepair:Reset()
@@ -64972,7 +63683,7 @@ do
 		self:ClearFlags()
 		cache.RoboRepairTool = nil
 		saveConfig(true)
-		self:Status("Đã reset tiến độ Robo Repair")
+		self:Status("Robo Repair progress reset")
 	end
 
 	-- ---------- inventory / quest state helpers ----------
@@ -65187,12 +63898,12 @@ do
 			if def and def.NPC == npc and active.Name ~= questName then
 				local tasks, allDone = self:QuestTasks(active.Name)
 				if tasks and allDone then
-					self:Status("Đang trả quest", active.Name, "để nhận quest Drive")
+					self:Status("Turning in quest", active.Name, "to claim Drive quest")
 					self:Claim(npc)
 					return true
 				end
 				self.genericNpc = npc
-				self:Status("Hội thoại chưa hiện quest Drive sau nhiều lần thử; hoàn thành nốt quest", active.Name, "đang dở để mở hội thoại (chuỗi sửa Robo không yêu cầu quest này)")
+				self:Status("Drive quest dialog did not appear; finishing active quest", active.Name, "to unlock dialog")
 				return true
 			end
 		end
@@ -65203,11 +63914,11 @@ do
 	function roboRepair:TalkRoboBear()
 		local roboBear = workspace.NPCs:FindFirstChild("Robo Bear")
 		if not roboBear or not roboBear:FindFirstChild("Platform") then
-			self:Status("Không tìm thấy Robo Bear")
+			self:Status("Robo Bear not found")
 			return false
 		end
 		reportStatus(3)
-		self:Status("Đang nói chuyện với Robo Bear")
+		self:Status("Talking to Robo Bear")
 		goTo(roboBear.Platform.Position, "Robo Bear")
 		secureCall(gameApi.NPCs, localPlayer, roboBear)
 		local dialog = gameGui.Dialog
@@ -65295,7 +64006,7 @@ do
 
 	function roboRepair:PickupBrokenDrive()
 		if state.bees < 30 then
-			self:Status("Cần 30 ong để vào khu 30 Bee Zone nhặt Broken Drive (hiện có " .. state.bees .. ")")
+			self:Status("Need 30 bees to enter 30 Bee Zone for Broken Drive (current: " .. state.bees .. ")")
 			return true
 		end
 		reportStatus(3)
@@ -65303,7 +64014,7 @@ do
 		if not pos then
 			local dispenser = workspace.Toys:FindFirstChild("Robo Pass Dispenser") or workspace.Toys:FindFirstChild("Free Robo Pass Dispenser")
 			if dispenser and dispenser:FindFirstChild("Platform") then
-				self:Status("Đi tới Robo Pass Dispenser để nhặt Broken Drive")
+				self:Status("Heading to Robo Pass Dispenser to pick up Broken Drive")
 				goTo(dispenser.Platform.Position, "Robo Pass Dispenser")
 				pos = self:FindBrokenDrive()
 				if not pos then
@@ -65324,16 +64035,16 @@ do
 			end
 		end
 		if pos then
-			self:Status("Đang nhặt Broken Drive")
+			self:Status("Picking up Broken Drive")
 			goTo(pos, "Broken Drive")
 			walkTo(pos, true, 3)
 			task.wait(0.5)
 			gameApi:CacheUpdate()
 		end
 		if self:DriveCount("Broken") >= 1 then
-			self:Status("Đã nhặt Broken Drive, tới Science Bear")
+			self:Status("Picked up Broken Drive, heading to Science Bear")
 		else
-			self:Status("Chưa thấy Broken Drive, sẽ tìm lại sau Robo Pass Dispenser")
+			self:Status("Broken Drive not found yet, will retry behind Robo Pass Dispenser")
 		end
 		return true
 	end
@@ -65392,7 +64103,7 @@ do
 			for _, cost in ipairs(costs[1] and costs or { costs }) do
 				if cost.Category == "Honey" then
 					if localPlayer.CoreStats.Honey.Value < cost.Amount then
-						self:Status("Thiếu Honey mua " .. label .. " (cần " .. cost.Amount .. ")")
+						self:Status("Not enough Honey to buy " .. label .. " (need " .. cost.Amount .. ")")
 						return false
 					end
 				elseif cost.Category == "Eggs" then
@@ -65407,18 +64118,18 @@ do
 					if self:ItemCount(display) < cost.Amount then
 						self:EnsureItem(display, cost.Amount)
 						if self:ItemCount(display) < cost.Amount then
-							self:Status("Đang chuẩn bị nguyên liệu mua " .. label .. ": " .. display)
+							self:Status("Preparing materials to buy " .. label .. ": " .. display)
 							return false
 						end
 					end
 				elseif not secureCall(gameApi.ItemPackages.PlayerHas, cost, data) then
-					self:Status("Thiếu nguyên liệu mua " .. label)
+					self:Status("Missing materials to buy " .. label)
 					return false
 				end
 			end
 		end
 		if not self:ShopAccessible(shopName) then
-			self:Status("Chưa vào được shop mua " .. label)
+			self:Status("Could not open shop to buy " .. label)
 			return false
 		end
 		reportStatus(3)
@@ -65443,11 +64154,11 @@ do
 		self.equipAt[label] = os.clock()
 		local shopName = self:ShopForCollector(label)
 		if not shopName then
-			self:Status("Không tìm thấy shop của " .. label)
+			self:Status("Shop not found for " .. label)
 			return false
 		end
 		if not self:ShopAccessible(shopName) then
-			self:Status("Chưa vào được shop để trang bị " .. label)
+			self:Status("Could not open shop to equip " .. label)
 			return false
 		end
 		reportStatus(3)
@@ -65482,7 +64193,7 @@ do
 				return false
 			end
 		end
-		self:Status("Đang trang bị " .. label)
+		self:Status("Equipping " .. label)
 		return self:EquipCollectorRaw(label)
 	end
 
@@ -65495,7 +64206,7 @@ do
 			return
 		end
 		if self:CollectorOwned(saved) then
-			self:Status("Khôi phục tool cũ: " .. saved)
+			self:Status("Restoring previous tool: " .. saved)
 			self:EquipCollectorRaw(saved)
 		end
 	end
@@ -65528,7 +64239,7 @@ do
 			price = quote(amount)
 		end
 		if not price or price > honey or amount < 1 then
-			self:Status("Thiếu Honey mua Royal Jelly")
+			self:Status("Not enough Honey to buy Royal Jelly")
 			return false
 		end
 		local before = self:ItemCount("Royal Jelly")
@@ -65575,7 +64286,7 @@ do
 					end
 					if ((gameApi:Cache("Eggs") or {}).RoyalJelly or 0) < need then
 						farmField = farmField or self:FarmFieldFor("White")
-						self:Status("Thiếu Royal Jelly để craft " .. recipeKey)
+						self:Status("Not enough Royal Jelly to craft " .. recipeKey)
 					end
 				elseif locations.blender[ing.Type] then
 					local mode, field = self:Craft(ing.Type, need - have, depth + 1)
@@ -65586,7 +64297,7 @@ do
 					end
 				else
 					farmField = farmField or self:IngredientFarmField(ing.Type)
-					self:Status("Đang farm nguyên liệu: " .. ing.Type)
+					self:Status("Farming material: " .. ing.Type)
 				end
 			end
 		end
@@ -65775,7 +64486,7 @@ do
 		if timer and timer > os.time() then
 			return
 		end
-		self:Status("Dâng Cloud Vial ở Wind Shrine để gọi Windy Bee")
+		self:Status("Donating Cloud Vial at Wind Shrine to summon Windy Bee")
 		windShrine("Cloud Vial", 1)
 	end
 
@@ -65839,7 +64550,7 @@ do
 			end
 		end
 		if not best then
-			self:Status("Chưa mua được Beequip (thiếu Ticket/Honey hoặc shop chờ reset), farm tiếp")
+			self:Status("Could not buy Beequip yet (need Tickets/Honey or shop reset), continuing farm")
 			return 0, true
 		end
 		reportStatus(3)
@@ -65873,7 +64584,7 @@ do
 		for _, planter in ipairs(tracked.planters) do
 			if planter.percent and planter.percent.Value >= 1 then
 				reportStatus(3)
-				self:Status("Thu hoạch " .. planter.name .. " ở " .. planter.field)
+				self:Status("Harvesting " .. planter.name .. " in " .. planter.field)
 				setField(planter.field)
 				goToField()
 				walkTo(planter.position, true, 5)
@@ -65922,11 +64633,11 @@ do
 			end
 		end
 		if not bestPlanter then
-			self:Status("Không có Planter để trồng (mua planter ở Dapper/Pro Shop)")
+			self:Status("No Planter available to place (buy one at Dapper/Pro Shop)")
 			return fieldName
 		end
 		reportStatus(3)
-		self:Status("Trồng " .. bestPlanter .. " ở " .. fieldName)
+		self:Status("Planting " .. bestPlanter .. " in " .. fieldName)
 		setField(fieldName)
 		goToField()
 		walkTo(position, true)
@@ -65992,11 +64703,11 @@ do
 	function roboRepair:WorkDriveQuest(questName, npc, options)
 		local tasks, allDone = self:QuestTasks(questName)
 		if not tasks then
-			self:Status("Không đọc được tiến độ " .. questName)
+			self:Status("Could not read progress for " .. questName)
 			return true
 		end
 		if allDone then
-			self:Status("Quest xong, đang trả " .. npc)
+			self:Status("Quest complete, turning in to " .. npc)
 			self:Claim(npc)
 			return true
 		end
@@ -66096,7 +64807,7 @@ do
 					if mode == "farm" then
 						self:SetFarm(field, options)
 						self:UseBoosts(self:FieldColor(field), false)
-						self:Status("Chuẩn bị " .. item .. ": " .. self:ItemCount(item) .. "/" .. t.goal)
+						self:Status("Preparing " .. item .. ": " .. self:ItemCount(item) .. "/" .. t.goal)
 						return true
 					elseif mode == "trip" then
 						return true
@@ -66109,14 +64820,14 @@ do
 		-- 5) Ant Challenge / Stick Bug Challenge
 		if self.forceAnt then
 			if os.clock() < self.nextAnt then
-				self:Status("Chờ lượt Ant Challenge tiếp theo (tránh tốn Ticket)")
+				self:Status("Waiting for next free Ant Challenge (avoiding Ticket spend)")
 			elseif self:ItemCount("Ant Pass") >= 1 or (state.bees >= 20 and self:ItemCount("Ticket") >= 10) then
 				self.nextAnt = os.clock() + 300
 				self:Status("Làm Ant Challenge (Diamond Amulet)")
 				doAntChallenge()
 				return true
 			else
-				self:Status("Cần Ant Pass hoặc 10 Ticket cho Ant Challenge")
+				self:Status("Need Ant Pass or 10 Tickets for Ant Challenge")
 			end
 		end
 		if self.forceStickBug and self:StickBugReady() then
@@ -66156,7 +64867,7 @@ do
 			field = self:EnsurePlanter(self:FarmFieldFor("Blue"))
 		elseif self.puffNeeded and next(tracked.puffshrooms) ~= nil then
 			self:UseBoosts("Blue", true)
-			self:Status("Đánh Puffshroom lấy damage")
+			self:Status("Attacking Puffshroom for damage")
 			farmPuffshroom()
 			return true
 		elseif self.fireflyNeeded and self:IsNight() then
@@ -66179,7 +64890,7 @@ do
 					setField(fireflyField.Name)
 					goToField()
 				end
-				self:Status("Đuổi Fireflies ban đêm")
+				self:Status("Chasing Fireflies at night")
 				walkTo(closest.Position, true, 5)
 				return true
 			end
@@ -66246,7 +64957,7 @@ do
 			return false
 		end
 		if gameGui.RBChallenge.Visible and gameGui.RBChallenge.Position.X.Scale < 0.9 then
-			self:Status("Đang chờ Robo Bear Challenge kết thúc")
+			self:Status("Waiting for Robo Bear Challenge to end")
 			return false
 		end
 		if not self.started then
@@ -66272,7 +64983,7 @@ do
 					self:Finish()
 				end
 			else
-				self:Status("Thiếu Drive để trả Robo Bear (có thể đã dùng trong RBC), hãy kiếm lại Drive")
+				self:Status("Missing Drive for Robo Bear (may have been used in RBC), re-acquiring Drive")
 				return false
 			end
 			return true
@@ -66295,7 +65006,7 @@ do
 			end
 			if not self.roboIntroDone then
 				self.roboIntroDone = true
-				self:Status("Gặp Robo Bear để nhận nhiệm vụ sửa chữa")
+				self:Status("Visiting Robo Bear to start repair quest")
 				self:TalkRoboBear()
 				return true
 			end
@@ -66308,7 +65019,7 @@ do
 			if self.driveFail["Science Bear"] >= 3 and self:GenericStep("Science Bear", self.Q.white) then
 				return false
 			end
-			self:Status("Science Bear chưa đưa Repairing The White Drive, thử lại sau ít giây")
+			self:Status("Science Bear did not give Repairing The White Drive yet, retrying shortly")
 			return true
 		end
 
@@ -66333,7 +65044,7 @@ do
 				if (self.driveFail and self.driveFail["Panda Bear"] or 0) >= 3 and self:GenericStep("Panda Bear", self.Q.red) then
 					return false
 				end
-				self:Status("Panda Bear chưa đưa Ready For The Red Drive?, thử lại sau ít giây")
+				self:Status("Panda Bear did not give Ready For The Red Drive? yet, retrying shortly")
 				return true
 			end
 			self.phase = "blue"
@@ -66343,7 +65054,7 @@ do
 			if (self.driveFail and self.driveFail["Dapper Bear"] or 0) >= 3 and self:GenericStep("Dapper Bear", self.Q.blue) then
 				return false
 			end
-			self:Status("Dapper Bear chưa đưa Barter For The Blue Drive, thử lại sau ít giây")
+			self:Status("Dapper Bear did not give Barter For The Blue Drive yet, retrying shortly")
 			return true
 		end
 
@@ -66360,7 +65071,7 @@ do
 		if self.driveFail["Science Bear"] >= 3 and self:GenericStep("Science Bear", self.Q.glitched) then
 			return false
 		end
-		self:Status("Đang nhận Corrupting The Glitched Drive từ Science Bear")
+		self:Status("Claiming Corrupting The Glitched Drive from Science Bear")
 		return true
 	end
 
@@ -66476,7 +65187,7 @@ do
 			if player == localPlayer and self.hopping then
 				self.teleportFailed = true
 				self.hopping = false
-				logger.warn("Sprout Hop: Teleport thất bại (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
+				logger.warn("Sprout Hop: Teleport failed (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
 			end
 		end))
 	end
@@ -66491,9 +65202,9 @@ do
 		if game.JobId == self.hopFrom then
 			self.hopping = false
 			if self.teleportFailed then
-				self:Status("Teleport thất bại, kiểm tra lại rồi chuyển server tiếp")
+				self:Status("Teleport failed, retrying next server")
 			else
-				self:Status("Teleport chưa hoàn tất sau 45 giây, thử chuyển server lại")
+				self:Status("Teleport timed out after 45s, retrying server hop")
 			end
 			task.wait(3)
 		end
@@ -66527,10 +65238,10 @@ do
 			local pick = candidates[math.random(1, #candidates)]
 			self:MarkVisited(pick.id)
 			saveConfig(true)
-			self:Status("Chuyển server (" .. tostring(pick.playing or "?") .. " người chơi)")
+			self:Status("Hopping server (" .. tostring(pick.playing or "?") .. " players)")
 			TeleportService:TeleportToPlaceInstance(game.PlaceId, pick.id, localPlayer)
 		else
-			self:Status("Chuyển server ngẫu nhiên")
+			self:Status("Hopping to random server")
 			TeleportService:Teleport(game.PlaceId, localPlayer)
 		end
 		task.delay(45, function()
@@ -66572,7 +65283,7 @@ do
 					return
 				end
 				if sprout then
-					self:Status("Có sprout, đang đánh và nhặt vật phẩm")
+					self:Status("Sprout found, farming and collecting loot")
 					local guard = 0
 					while self:IsActive() and findSprout() and guard < 10 do
 						guard += 1
@@ -66585,9 +65296,9 @@ do
 					if shouldConvert() then
 						convertHoney()
 					end
-					self:Status("Farm sprout xong, chuyển server")
+					self:Status("Sprout finished, hopping server")
 				else
-					self:Status("Server không có sprout, chuyển server")
+					self:Status("No sprout in server, hopping server")
 				end
 				self:Hop()
 				self:WaitHop()
@@ -66612,11 +65323,11 @@ do
 				self:Loop()
 			end)
 		end
-		self:Status("Bắt đầu săn sprout theo server")
+		self:Status("Starting Sprout server hop")
 	end
 
 	function sproutHop:Stop()
-		self:Status("Đã tắt Sprout Hop")
+		self:Status("Sprout Hop disabled")
 	end
 
 	if cfg.sprouts.hop then
@@ -66726,7 +65437,7 @@ do
 			if player == localPlayer and self.hopping then
 				self.teleportFailed = true
 				self.hopping = false
-				logger.warn("Vicious Hop: Teleport thất bại (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
+				logger.warn("Vicious Hop: Teleport failed (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
 			end
 		end))
 	end
@@ -66741,9 +65452,9 @@ do
 		if game.JobId == self.hopFrom then
 			self.hopping = false
 			if self.teleportFailed then
-				self:Status("Teleport thất bại, kiểm tra lại rồi chuyển server tiếp")
+				self:Status("Teleport failed, retrying next server")
 			else
-				self:Status("Teleport chưa hoàn tất sau 45 giây, thử chuyển server lại")
+				self:Status("Teleport timed out after 45s, retrying server hop")
 			end
 			task.wait(3)
 		end
@@ -66777,10 +65488,10 @@ do
 			local pick = candidates[math.random(1, #candidates)]
 			self:MarkVisited(pick.id)
 			saveConfig(true)
-			self:Status("Chuyển server (" .. tostring(pick.playing or "?") .. " người chơi)")
+			self:Status("Hopping server (" .. tostring(pick.playing or "?") .. " players)")
 			TeleportService:TeleportToPlaceInstance(game.PlaceId, pick.id, localPlayer)
 		else
-			self:Status("Chuyển server ngẫu nhiên")
+			self:Status("Hopping to random server")
 			TeleportService:Teleport(game.PlaceId, localPlayer)
 		end
 		task.delay(45, function()
@@ -66803,13 +65514,13 @@ do
 	end
 
 	function viciousHop:Fight(model, level, gifted, fieldName)
-		self:Status("Có", gifted and "Gifted" or "", "Vicious Bee (lvl", tostring(level or "?") .. ") ở", fieldName .. ", mở tổ và đánh")
+		self:Status("Found", gifted and "Gifted" or "", "Vicious Bee (lvl", tostring(level or "?") .. ") in", fieldName .. ", claiming hive to fight")
 		if not state.hive then
 			claimHive()
 			updateAvailableFields()
 		end
 		if not state.hive then
-			self:Status("Không mở được tổ, chuyển server")
+			self:Status("Failed to claim hive, hopping server")
 			return
 		end
 		task.wait(2)
@@ -66838,13 +65549,13 @@ do
 			task.wait(1)
 		end
 		if killed then
-			self:Status("Đã kill Vicious Bee, nhặt vật phẩm")
+			self:Status("Vicious Bee defeated, collecting loot")
 			local lootDeadline = os.clock() + 8
 			while self:IsActive() and os.clock() < lootDeadline do
 				task.wait(1)
 			end
 		else
-			self:Status("Đánh Vicious Bee quá 240 giây chưa xong, chuyển server")
+			self:Status("Vicious Bee fight exceeded 240s, hopping server")
 		end
 		self.fighting = false
 		cfg.combat.killvicious = saved.killvicious
@@ -66877,7 +65588,7 @@ do
 				if model then
 					self:Fight(model, level, gifted, fieldName)
 				else
-					self:Status("Server không có Vicious Bee, chuyển server")
+					self:Status("No Vicious Bee in server, hopping server")
 				end
 				self:Hop()
 				self:WaitHop()
@@ -66903,12 +65614,12 @@ do
 				self:Loop()
 			end)
 		end
-		self:Status("Bắt đầu săn Vicious Bee theo server")
+		self:Status("Starting Vicious Bee server hop")
 	end
 
 	function viciousHop:Stop()
 		self.fighting = false
-		self:Status("Đã tắt Vicious Hop")
+		self:Status("Vicious Hop disabled")
 	end
 
 	if cfg.combat.vicioushop then
@@ -75032,7 +73743,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.0.9"
+	local SCRIPT_VERSION = "v2.1.0"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -75110,9 +73821,6 @@ end
 		end
 	end)
 
-	controls["Vietnamese"] = Home.AddSwitch("Tiếng Việt (Vietnamese)", function(isVi)
-		ui.SetLanguage(isVi and "vi" or "en")
-	end, "misc", "vietnamese")
 
 	Home.Toggle(true)
 end
@@ -75134,9 +73842,7 @@ do
 	state.config=filename:gsub("%.json$","")
 	local loaded=configStore:Read("ndev-macscript/"..filename)
 	if loaded then mergeTable(cfg,loaded) end
-	if cfg.misc and cfg.misc.vietnamese and controls["Vietnamese"] then
-		controls["Vietnamese"].Set(true)
-	end
+
 end
 
 if isfile("ndev-macscript-cache-" .. localPlayer.Name .. ".json") then
@@ -75377,7 +74083,7 @@ do
 
 			_G.loading = nil
 			if cfg.combat.vicioushop and not localPlayer:FindFirstChild("Honeycomb") then
-				logger.log("Vicious Hop: hoãn mở tổ, kiểm tra Vicious Bee trước")
+				logger.log("Vicious Hop: deferring hive claim, checking for Vicious Bee first")
 			else
 				claimHive()
 			end
