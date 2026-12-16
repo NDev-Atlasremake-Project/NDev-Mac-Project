@@ -3123,7 +3123,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.1.3"
+	peekHeader.Text = "NDev-Macscript  •  v2.1.5"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3161,7 +3161,7 @@ end))
 	peekStats.Font = Enum.Font.Code
 	peekStats.TextSize = 12
 	peekStats.TextColor3 = Color3.fromRGB(125, 211, 252)
-	peekStats.Text = "Field: None | Target: idle | Marks: 0/3"
+	peekStats.Text = "Field: None"
 	peekStats.ZIndex = 122
 	peekStats:SetAttribute("AtlasPreserveBeeColors", true)
 	peekStats.Parent = peekView
@@ -3176,15 +3176,7 @@ end))
 		local intentTxt = (state.rbcCombat and state.rbcCombat.intent) or (running and "Farming" or "Idle")
 		local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.5 and string.format(" (%.0fs)", state.pathTracker.currentDist) or ""
 		pillTitle.Text = "NDev-Macscript  •  " .. tostring(intentTxt) .. studTxt
-		local markCount = 0
-		if tracked and tracked.precisemark and tracked.marks then
-			for id in pairs(tracked.precisemark) do
-				local m = tracked.marks[id]
-				local pos = (type(m) == "table" and m.Position) or (typeof(id) == "Instance" and id.Position)
-				if pos and currentField and getFieldAt(pos) == currentField then markCount += 1 end
-			end
-		end
-		peekStats.Text = string.format("Field: %s | %s | Marks: %d/3", tostring(currentFieldName or "None"), tostring(intentTxt), markCount)
+		peekStats.Text = "Field: " .. tostring(currentFieldName or "None")
 	end
 
 	function di:SetState(mode)
@@ -3271,7 +3263,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.1.3"
+		verBadge.Text = "v2.1.5"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -6142,9 +6134,7 @@ end))
 		webhook = ui.AddTab("Webhook", "rbxassetid://10723426722", true),
 		config = ui.AddTab("Config", "rbxassetid://10734950309", true),
 		progression = ui.AddTab("Progression", "rbxassetid://10709782845", true),
-		qol = ui.AddTab("QOL", "rbxassetid://10709782845", true),
-		rbcboosts = ui.AddTab("RBC Boosts", "rbxassetid://10709782845", true),
-		dev = ui.AddTab("Dev", "rbxassetid://10709782845", true),
+
 		debug = ui.AddTab("Debug", "rbxassetid://10709782845", true),
 		test = ui.AddTab("Test", "rbxassetid://10709782845", true),
 	}
@@ -53766,51 +53756,6 @@ local qolIcons = {
 		return false
 	end
 
-	function combat:AutoGlitter(round, tasks)
-		if type(tasks)~="table" then return false end
-		if not cfg.rbc.autoglitter or not cfg.rbc.enabled or not gameGui.RBChallenge.Visible or gameGui.RBChallenge.Position.X.Scale>0.9 then return false end
-		local field=getFieldAt(getRootPart().Position)
-		if not field or not cfg.rbc.glitterfields or not cfg.rbc.glitterfields[field.Name]
-			or not cfg.rbc.glitterrounds or not cfg.rbc.glitterrounds["Round "..tostring(round)] then return false end
-		local mismatch=false
-		for _,quest in ipairs(tasks or {}) do
-			local color=quest.Pollen
-			if not color and quest.Field==field.Name then
-				local group=field:FindFirstChild("ColorGroup")
-				color=group and group.Value or "White"
-			end
-			if color and color~=(cfg.rbc.glitterhivecolor or cfg.rbc.preset)
-				and (not quest.Field or quest.Field==field.Name) and not string.find(quest.Text.Text,"Complete",1,true) then mismatch=true;break end
-		end
-		local nowClock=os.clock()
-		self.glitterProgress=self.glitterProgress or setmetatable({}, {__mode="k"})
-		local progress={}
-		for _,quest in ipairs(tasks or {}) do
-			if (not quest.Field or quest.Field==field.Name) and not string.find(quest.Text.Text,"Complete",1,true) then table.insert(progress,quest.Text.Text) end
-		end
-		table.sort(progress)
-		local signature=table.concat(progress,"|")
-		local record=self.glitterProgress[tasks]
-		if not record or record.round~=round or record.field~=field.Name then
-			record={round=round,field=field.Name,started=nowClock,changed=nowClock,signature=signature};self.glitterProgress[tasks]=record
-		elseif record.signature~=signature then record.signature=signature;record.changed=nowClock end
-		local struggling=#progress>0 and nowClock-record.started>=45 and nowClock-record.changed>=(cfg.rbc.glitterstall or 30)
-		local trigger=cfg.rbc.glittertrigger or "Either"
-		local shouldUse=(trigger=="Off-color quests" or trigger=="Either") and mismatch
-			or (trigger=="When struggling" or trigger=="Either") and struggling
-		if not shouldUse then return false end
-		local now=os.time();local previous=cache.Materials.glitter
-		if previous and now-previous.time<905 then return false end
-		if self.glitterAttempt and os.clock()-self.glitterAttempt<15 then return false end
-		self.glitterAttempt=os.clock()
-		if inventory:Use("Glitter") then
-			cache.Materials.glitter={field=field.Name,time=now};saveConfig(true)
-			self:SetIntent("Glitter for off-color RBC quest",nil)
-			return true
-		end
-		return false
-	end
-
 	function combat:UpdateQOL()
 		self.qolSeen=self.qolSeen or setmetatable({}, {__mode="k"})
 		self.qolMarks=self.qolMarks or {}
@@ -68348,8 +68293,7 @@ end
 								reportStatus(1, v140.Field)
 								setField(v140.Field)
 								goToField()
-								state.rbcCombat:AutoGlitter(currentRound,pollenTasks)
-								state.rbcCombat:AutoGlitter(currentRound,gooTasks)
+
 
 								if not (v140.Field ~= "Mountain Top Field" or not tracked.mondo) then
 									killMondo(true, true)
@@ -73481,109 +73425,17 @@ threads:Add("antistuck", function()
 end)
 
 do
-	do
- local dev={history={},started=os.clock(),driveLast={},driveUsed={},driveNames={"Red","White","Blue","Glitched"}}
- state.dev=dev
- function dev:Record(kind,message)
-  if not cfg.dev.showpanel then return end
-  local text=kind..": "..tostring(message)
-  local last=self.history[#self.history]
-  if last and last.text==text and os.clock()-last.time<1 then return end
-  table.insert(self.history,{time=os.clock(),text=text})
-  if #self.history>100 then table.remove(self.history,1) end
- end
- for _,name in ipairs({"log","warn"}) do
-  local original=logger[name]
-  if original then logger[name]=function(...)
-   if cfg and cfg.dev.showpanel then
-    local parts={};for i=1,select("#",...) do table.insert(parts,tostring((select(i,...))):sub(1,400)) end
-    dev:Record(name,table.concat(parts," "))
-   end
-   return original(...)
-  end end
- end
- function dev:DriveSample(counts)
-  if type(counts)~="table" then return end
-  for index,name in ipairs(self.driveNames) do
-   local value=tonumber(counts[index] or counts[tostring(index)] or counts[name])
-   if value then
-    if self.driveLast[name]~=nil then self.driveUsed[name]=(self.driveUsed[name] or 0)+math.max(0,value-self.driveLast[name]) end
-    self.driveLast[name]=value
-   end
-  end
- end
- function dev:DriveRate(name)
-  if self.driveLast[name]==nil then return nil end
-  return (self.driveUsed[name] or 0)*3600/math.max(1,os.clock()-self.started)
- end
- function dev:CreatePanel()
-  if self.panel and self.panel.Parent then return end
-  local panel=Instance.new("Frame");panel.Name="DevControlPanel";panel.Size=UDim2.new(0,470,0,360);panel.Position=UDim2.new(0.5,-235,0.5,-180)
-  panel.BackgroundColor3=Color3.fromRGB(26,28,33);panel.BorderSizePixel=0;panel.Active=true;panel.Parent=ScreenGui
-  local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-36,0,32);title.BackgroundTransparency=1;title.Text=ui.Tr("Control Panel  (?) - bug finding and fixing")
-  title.TextColor3=Color3.new(1,1,1);title.TextSize=14;title.Font=Enum.Font.GothamBold;title.Parent=panel
-  local close=Instance.new("TextButton");close.Position=UDim2.new(1,-30,0,3);close.Size=UDim2.new(0,26,0,26);close.Text="X";close.Parent=panel
-  close.MouseButton1Click:Connect(function() cfg.dev.showpanel=false;panel.Visible=false;if self.toggle then self.toggle.Set(false) end;saveConfig() end)
-  local scroll=Instance.new("ScrollingFrame");scroll.Position=UDim2.new(0,5,0,34);scroll.Size=UDim2.new(1,-10,1,-39);scroll.BackgroundTransparency=1;scroll.ScrollBarThickness=6;scroll.BorderSizePixel=0;scroll.Parent=panel
-  local text=Instance.new("TextLabel");text.Name="Diagnostics";text.Size=UDim2.new(1,-10,0,500);text.BackgroundTransparency=1;text.TextColor3=Color3.new(1,1,1)
-  text.TextSize=12;text.Font=Enum.Font.Code;text.TextWrapped=true;text.TextXAlignment=Enum.TextXAlignment.Left;text.TextYAlignment=Enum.TextYAlignment.Top;text.Parent=scroll
-  self.panel,self.text,self.scroll,self.title=panel,text,scroll,title
-  local drag,start,origin
-  title.Active=true
-  title.InputBegan:Connect(function(input)
-   if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then drag=true;start=input.Position;origin=panel.Position end
-  end)
-  connections:Add("devdrag",getService("UserInputService").InputChanged:Connect(function(input)
-   if drag and panel.Parent and (input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch) then
-    local delta=input.Position-start;panel.Position=UDim2.new(origin.X.Scale,origin.X.Offset+delta.X,origin.Y.Scale,origin.Y.Offset+delta.Y)
-   end
-  end))
-  connections:Add("devdragend",getService("UserInputService").InputEnded:Connect(function(input)
-   if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then drag=false end
-  end))
- end
- function dev:Update()
-  if not gameApi.ClientStatCache then return end
-  local counts=gameApi:Cache({"MiscInfo","DBDrives","Counts"});self:DriveSample(counts)
-  for name,label in pairs(self.driveLabels or {}) do
-   local rate=self:DriveRate(name)
-   label.Text=ui.Tr(name)..ui.Tr(" drives fed to Digital / hour: ")..(rate and string.format("%.1f",rate) or ui.Tr("unavailable"))
-  end
-  if not cfg.dev.showpanel then if self.panel then self.panel.Visible=false end;return end
-  self:CreatePanel();self.panel.Visible=true
-  if self.title then self.title.Text=ui.Tr("Control Panel  (?) - bug finding and fixing") end
-  local c=state.rbcCombat;local p=state.hiveProgression
-  local character=localPlayer.Character;local root=character and character:FindFirstChild("HumanoidRootPart");local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-  local lines={ui.Tr("LIVE SCRIPT DECISIONS AND STATE"), ui.Tr("This is for bug finding and fixing."),
-   ui.Tr("Mode: ")..(state.stop and ui.Tr("STOPPED") or cfg.rbc.enabled and ui.Tr("RBC enabled") or ui.Tr("Normal farming")),
-   ui.Tr("Field: ")..tostring(currentFieldName),ui.Tr("Intent: ")..ui.Tr(tostring(c.intent or "none")),
-   ui.Tr("Movement owner: ")..(p.busy and ui.Tr("Progression") or state.fasttween and ui.Tr("Tween") or c.driving and ui.Tr("Combat") or ui.Tr("Farming")),
-   ui.Tr("WalkSpeed: ")..tostring(humanoid and humanoid.WalkSpeed)..ui.Tr(" | velocity: ")..(root and string.format("%.1f",c:Flat(root.AssemblyLinearVelocity).Magnitude) or ui.Tr("n/a")),
-   ui.Tr("Next movement delay: ")..string.format("%.2fs",math.max(0,(nextMoveTime or 0)-os.clock())),
-   ui.Tr("Target: ")..(c.target and c.target.Name or ui.Tr("none")),ui.Tr("Observed toxin shots: ")..tostring(#(c.toxins or {})),
-   ui.Tr("Field tokens: ")..c:FieldTokenCount(currentField)..ui.Tr(" | link threshold: ")..tostring(cfg.rbc.linkthreshold),
-   ui.Tr("Progression: ")..ui.Tr(tostring(p.message or "idle")),ui.Tr("Pending purchase: ")..(p.pendingPurchase and p.pendingPurchase.item or ui.Tr("none")),
-   ui.Tr("Treats spent: ")..p.spentTreats..ui.Tr(" | Jelly spent: ")..p.spentJelly,
-   ui.Tr("Farm flags: ")..(self.farmFlags or ui.Tr("none")),ui.Tr("Recent decisions (newest first):")}
-  for i=#self.history,math.max(1,#self.history-35),-1 do
-   local entry=self.history[i];table.insert(lines,string.format("[%5.1fs] %s",os.clock()-entry.time,entry.text))
-  end
-  self.text.Text=table.concat(lines,"\n")
-  self.text.Size=UDim2.new(1,-10,0,math.max(310,self.text.TextBounds.Y+15));self.scroll.CanvasSize=UDim2.new(0,0,0,self.text.Size.Y.Offset)
- end
-end
+
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.1.3"
+	local SCRIPT_VERSION = "v2.1.5"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
 	Home.AddHorizontalAlignment()
 	local sessionHoneyLabel = Home.AddLabel("Session Honey: 0?")
 	local honeyPerHourLabel = Home.AddLabel("Honey per Hour: 0?")
- state.dev.driveLabels={}
- for _,name in ipairs({"Glitched","Red","Blue","White"}) do state.dev.driveLabels[name]=Home.AddLabel(ui.Tr(name)..ui.Tr(" drives fed to Digital / hour: ")..ui.Tr("waiting")) end
- -- Sampling starts in the Stats loop after the game API is ready.
+
 
 	local function refreshHomeStats()
 		local n = os.clock() - state.start
@@ -73593,17 +73445,7 @@ end
 		serverUptimeLabel.Text = ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value)
 		sessionHoneyLabel.Text = ui.Tr("Session Honey: ") .. formatNumber(P)
 		honeyPerHourLabel.Text = ui.Tr("Honey per Hour: ") .. formatNumber(H)
-		if state.dev then
-			if gameApi.ClientStatCache then
-				local ok,err=pcall(function() state.dev:Update() end);if not ok then state.dev:Record("Panel error",err) end
-			else
-				for _,name in ipairs({"Glitched","Red","Blue","White"}) do
-					if state.dev.driveLabels and state.dev.driveLabels[name] then
-						state.dev.driveLabels[name].Text = ui.Tr(name)..ui.Tr(" drives fed to Digital / hour: ")..ui.Tr("waiting")
-					end
-				end
-			end
-		end
+
 	end
 	ui.OnLanguageChange(refreshHomeStats)
 
@@ -76957,22 +76799,7 @@ do
  p:StartProgressionIdle()
 end
 
-				local developer=controls.dev.AddFolder("Control Panel",true)
-                developer.AddButton("?",function() ui.Notify("Control Panel","This is for bug finding and fixing. Shows live decisions, targets, movement, blockers, resource usage and recent actions.") end,25)
-                state.dev.toggle=developer.AddSwitch("Show Control Panel",nil,"dev","showpanel",{Tooltip="This is for bug finding and fixing."})
-                developer.AddButton("Clear Decision History",function() state.dev.history={} end)
-                developer.AddButton("Copy Diagnostics",function()
-                    if setclipboard and state.dev.text then setclipboard(state.dev.text.Text);ui.Notify("Dev","Copied the current diagnostic snapshot") end
-                end)
-                developer.AddLabel("Shows observed script state and decisions; no data is sent.")
-				local glitter = controls.rbcboosts.AddFolder("Off-Color Quest Glitter", true)
-				glitter.AddSwitch("Auto Glitter", nil, "rbc", "autoglitter", {Tooltip="Use Glitter in selected fields/rounds for off-color or struggling pollen/goo quests, using your selected trigger. Respects the shared 15-minute Glitter timer."})
-				glitter.AddDropdown("Glitter Trigger", {"Off-color quests","When struggling","Either"}, nil, nil, "rbc", "glittertrigger")
-				glitter.AddSlider("Glitter Stall Delay (seconds)", nil, 10, 90, "rbc", "glitterstall", {Left=true,Tooltip="After at least 45s in the field/round, use Glitter if selected quest progress stalls this long."})
-				glitter.AddDropdown("Your Hive Color", {"Blue","Red","White"}, nil, nil, "rbc", "glitterhivecolor")
-				glitter.AddDropdown("Allowed Fields", availableFields, true, nil, "rbc", "glitterfields", {Multiple=true,Field=true})
-				local rounds={};for i=1,25 do table.insert(rounds,"Round "..i) end
-				glitter.AddDropdown("Allowed Rounds", rounds, nil, nil, "rbc", "glitterrounds", {Multiple=true})
+
 
 				if cfg.vars.showpath == nil then cfg.vars.showpath = true end
 				if cfg.vars.showtaskmanager == nil then cfg.vars.showtaskmanager = true end
