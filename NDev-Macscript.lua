@@ -3123,7 +3123,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.1.6"
+	peekHeader.Text = "NDev-Macscript  •  v2.1.7"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3263,7 +3263,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.1.6"
+		verBadge.Text = "v2.1.7"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -7056,7 +7056,7 @@ end))
 
 	watchDupedTokens = function(enable)
 		if not enable or connections:Get("dupedtokens") then
-			if not enable and not cfg.autoquest.dupedtokens and not cfg.autofarm.farmdupedtokens and not cfg.autofarm.betterlineups and not cfg.autofarm.gooundersmiley then
+			if not enable and not cfg.autoquest.dupedtokens and not cfg.autofarm.farmdupedtokens then
 				connections:Cancel("dupedtokens")
 				connections:Cancel("dupedtokens2")
 			end
@@ -54661,7 +54661,7 @@ do
 			self.session = nil
 			return nil
 		end
-		if not buffs.Bear and not options.rbc and not cfg.autofarm.betterlineups and not (cfg.autofarm.gooundersmiley and options.gooquest) then
+		if not buffs.Bear and not options.rbc then
 			self.session = nil
 			return nil
 		end
@@ -54699,33 +54699,6 @@ do
 		return best
 	end
 
-	function smiley:BuffTarget(options, secondsLeft)
-		if not cfg.autofarm.betterlineups then return nil end
-		local mode = cfg.autofarm.lineupbuffs or "Both"
-		local needBear = (mode == "Bear Morph" or mode == "Both") and not buffs.Bear
-		local needInspire = (mode == "Inspire" or mode == "Both") and not (buffs.Graph and buffs.Graph.inspire)
-		local best, distance
-		for _, group in ipairs({ "dupedbear", "dupedtokens", "tokens" }) do
-			for key, value in pairs(tracked[group]) do
-				local token = type(key) == "number" and value or key
-				local icon = self:Icon(token)
-				local id = string.match(icon, "%d+")
-				local bear = group == "dupedbear" or tokenFilter.dupedmap[icon] == "dupedbear"
-					or (id and tokenFilter.dupedmap["rbxassetid://" .. id] == "dupedbear")
-				local inspire = id == "2000457501"
-				if ((needBear and bear) or (needInspire and inspire)) and self:Alive(token, group) then
-					local point = Vector3.new(token.Position.X, getRootPart().Position.Y, token.Position.Z)
-					local range = (point - getRootPart().Position).Magnitude
-					if range <= (cfg.rbc.smileydetour or 55) and range / math.max(1, getHumanoid().WalkSpeed) + 0.75 < secondsLeft
-						and self:Safe(point, options) and (not distance or range < distance) then
-						best, distance = point, range
-					end
-				end
-			end
-		end
-		return best
-	end
-
 	function smiley:Step(options, token)
 		if not token or not self:Alive(token, "dupedsmiley") then
 			self.session = nil
@@ -54746,22 +54719,6 @@ do
 		local center = Vector3.new(token.Position.X, getRootPart().Position.Y, token.Position.Z)
 		local goal
 		if buffs.Bear then session.deadline = now; session.ready = now end
-		if now < session.deadline then
-			goal = self:BuffTarget(options, session.deadline - now)
-			if not goal and cfg.autofarm.gooundersmiley and options.gooquest then
-				if not options.rbc or cfg.rbc.goomethod == "Gumdrops" then useItems({ Skip = true, Gumdrops = true }) end
-				if session.waypoint and (getRootPart().Position - session.waypoint).Magnitude < 2 then session.waypoint = nil end
-				if session.index < 8 or session.waypoint then
-					if not session.waypoint then
-						local angle = session.index * math.pi / 4
-						local radius = session.index % 2 == 0 and 7 or 4
-						session.waypoint = center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-						session.index = session.index + 1
-					end
-					if self:Safe(session.waypoint, options) then goal = session.waypoint else session.waypoint = nil end
-				end
-			end
-		end
 		if not goal and now < session.ready and now < session.deadline then
 			local angle = (now - (session.deadline - 5)) * 2
 			local waitPoint = center + Vector3.new(math.cos(angle)*7, 0, math.sin(angle)*7)
@@ -72783,51 +72740,7 @@ end
 				end
 			end
 
-			if not (not autofarm.farmcombococonuts or not autofarm.combofield) then
-				for k in pairs(tracked.combococonuts) do
-					if (k.Name == true and k.Points or tonumber(string.match(k.GuiAttach.Gui.TextLabel.Text, "%d+")) or 0) > 0 then
-						state.combococonut = os.clock()
-						break
-					end
-				end
 
-				local ok2 = not state.combococonut
-
-				if not ok2 then
-					local combococonut = state.combococonut
-					ok2 = not (os.clock() - combococonut > 5)
-				end
-
-				if ok2 then
-					if state.combococonut then
-						if not state.combofield then
-							local v136 = nil
-
-							for k in pairs(availableFields) do
-								if k ~= currentFieldName then
-									local distance = distanceTo(workspace.FlowerZones[k].Position, true)
-
-									if not v136 or distance < v136.d then
-										v136 = { d = distance, v = k }
-									end
-								end
-							end
-
-							if v136 then
-								state.combofield = v136.v
-							end
-						end
-
-						if state.combofield then
-							options.loot = true
-							options.combo = true
-							setField(state.combofield)
-						end
-					end
-				else
-					state.combofield = nil
-				end
-			end
 
 			if currentFieldName == "Stump Field" then
 				killStumpSnail(true)
@@ -73142,7 +73055,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.1.6"
+	local SCRIPT_VERSION = "v2.1.7"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73593,20 +73506,15 @@ do
 				farmFolder.AddSwitch("Farm Coconuts", nil, "autofarm", "farmcoconuts")
 				farmFolder.AddSwitch("Farm Combo Coconuts", nil, "autofarm", "farmcombococonuts", { Tooltip = "Maximum Combo 0 = No Limit" })
 				farmFolder.AddSlider("Maximum Combo Amount", nil, 0, 20, "autofarm", "comboamount", { Left = true })
-				farmFolder.AddSwitch("Change Field During Combo (Alt)", nil, "autofarm", "combofield")
+				cfg.autofarm.combofield = false
 
 				controls["Farm Duped Tokens"] = farmFolder.AddSwitch("Farm Duped Tokens", function(n)
 					watchDupedTokens(n)
 				end, "autofarm", "farmdupedtokens")
 
 				farmFolder.AddSlider("Smiley Token Wait Duration (secs)", nil, 0, 8, "autofarm", "smileytime", { Left = true })
-				farmFolder.AddSwitch("Goo Under Smileys", function(enabled)
-					watchDupedTokens(enabled)
-				end, "autofarm", "gooundersmiley", { Tooltip = "Sweep beneath a smiley for up to 5 seconds during an active goo quest, then claim it. Respects RBC's goo method." })
-				farmFolder.AddSwitch("Better Lineups", function(enabled)
-					watchDupedTokens(enabled)
-				end, "autofarm", "betterlineups", { Tooltip = "Collect available nearby buff tokens before claiming a smiley. Preparation is limited to 5 seconds or the known token expiry." })
-				farmFolder.AddDropdown("Lineup Buffs", { "Bear Morph", "Inspire", "Both" }, nil, nil, "autofarm", "lineupbuffs")
+				cfg.autofarm.gooundersmiley = false
+				cfg.autofarm.betterlineups = false
 
 				controls["Farm Fires"] = farmFolder.AddSwitch("Farm Fires", function(n)
 					watchFlames(n)
@@ -75761,7 +75669,6 @@ end
                 smart.AddSlider("Other Field Tokens Required For Link", nil, 1, 100, "rbc", "linkthreshold", {Left=true})
 				smart.AddSwitch("Short Farming Hops", nil, "rbc", "shorthops", {Tooltip="Limit ordinary flower-farming steps to 14 studs so new targets can be reconsidered sooner. Token targets keep their destinations."})
 				smart.AddSlider("Petal Arrival Margin (seconds)", nil, 0, 2, "rbc", "petalmargin", {Left=true,Decimal=true,Tooltip="Only chase a timed petal if estimated travel leaves this much time to catch it. Zero preserves current behavior."})
-				smart.AddSlider("Smiley Buff Detour Limit (studs)", nil, 5, 55, "rbc", "smileydetour", {Left=true,Tooltip="Limit buff-token detours during Better Lineups. The five-second deadline still applies."})
 				smart.AddSlider("Stinger Reserve", nil, 0, 500, "rbc", "stingerreserve", {Left=true,Tooltip="RBC automatic stingers will not spend below this inventory count."})
 				smart.AddSlider("Cloud Vial Reserve", nil, 0, 50, "rbc", "cloudreserve", {Left=true,Tooltip="The one-vial-per-round controller keeps this many vials in inventory."})
 				smart.AddSlider("Cloud Vial Minimum Round", nil, 1, 25, "rbc", "cloudminround", {Left=true})
