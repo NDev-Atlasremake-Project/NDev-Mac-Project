@@ -2345,7 +2345,7 @@ end))
 	Frame4.Name = "Folder"
 	Frame4.BackgroundTransparency = 1
 	Frame4.BorderSizePixel = 0
-	Frame4.Size = UDim2.new(1, 0, 0, 23)
+	Frame4.Size = UDim2.new(1, 0, 0, 26)
 	uiParts.folder = Frame4
 	local TextButton2 = Instance.new("TextButton")
 	TextButton2.AutoButtonColor = false
@@ -2577,6 +2577,7 @@ end))
 		Frame9.Name = "Box"
 		Frame9.BackgroundColor3 = Color3.fromRGB(15, 23, 38)
 		Frame9.BorderSizePixel = 0
+		Frame9.Visible = false
 		Frame9.Position = UDim2.new(0, 0, 0, 27)
 		Frame9.Size = UDim2.new(1, 0, 1, -24)
 		Frame9:SetAttribute("AtlasPreserveBeeColors", true)
@@ -3184,7 +3185,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.2.1"
+	peekHeader.Text = "NDev-Macscript  •  v2.2.3"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3324,7 +3325,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.2.1"
+		verBadge.Text = "v2.2.3"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -3552,29 +3553,29 @@ end))
 		clone.Parent = tabParent
 		clone.TabIcon.Visible = false
 		local ndevIconMap = {
-			Home        = { g = "⌂", c = Color3.fromRGB(56, 189, 248) },
-			Farming     = { g = "✦", c = Color3.fromRGB(52, 211, 153) },
-			Combat      = { g = "⚔", c = Color3.fromRGB(251, 113, 133) },
-			Quests      = { g = "★", c = Color3.fromRGB(251, 191, 36) },
-			Planters    = { g = "✿", c = Color3.fromRGB(163, 230, 53) },
-			Toys        = { g = "◈", c = Color3.fromRGB(167, 139, 250) },
-			RBC         = { g = "❖", c = Color3.fromRGB(251, 146, 60) },
-			Webhook     = { g = "⚡", c = Color3.fromRGB(129, 140, 248) },
-			Config      = { g = "⚙", c = Color3.fromRGB(148, 163, 184) },
-			Progression = { g = "▲", c = Color3.fromRGB(45, 212, 191) },
-			Debug       = { g = "⌘", c = Color3.fromRGB(250, 204, 21) },
-			Test        = { g = "◎", c = Color3.fromRGB(34, 211, 238) },
+			Home        = { g = "HM", c = Color3.fromRGB(56, 189, 248) },
+			Farming     = { g = "FM", c = Color3.fromRGB(52, 211, 153) },
+			Combat      = { g = "CB", c = Color3.fromRGB(251, 113, 133) },
+			Quests      = { g = "QS", c = Color3.fromRGB(251, 191, 36) },
+			Planters    = { g = "PL", c = Color3.fromRGB(163, 230, 53) },
+			Toys        = { g = "TY", c = Color3.fromRGB(167, 139, 250) },
+			RBC         = { g = "RB", c = Color3.fromRGB(251, 146, 60) },
+			Webhook     = { g = "WH", c = Color3.fromRGB(129, 140, 248) },
+			Config      = { g = "CF", c = Color3.fromRGB(148, 163, 184) },
+			Progression = { g = "PR", c = Color3.fromRGB(45, 212, 191) },
+			Debug       = { g = "DB", c = Color3.fromRGB(250, 204, 21) },
+			Test        = { g = "TS", c = Color3.fromRGB(34, 211, 238) },
 		}
-		local spec = ndevIconMap[tabName] or { g = string.sub(tostring(tabName), 1, 1), c = Color3.fromRGB(56, 189, 248) }
+		local spec = ndevIconMap[tabName] or { g = string.upper(string.sub(tostring(tabName), 1, 2)), c = Color3.fromRGB(56, 189, 248) }
 		local badge = Instance.new("TextLabel")
 		badge.Name = "NDevTabBadge"
 		badge.BackgroundColor3 = spec.c
 		badge.BackgroundTransparency = 0.82
 		badge.BorderSizePixel = 0
 		badge.Position = UDim2.new(0, 6, 0.5, -9)
-		badge.Size = UDim2.fromOffset(18, 18)
+		badge.Size = UDim2.fromOffset(20, 18)
 		badge.Font = Enum.Font.GothamBold
-		badge.TextSize = 11
+		badge.TextSize = 9.5
 		badge.TextColor3 = spec.c
 		badge.Text = spec.g
 		badge:SetAttribute("AtlasPreserveBeeColors", true)
@@ -4188,7 +4189,7 @@ end))
 								openDropdownBoxes[objects] = true
 							end
 
-							box2.Size = UDim2.new(1, 0, 1, isOpen and -25 or -20)
+							box2.Visible = isOpen; box2.Size = UDim2.new(1, 0, 1, isOpen and -27 or -24)
 							local totalHeight = 0
 
 							for k in pairs(openDropdownBoxes) do
@@ -4332,7 +4333,7 @@ end))
 							totalHeight += itemHeight
 						end
 
-						box2.Size = UDim2.new(1, 0, 1, isOpen and -25 or -20)
+						box2.Visible = isOpen; box2.Size = UDim2.new(1, 0, 1, isOpen and -27 or -24)
 						TweenService:Create(clone4, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(1, 0, 0, v79 + totalHeight) }):Play()
 					end
 				end
@@ -4833,7 +4834,7 @@ end))
 				box.BackgroundTransparency = visible2 and 0.96 or 1
 				box.ClipsDescendants = not visible2
 				v76 = visible2
-				TweenService:Create(clone4, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = visible2 and UDim2.new(1, 0, 0, measuredHeight) or UDim2.new(1, 0, 0, 23) }):Play()
+				TweenService:Create(clone4, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = visible2 and UDim2.new(1, 0, 0, measuredHeight) or UDim2.new(1, 0, 0, 26) }):Play()
 				TweenService:Create(textButton.Indicator, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = visible2 and 90 or 180 }):Play()
 			end
 
@@ -5352,7 +5353,7 @@ end))
 							TweenService:Create(clone4, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, 200, 0, contentHeight + 20) }):Play()
 							TweenService:Create(roundsDropdown, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Position = UDim2.new(0, 0, 0, isOpen and 100 + contentHeight or 100) }):Play()
 							TweenService:Create(indicator2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = isOpen and 90 or -90 }):Play()
-							box2.Size = UDim2.new(1, 0, 1, isOpen and -25 or -20)
+							box2.Visible = isOpen; box2.Size = UDim2.new(1, 0, 1, isOpen and -27 or -24)
 							TweenService:Create(clone2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(1, 0, 0, rowHeight + contentHeight) }):Play()
 						end
 					end)
@@ -5455,7 +5456,7 @@ end))
 
 						TweenService:Create(clone4, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, 200, 0, contentHeight + 20) }):Play()
 						TweenService:Create(indicator2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = isOpen and 90 or -90 }):Play()
-						box2.Size = UDim2.new(1, 0, 1, isOpen and -25 or -20)
+						box2.Visible = isOpen; box2.Size = UDim2.new(1, 0, 1, isOpen and -27 or -24)
 						TweenService:Create(clone2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(1, 0, 0, rowHeight + contentHeight) }):Play()
 					end
 				end)
@@ -5815,7 +5816,7 @@ end))
 
 						TweenService:Create(clone4, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, 200, 0, contentHeight + 20) }):Play()
 						TweenService:Create(indicator2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = isOpen and 90 or -90 }):Play()
-						box2.Size = UDim2.new(1, 0, 1, isOpen and -25 or -20)
+						box2.Visible = isOpen; box2.Size = UDim2.new(1, 0, 1, isOpen and -27 or -24)
 						TweenService:Create(clone2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(1, 0, 0, rowHeight + contentHeight) }):Play()
 					end
 				end)
@@ -6123,7 +6124,7 @@ end))
 
 				TweenService:Create(clone2, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(1, 0, 0, dropdownHeight + 20) }):Play()
 				TweenService:Create(indicator, TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = isOpen and 90 or -90 }):Play()
-				box2.Size = UDim2.new(1, 0, 1, isOpen and -25 or -20)
+				box2.Visible = isOpen; box2.Size = UDim2.new(1, 0, 1, isOpen and -27 or -24)
 			end
 
 			local function addOption(optionName)
@@ -8473,6 +8474,75 @@ local function findPath(from, to, useCannon, nodes, links)
 	return pathPoints
 end
 
+local PathfindingService = getService("PathfindingService")
+
+local function hasObstacleBetween(fromPos, toPos)
+	local flatDelta = Vector3.new(toPos.X - fromPos.X, 0, toPos.Z - fromPos.Z)
+	local dist = flatDelta.Magnitude
+	if dist < 4 then return false end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = {}
+	if localPlayer.Character then table.insert(ignore, localPlayer.Character) end
+	for _, name in ipairs({ "Collectibles", "FlowerZones", "Particles", "Bees", "Monsters", "Camera", "HiddenStickers", "Balloons" }) do
+		local obj = workspace:FindFirstChild(name)
+		if obj then table.insert(ignore, obj) end
+	end
+	params.FilterDescendantsInstances = ignore
+	local origin = fromPos + Vector3.new(0, 1.8, 0)
+	local dir = flatDelta.Unit * math.min(dist - 1.5, 65)
+	local hit = workspace:Raycast(origin, dir, params)
+	if hit and hit.Instance and hit.Instance.CanCollide then
+		return true
+	end
+	return false
+end
+
+local function walkPathfind(targetPos, maxDuration, stopRange)
+	local root = getRootPart()
+	local hum = getHumanoid()
+	if not root or not hum or hum.Health <= 0 then return false end
+	local path = PathfindingService:CreatePath({
+		AgentRadius = 2.4,
+		AgentHeight = 5,
+		AgentCanJump = true,
+		AgentCanClimb = false,
+		WaypointSpacing = 6,
+	})
+	local ok = pcall(function()
+		path:ComputeAsync(root.Position, targetPos)
+	end)
+	if not ok or path.Status ~= Enum.PathStatus.Success then
+		return false
+	end
+	local waypoints = path:GetWaypoints()
+	if #waypoints < 2 then return false end
+	if state and state.pathTracker then
+		pcall(function()
+			local pts = {}
+			for i = 2, #waypoints do table.insert(pts, waypoints[i].Position) end
+			state.pathTracker:SetTravelPath(pts)
+		end)
+	end
+	local deadline = os.clock() + (maxDuration or 8)
+	local arriveDist = (stopRange and stopRange > 0) and stopRange or 4.5
+	for i = 2, #waypoints do
+		if state.stop or hum.Health <= 0 or os.clock() >= deadline then break end
+		local wp = waypoints[i]
+		if wp.Action == Enum.PathWaypointAction.Jump then
+			hum.Jump = true
+		end
+		hum:MoveTo(wp.Position)
+		local wpDeadline = os.clock() + math.max(1.2, (wp.Position - root.Position).Magnitude / math.max(12, hum.WalkSpeed) + 0.8)
+		while distanceTo(wp.Position, true) > 4 and os.clock() < wpDeadline and os.clock() < deadline do
+			if state.stop or hum.Health <= 0 then return false end
+			if distanceTo(targetPos, true) <= arriveDist then return true end
+			RunService.Heartbeat:Wait()
+		end
+	end
+	return distanceTo(targetPos, true) <= arriveDist + 2
+end
+
 local function walkTo(target, timeout, range)
 	if getHumanoid().Health == 0 then
 		error("return", 0)
@@ -8480,6 +8550,14 @@ local function walkTo(target, timeout, range)
 
 	if range ~= 0 then
 		if distanceTo(target, true) < (range or 5) then
+			return
+		end
+	end
+
+	local root = getRootPart()
+	if root and hasObstacleBetween(root.Position, target) then
+		local dur = (timeout == true) and (4 + distanceTo(target, true) / math.max(12, getHumanoid().WalkSpeed)) or (timeout or 6)
+		if walkPathfind(target, dur, range) then
 			return
 		end
 	end
@@ -8724,24 +8802,38 @@ do
 				end
 			end
 
-			getHumanoid():MoveTo(waypoint.Position)
+			if hasObstacleBetween(getRootPart().Position, waypoint.Position) then
+				walkPathfind(waypoint.Position, 6, 4)
+			end
 
-			while distanceTo(waypoint.Position, true) > 4 do
-				if not RunService.Heartbeat:Wait() then
-					break
-				end
+			if distanceTo(waypoint.Position, true) > 4 then
+				getHumanoid():MoveTo(waypoint.Position)
+				local detourTried = false
 
-				if not (distanceTo(position2) < 0.1) then
-					stuckTime = 0
-				else
-					stuckTime += RunService.Heartbeat:Wait()
-					if stuckTime > 0.1 then
-						stopMovement()
-						return
+				while distanceTo(waypoint.Position, true) > 4 do
+					if not RunService.Heartbeat:Wait() then
+						break
 					end
-				end
 
-				position2 = getRootPart().Position
+					if not (distanceTo(position2) < 0.1) then
+						stuckTime = 0
+					else
+						stuckTime += RunService.Heartbeat:Wait()
+						if stuckTime > 0.15 then
+							if not detourTried then
+								detourTried = true
+								stuckTime = 0
+								if walkPathfind(waypoint.Position, 6, 4) then
+									break
+								end
+							end
+							stopMovement()
+							return
+						end
+					end
+
+					position2 = getRootPart().Position
+				end
 			end
 		end
 	end
@@ -73180,7 +73272,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.2.1"
+	local SCRIPT_VERSION = "v2.2.3"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -76797,7 +76889,7 @@ Are you sure you want to enable it?]])
 				cfg.detected.fastraretween = false
 				cfg.detected.background = false
 			end
--- Flower index updater (walking traction/physics override removed)
+-- Flower index updater
 do
  connections:Add("atlastraction",RunService.Heartbeat:Connect(function()
   if state and cfg and state.rbcCombat then
