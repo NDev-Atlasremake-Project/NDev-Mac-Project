@@ -188,7 +188,7 @@ local cfg = {
   pbpurchase=true,pbquests=true,pbcombat=true,pbtoys=true,pbhive=true,pbplanters=true,pbfarming=true,
  },
 	vars = {
-		antislide = true,
+		antislide = false,
 		playerdensity = 2,
 		walkspeedenabled = false,
 		walkspeed = 45,
@@ -3123,7 +3123,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.1.0"
+	peekHeader.Text = "NDev-Macscript  •  v2.1.2"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3271,7 +3271,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.1.0"
+		verBadge.Text = "v2.1.2"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -8529,42 +8529,7 @@ do
 		end
 
 		stopMovement()
-		local maxVelocity = cfg.vars.tweenspeed * 10
-		local travelTime = distanceTo(position2) / maxVelocity
-		local AlignPosition = Instance.new("AlignPosition")
-		AlignPosition.Mode = Enum.PositionAlignmentMode.OneAttachment
-		AlignPosition.Attachment0 = rootPart.RootAttachment
-		AlignPosition.Responsiveness = gentle and 10 or 20
-		AlignPosition.MaxForce = math.huge
-		AlignPosition.MaxVelocity = maxVelocity
-		AlignPosition.Position = position2
-		AlignPosition.Parent = rootPart
-		local AlignOrientation = Instance.new("AlignOrientation")
-		AlignOrientation.Attachment0 = rootPart.RootAttachment
-		AlignOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
-		AlignOrientation.RigidityEnabled = true
-		AlignOrientation.CFrame = rootPart.CFrame
-		AlignOrientation.Parent = rootPart
-		humanoid:ChangeState(Enum.HumanoidStateType.Physics)
-
-		state.tweennoclip = RunService.PreSimulation:Connect(function()
-			for n, n in ipairs(character:GetDescendants()) do
-				if n:IsA("BasePart") and n.CanCollide then
-					n.CanCollide = false
-				end
-			end
-		end)
-
-		local tweennoclip = state.tweennoclip
-		local now = os.clock()
-
-		while not (tweennoclip ~= state.tweennoclip or not (os.clock() - now < travelTime + 2) or not (os.clock() - now < 30) or not (not not (getHumanoid().Health > 0) and not not (distanceTo(position2) > 4))) do
-			RunService.Heartbeat:Wait()
-		end
-
-		if tweennoclip == state.tweennoclip then
-			stopMovement()
-		end
+		error("return", 0)
 	end
 
 	local function travelTo(to, stepLabel)
@@ -53794,39 +53759,11 @@ local qolIcons = {
 	function combat:EnsureFX()
 		if self.fxReady then return end
 		self.fxReady = true
-		-- Reuse Atlas's existing effect filter so projectile paths are observed and
-		-- Star Saw geometry survives particle suppression. Other effects keep their policy.
-		local ok, err = pcall(function()
-			assert(hookfunction and newcclosure and isfunctionhooked, "effect tracking is unavailable in this executor")
-			local original = require(ReplicatedStorage.LocalFX).ClientRun
-			if not isfunctionhooked(original) then
-				local previous
-				previous = hookfunction(original, newcclosure(function(effectName, effectData, ...)
-					if not effectName or not effectData or not tracked or tokenFilter:LocalFX(effectName, effectData) then
-						return previous(effectName, effectData, ...)
-					end
-				end))
-				tokenFilter.list[original] = true
-			end
-		end)
-		if not ok then
-			ui.Notify("RBC Combat Tracking", "Projectile tracking unavailable; using visible enemy geometry.\n" .. tostring(err))
-		end
+		-- LocalFX hook removed (uses visible workspace geometry only)
 	end
 
-	function combat:FaceRefresh(flame)
-		local humanoid=getHumanoid()
-		if not flame then
-			if self.refreshRotate~=nil then humanoid.AutoRotate=self.refreshRotate;self.refreshRotate=nil end
-			return false
-		end
-		local root=getRootPart();local point=Vector3.new(flame.Position.X,root.Position.Y,flame.Position.Z)
-		if self:Flat(point-root.Position).Magnitude<0.2 then return false end
-		if self.refreshRotate==nil then self.refreshRotate=humanoid.AutoRotate end
-		humanoid.AutoRotate=false
-		if state.gyro then state.gyro.MaxTorque=Vector3.new(0,0,0) end
-		root.CFrame=CFrame.lookAt(root.Position,point)
-		return true
+	function combat:FaceRefresh()
+		return false
 	end
 
 	function combat:AutoGlitter(round, tasks)
@@ -55573,23 +55510,7 @@ end
 									currentCamera.CFrame = CFrame.lookAt(currentCamera.CFrame.Position, Vector3.new(position2.X, currentCamera.CFrame.Position.Y - 30, position2.Z))
 								end
 							else
-								local rootPart = getRootPart()
-								local gyro = state.gyro
-
-								if not gyro then
-									gyro = Instance.new("BodyGyro")
-									state.gyro = gyro
-									gyro.D = 0
-									gyro.P = 5000
-									gyro.Parent = rootPart
-								end
-
-								if not faceTarget then
-									gyro.MaxTorque = Vector3.new(0, 0, 0)
-								else
-									gyro.MaxTorque = Vector3.new(0, math.huge, 0)
-									gyro.CFrame = CFrame.new(rootPart.Position, faceTarget.v.Position)
-								end
+								-- BodyGyro removed for natural walking
 							end
 						end
 					end
@@ -58674,7 +58595,6 @@ end
 					end
 
 					local now = os.clock()
-					fireclickdetector(stickerPart.ClickDetector, 5)
 
 					while not (not stickerPart.Parent or not (os.clock() - now < 2)) do
 						RunService.Heartbeat:Wait()
@@ -66329,25 +66249,7 @@ do
 																						input.pressKey(Enum.KeyCode.LeftShift)
 																					end
 																				else
-																					state.stopface = true
-																					state.questgyro = true
-																					v147 = getRootPart()
-																					gyro = state.gyro
-
-																					if not gyro then
-																						gyro = Instance.new("BodyGyro")
-																						state.gyro = gyro
-																						gyro.D = 0
-																						gyro.P = 5000
-																						gyro.Parent = v147
-																					end
-
-																					gyro.MaxTorque = Vector3.new(0, math.huge, 0)
-																					gyro.CFrame = CFrame.new(v147.Position, position2)
-																					task.wait(0.5)
-																					gyro:Destroy()
-																					state.gyro = nil
-																					state.stopface = nil
+																					task.wait(0.2)
 																					state.questgyro = nil
 																				end
 
@@ -66561,25 +66463,7 @@ do
 																				input.pressKey(Enum.KeyCode.LeftShift)
 																			end
 																		else
-																			state.stopface = true
-																			state.questgyro = true
-																			v147 = getRootPart()
-																			gyro = state.gyro
-
-																			if not gyro then
-																				gyro = Instance.new("BodyGyro")
-																				state.gyro = gyro
-																				gyro.D = 0
-																				gyro.P = 5000
-																				gyro.Parent = v147
-																			end
-
-																			gyro.MaxTorque = Vector3.new(0, math.huge, 0)
-																			gyro.CFrame = CFrame.new(v147.Position, position2)
-																			task.wait(0.5)
-																			gyro:Destroy()
-																			state.gyro = nil
-																			state.stopface = nil
+																			task.wait(0.2)
 																			state.questgyro = nil
 																		end
 
@@ -66783,25 +66667,7 @@ do
 																			input.pressKey(Enum.KeyCode.LeftShift)
 																		end
 																	else
-																		state.stopface = true
-																		state.questgyro = true
-																		v147 = getRootPart()
-																		gyro = state.gyro
-
-																		if not gyro then
-																			gyro = Instance.new("BodyGyro")
-																			state.gyro = gyro
-																			gyro.D = 0
-																			gyro.P = 5000
-																			gyro.Parent = v147
-																		end
-
-																		gyro.MaxTorque = Vector3.new(0, math.huge, 0)
-																		gyro.CFrame = CFrame.new(v147.Position, position2)
-																		task.wait(0.5)
-																		gyro:Destroy()
-																		state.gyro = nil
-																		state.stopface = nil
+																		task.wait(0.2)
 																		state.questgyro = nil
 																	end
 
@@ -71441,7 +71307,6 @@ do
      local currentRoot,currentHumanoid=self:TreasureCharacter()
      if humanoid==currentHumanoid and currentRoot then
       humanoid:MoveTo(currentRoot.Position)
-      currentRoot.AssemblyLinearVelocity=Vector3.new(0,0,0)
      end
      if humanoid.Health>0 then humanoid:ChangeState(Enum.HumanoidStateType.Freefall) end
     end
@@ -71592,44 +71457,8 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
   end
   scan()
   if #tokens==0 then self:Status("No available item tokens found on this client");return end
-  stopMovement()
-  self.treasureActive=true
-  self.hiddenHumanoid=humanoid
-  self.hiddenAutoRotate=humanoid.AutoRotate
-  self.hiddenCollisions={}
-  state.fasttween=true
-  humanoid.AutoRotate=false
-  humanoid:ChangeState(Enum.HumanoidStateType.Physics)
-  local function noclip()
-   for _,part in ipairs(character:GetDescendants()) do
-    if part:IsA("BasePart") then
-     if self.hiddenCollisions[part]==nil then self.hiddenCollisions[part]=part.CanCollide end
-     part.CanCollide=false
-    end
-   end
-  end
-  noclip()
-  self.hiddenNoclip=RunService.PreSimulation:Connect(noclip)
-  local attachment=root:FindFirstChild("RootAttachment")
-  if not attachment then
-   attachment=Instance.new("Attachment")
-   attachment.Parent=root
-   self.hiddenAttachment=attachment
-  end
-  self.hiddenAlign=Instance.new("AlignPosition")
-  self.hiddenAlign.Mode=Enum.PositionAlignmentMode.OneAttachment
-  self.hiddenAlign.Attachment0=attachment
-  self.hiddenAlign.Responsiveness=200
-  self.hiddenAlign.MaxForce=math.huge
-  self.hiddenAlign.MaxVelocity=40*10
-  self.hiddenAlign.Position=root.Position
-  self.hiddenAlign.Parent=root
-  self.hiddenFacing=Instance.new("AlignOrientation")
-  self.hiddenFacing.Mode=Enum.OrientationAlignmentMode.OneAttachment
-  self.hiddenFacing.Attachment0=attachment
-  self.hiddenFacing.RigidityEnabled=true
-  self.hiddenFacing.CFrame=root.CFrame
-  self.hiddenFacing.Parent=root
+  self:Status("Hidden item flight route disabled")
+  return
   local reached,collected=0,0
   local reachedTokens={}
   local routeDeadline=os.clock()+600
@@ -73743,7 +73572,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.1.0"
+	local SCRIPT_VERSION = "v2.1.2"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -74273,38 +74102,6 @@ do
 				prioFolder.AddSlider("Farm Precise Mark Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmprecisemark", { Left = true })
 				prioFolder.AddSlider("Farm Fire Priority (1 = Top)", nil, 1, 5, "autofarm", "prio_farmfire", { Left = true })
 				prioFolder.AddLabel("1 = Highest Priority | 5 = Lowest Priority")
-
-				farmFolder.AddSwitch("Track Precise", function(n)
-					if n then
-						local n, q = pcall(function()
-							local P = require(ReplicatedStorage.LocalFX).ClientRun
-
-							if not isfunctionhooked(P) then
-								local u
-
-								u = hookfunction(P, newcclosure(function(...)
-									local O = { ... }
-									local o, Z = O[1], O[2]
-									if not o or not Z or not tracked or tokenFilter:LocalFX(o, Z) then
-										return u(...)
-									end
-								end))
-
-								tokenFilter.list[P] = true
-								state.precise = true
-							end
-						end)
-
-						if not n then
-							ui.Notify("Track Precise", "Failed to hook function:\n" .. tostring(q))
-						end
-					end
-				end, "autofarm", "trackprecise", {
-					Hook = true,
-					Tooltip = [[This will detect which targets are from
-which bees and get all 3 targets if
-2 were hit by mistake while getting mark]],
-				})
 
 				farmFolder.AddSlider("Minimum Time Left To Farm Precise (secs)", nil, 0, 60, "autofarm", "precisemin", { Left = true })
 
@@ -74897,7 +74694,7 @@ which bees and get all 3 targets if
 				antFolder.AddSwitch("Auto Keep Old", nil, "amulet", "ant2")
 				antFolder.AddAmuletModal("Ant Amulet", "ant")
 				commandoFolder.AddSwitch("Auto Kill Commando Chick", nil, "combat", "killcommando", { Tween = true })
-				commandoFolder.AddDropdown("Kill Method", { "Walk", "Tween" }, nil, nil, "combat", "commandomethod")
+				cfg.combat.commandomethod = "Walk"
 				commandoFolder.AddSwitch("Respawn When Shell", nil, "combat", "commandoshell")
 				commandoFolder.AddSwitch("Help Alt", nil, "combat", "commandohelp")
 				snailFolder.AddSwitch("Train Stump Snail", nil, "combat", "snail")
@@ -74906,7 +74703,7 @@ which bees and get all 3 targets if
 				snailFolder.AddAmuletModal("Shell Amulet", "snail")
 				local stickBugFolder = combat.AddFolder("Stick Bug Challenge", true)
 				controls["Auto Stick Bug"] = stickBugFolder.AddSwitch("Auto Stick Bug", nil, "stickbug", "enabled", { Tween = true })
-				stickBugFolder.AddSwitch("Tween In Circle", nil, "stickbug", "circle", { Tooltip = "This is to avoid sticknymphs launching\nup and killing you" })
+				cfg.stickbug.circle = false
 				stickBugFolder.AddSwitch("Destroy Totems", nil, "stickbug", "totem")
 				stickBugFolder.AddSwitch("Collect Loot", nil, "stickbug", "loot")
 				stickBugFolder.AddSwitch("Auto Spawn", nil, "stickbug", "spawn")
@@ -75701,24 +75498,7 @@ which bees and get all 3 targets if
 					"Gifted Mythic Egg",
 				}, nil, nil, "toys", "printereggs", { Multiple = true })
 
-				Stickers.AddSwitch("Auto Collect Hidden Stickers", function(n)
-					if n and not connections:Get("stickers") then
-						connections:Add("stickers", workspace.HiddenStickers.ChildAdded:Connect(function(G)
-							tracked.stickers[G] = true
-						end))
-
-						connections:Add("stickers2", workspace.HiddenStickers.ChildRemoved:Connect(function(G)
-							tracked.stickers[G] = nil
-						end))
-
-						for G, G in ipairs(workspace.HiddenStickers:GetChildren()) do
-							tracked.stickers[G] = true
-						end
-					elseif not n then
-						connections:Cancel("stickers")
-						connections:Cancel("stickers2")
-					end
-				end, "toys", "hiddenstickers", { Tween = true })
+				cfg.toys.hiddenstickers = false
 			end
 
 do
@@ -76167,86 +75947,7 @@ end
 				"Festive Wreath",
 			}, 120, "BQs To Delete")
 
-			dapperShopFolder.AddSwitch("Show Real Potential", function(enabled)
-				if not enabled then
-					local updateAppearance = require(ReplicatedStorage.Gui.BeequipMenus.BeequipRow).UpdateAppearance
-
-					if isfunctionhooked(updateAppearance) then
-						restorefunction(updateAppearance)
-						tokenFilter.list[updateAppearance] = nil
-					end
-
-					local setBeequipFile = require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector).SetBeequipFile
-
-					if isfunctionhooked(setBeequipFile) then
-						restorefunction(setBeequipFile)
-						tokenFilter.list[setBeequipFile] = nil
-					end
-
-					local description = require(ReplicatedStorage.ItemPackages.Bundle).Description
-
-					if isfunctionhooked(description) then
-						restorefunction(description)
-						tokenFilter.list[description] = nil
-					end
-
-					if state.box then
-						state.box.Text = " Potential: "
-						state.box = nil
-					end
-				else
-					local ok, result = pcall(function()
-						local updateAppearance = require(ReplicatedStorage.Gui.BeequipMenus.BeequipRow).UpdateAppearance
-
-						if not isfunctionhooked(updateAppearance) then
-							local originalUpdateAppearance = nil
-
-							originalUpdateAppearance = hookfunction(updateAppearance, newcclosure(function(row)
-								originalUpdateAppearance(row)
-
-								if not (not row.Gui or not row.Gui.Parent or not row.File) then
-									row.Gui.TypeName.Text = row.File:GetTypeDef().DisplayName .. " [⭐" .. math.round(row.File.Q * 5 * 100) / 100 .. "]"
-								end
-							end))
-
-							tokenFilter.list[updateAppearance] = true
-						end
-
-						local setBeequipFile = require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector).SetBeequipFile
-
-						if not isfunctionhooked(setBeequipFile) then
-							local originalSetBeequipFile = nil
-
-							originalSetBeequipFile = hookfunction(setBeequipFile, function(inspector, beequipFile)
-								originalSetBeequipFile(inspector, beequipFile)
-								local boxQuality = inspector.GeneralInfoGuiBox.BoxQuality
-								boxQuality.Text = " Potential: " .. math.round(beequipFile.Q * 5 * 100) / 100
-								boxQuality.TextLabel.Text = ""
-								state.box = boxQuality
-							end)
-
-							tokenFilter.list[setBeequipFile] = true
-						end
-
-						local description = require(ReplicatedStorage.ItemPackages.Bundle).Description
-
-						if not isfunctionhooked(description) then
-							local originalDescription = nil
-
-							originalDescription = hookfunction(description, newcclosure(function(bundle)
-								local bundleInfo = secureCall(gameApi.CyclingShopTools.GetBundleInfo, bundle.Type)
-								return (string.gsub(originalDescription(bundle), "Potential:[^\n]*", "Potential: " .. math.round(bundleInfo.Packs[1].Quality * 5 * 100) / 100))
-							end))
-
-							tokenFilter.list[description] = true
-						end
-					end)
-
-					if not ok then
-						ui.Notify("Show Real Potential", "Failed to hook function:\n" .. tostring(result))
-					end
-				end
-			end, "misc", "realpot", { Hook = true })
+			cfg.misc.realpot = false
 
 			local nectarCondenserFolder = toys.AddFolder("Nectar Condenser", true)
 			controls["Auto Condenser"] = nectarCondenserFolder.AddSwitch("Auto Nectar Condenser", nil, "toys", "nectarcondenser")
@@ -76594,37 +76295,7 @@ end
 				rbcFolder.AddSlider("Maximum Rerolls", nil, 0, 5, "rbc", "rerollbeesmax", { Left = true })
 				rbcFolder.AddSwitch("Kill Gold Cogmowers", nil, "rbc", "goldcogmowers")
 
-				rbcFolder.AddSwitch("Track Mobs", function(n)
-					if n then
-						local n, q = pcall(function()
-							local y = require(ReplicatedStorage.LocalFX).ClientRun
-
-							if not isfunctionhooked(y) then
-								local P
-
-								P = hookfunction(y, newcclosure(function(...)
-									local l = { ... }
-									local u, o = l[1], l[2]
-									if not u or not o or not tracked or tokenFilter:LocalFX(u, o) then
-										return P(...)
-									end
-								end))
-
-								tokenFilter.list[y] = true
-								state.precise = true
-							end
-						end)
-
-						if not n then
-							ui.Notify("Track Mobs", "Failed to hook function:\n" .. tostring(q))
-						end
-					end
-				end, "rbc", "trackmobs", {
-					Hook = true,
-					Tooltip = [[This tracks where the starting and ending
-positions of mobs are using remotes for
-more accurate dodging]],
-				})
+				cfg.rbc.trackmobs = false
 
 				controls["Auto Use Materials"] = rbcFolder.AddSwitch("Auto Use Materials", nil, "rbc", "materialsenabled")
 				local cloudFolder = controls.rbc.AddFolder("Cloud Vial Materials", true)
@@ -76918,38 +76589,7 @@ more accurate dodging]],
 					end
 				end, "webhook", "beequips")
 
-				webhookFolder.AddSwitch("Send Quest Done", function(n)
-					if n then
-						local n, z = pcall(function()
-							local y = require(gameApi.Events).ClientCall
-
-							if not isfunctionhooked(y) then
-								local O
-
-								O = hookfunction(y, function(...)
-									local H = { ... }
-									local G = H[1]
-
-									if (G == "CompleteQuest" or G == "CompleteQuestFromPool") and state and not state.disconnect and cfg.webhook.enabled and cfg.webhook.questdone2 and cfg.webhook.url ~= "" then
-										threadCount += 1
-
-										threads:Add(threadCount, function()
-											tokenFilter.ClientCall(G, H[2])
-										end)
-									end
-
-									return O(...)
-								end)
-
-								tokenFilter.list[y] = true
-							end
-						end)
-
-						if not n then
-							ui.Notify("Send Quest Done", "Failed to hook function:\n" .. tostring(z))
-						end
-					end
-				end, "webhook", "questdone2", { Hook = true })
+				cfg.webhook.questdone2 = false
 
 				webhookFolder.AddSwitch("RBC GRAPH", nil, "webhook", "rbcgraph", {Tooltip="Attach a locally rendered PNG of rare materials gained/used per active RBC hour. No treats or royal jelly."})
 				webhookFolder.AddSwitch("Send Digital Bee Drives", nil, "webhook", "drives")
@@ -77029,73 +76669,13 @@ more accurate dodging]],
 			do
 				local config = controls.config
 				local Movement = config.AddFolder("Movement")
-                Movement.AddSwitch("Anti-Slide Movement", nil, "vars", "antislide", {Tooltip="Adjust character density/friction and damp grounded sideways drift and overshoot. Applies across walking activities and respawns."})
-                Movement.AddSlider("Player Density", nil, 0.1, 5, "vars", "playerdensity", {Left=true,Decimal=true})
+
 				local Settings = config.AddFolder("Settings", true)
 				local cannonSwitch = nil
 				local jumpSwitch = nil
-				local tweenSpeedSlider = nil
-
-				local Movement2 = Movement.AddDropdown("Movement", { "Tween", "Walk" }, nil, function(newMovement, oldMovement)
-					if cannonSwitch then
-						if oldMovement ~= newMovement and threads:Get("Autofarm") then
-							threads:Cancel("Autofarm")
-							stopMovement()
-
-							if not state.stop and not (not cfg.autofarm.enabled or threads:Get("Autofarm")) then
-								threads:Add("Autofarm", autofarmLoop)
-							end
-						end
-
-						local beeGate = workspace.Gates:FindFirstChild("15 Bee Gate")
-
-						if beeGate then
-							beeGate.Frame.CanCollide = false
-						end
-
-						local isWalk = newMovement == "Walk"
-						cannonSwitch.SetVisible(isWalk)
-						jumpSwitch.SetVisible(isWalk)
-						tweenSpeedSlider.SetVisible(not isWalk)
-						Movement.Refresh()
-
-						pcall(function()
-							UserSettings().GameSettings.TouchCameraMovementMode = 1
-						end)
-
-						if newMovement ~= "Tween" then
-							if not (oldMovement ~= "Tween" or newMovement ~= "Walk") then
-								pcall(function()
-									for n, n in ipairs(workspace.Decorations["Diamond Mask Hall"]:GetChildren()) do
-										if n:FindFirstChild("TouchInterest") then
-											n.CanTouch = true
-										end
-									end
-
-									workspace.RetroEvent.RetroChallengePortal.Trigger.CanTouch = true
-									workspace.Decorations["30BeeZone"].Pit.CanTouch = true
-								end)
-							end
-						else
-							pcall(function()
-								for n, n in ipairs(workspace.Decorations["Diamond Mask Hall"]:GetChildren()) do
-									if n:FindFirstChild("TouchInterest") then
-										n.CanTouch = false
-									end
-								end
-
-								workspace.RetroEvent.RetroChallengePortal.Trigger.CanTouch = false
-								workspace.Decorations["30BeeZone"].Pit.CanTouch = false
-							end)
-						end
-					end
-				end, "vars", "movement", { Width = 250 })
-
-				if cfg.vars.movement == "Tween" then
-					cfg.vars.cannon = false
-					cfg.vars.jumpshortcuts = false
-				end
-
+				cfg.vars.movement = "Walk"
+				cfg.vars.walkspeedenabled = false
+				cfg.vars.walkdynamic = false
 				cannonSwitch = Movement.AddSwitch("Use Red Cannon", function(n)
 					setCannonPaths(n)
 				end, "vars", "cannon")
@@ -77105,80 +76685,8 @@ more accurate dodging]],
 				end, "vars", "jumpshortcuts")
 
 				controls["Use Red Cannon"] = cannonSwitch
-				local walkSpeedSlider = nil
-				local multiplierSlider = nil
-
-				if cfg.vars.walkspeed > 90 then
-					cfg.vars.walkspeed = 90
-				end
-
-				if cfg.vars.tweenspeed > 40 then
-					cfg.vars.tweenspeed = 40
-				end
-
-				Movement.AddSwitch("Enable Walk Speed", function(enabled)
-					if not enabled then
-						threads:Cancel("walkspeed")
-					else
-						threads:Add("walkspeed", function()
-							while task.wait(0.1) do
-								if not cfg.vars.walkdynamic then
-									local walkspeed = cfg.vars.walkspeed
-
-									if getHumanoid().WalkSpeed < walkspeed then
-										local walkspeed2 = cfg.vars.walkspeed
-										getHumanoid().WalkSpeed = walkspeed2
-										continue
-									end
-								end
-
-								if cfg.vars.walkdynamic then
-									local modifiers = gameApi:Cache({ "ModifierCaches", "Value" })
-
-									if not (not modifiers or not modifiers.PlayerMovespeed or not modifiers.PlayerMovespeed._) then
-										local walkSpeed = modifiers.PlayerMovespeed._ * cfg.vars.walkspeed2
-
-										if cfg.vars.walkspeed < walkSpeed then
-											walkSpeed = cfg.vars.walkspeed
-										end
-
-										if getHumanoid().WalkSpeed < walkSpeed then
-											getHumanoid().WalkSpeed = walkSpeed
-										end
-									end
-								end
-							end
-						end)
-					end
-				end, "vars", "walkspeedenabled")
-
-				local dynamicSpeedSwitch = Movement.AddSwitch("Dynamic Walk Speed", function(n)
-					if walkSpeedSlider then
-						walkSpeedSlider.SetTitle(n and "Maximum Walk Speed" or "Walk Speed")
-						multiplierSlider.SetVisible(n)
-						Movement.Refresh()
-					end
-				end, "vars", "walkdynamic")
-
-				walkSpeedSlider = Movement.AddSlider("Walk Speed", nil, 30, 90, "vars", "walkspeed", { Left = true })
-				multiplierSlider = Movement.AddSlider("Walk Speed Multiplier", nil, 1, 2, "vars", "walkspeed2", { Left = true, Decimal = true })
-
-				tweenSpeedSlider = Movement.AddSlider("Tween Speed", function()
-					if threads:Get("Autofarm") then
-						threads:Cancel("Autofarm")
-						stopMovement()
-
-						if not state.stop and cfg.autofarm.enabled and not threads:Get("Autofarm") then
-							threads:Add("Autofarm", autofarmLoop)
-						end
-					end
-				end, 1, 40, "vars", "tweenspeed", { Left = true })
-
-				Movement.AddLabel("Walk speeds above 70 and tween speeds above 12 are risky")
-				Movement.AddLabel("If your character is sliding or stuck on ledges change it")
+				Movement.AddLabel("Walk-only safe mode active (Tween, Noclip & Speed removed)")
 				Movement.Toggle(true, true)
-				dynamicSpeedSwitch.Set(cfg.vars.walkdynamic)
-				Movement2.Set(cfg.vars.movement)
 
 				Movement.AddButton("Copy Discord", function()
 					setclipboard("discord.gg/syncrypt")
@@ -77506,8 +77014,7 @@ end
 				appearance.AddSlider("Outline Thickness", restyle, 1, 8, "rbc", "outlinethickness", {Left=true})
 				appearance.SetVisible(false)
 				local antiLagFolder = debug_.AddFolder("Anti Lag", true)
-				local detectedFolder = debug_.AddFolder("Detected Features")
-				detectedFolder.SetVisible(true)
+
 
 				Debug.AddSwitch("Anonymous Mode", function(enabled)
 					if not state.hive then
@@ -77589,226 +77096,6 @@ Are you sure you want to enable it?]])
 
 				Debug.Toggle(true)
 
-				controls["Hide Tokens"] = antiLagFolder.AddSwitch("Hide Tokens", function(n)
-					if n then
-						local n, p = pcall(function()
-							local u = require(ReplicatedStorage.CollectiblesAnimator)
-
-							if not isfunctionhooked(u.Spawn) then
-								local P
-
-								P = hookfunction(u.Spawn, function(...)
-									if not ... or not tracked then
-										return P(...)
-									else
-										tokenFilter.TokenSpawn(...)
-									end
-								end)
-
-								hookfunction(u.AnimateCollect, function()
-								end)
-
-								hookfunction(u.Destroy, function()
-								end)
-
-								hookfunction(u.Update, function()
-								end)
-
-								tokenFilter.list[u.AnimateCollect] = true
-								tokenFilter.list[u.Destroy] = true
-								tokenFilter.list[u.Update] = true
-								tokenFilter.list[u.Spawn] = true
-								local P = workspace:FindFirstChild("Collectibles")
-
-								if P then
-									P:Destroy()
-									tracked.tokenlink = {}
-									tracked.tokens = {}
-								end
-							end
-						end)
-
-						if not n then
-							ui.Notify("Hide Tokens", "Failed to hook function:\n" .. tostring(p))
-						end
-					end
-				end, "antilag", "tokens", { Hook = true })
-
-				controls["Hide Particles"] = antiLagFolder.AddSwitch("Hide Particles", function(n)
-					if n then
-						local n, p = pcall(function()
-							local o = require(ReplicatedStorage.LocalAmulets).CreatePlayerAmulets
-
-							if not isfunctionhooked(o) then
-								hookfunction(o, function()
-								end)
-
-								tokenFilter.list[o] = true
-							end
-
-							local o = require(ReplicatedStorage.LocalFX).ClientRun
-
-							if not isfunctionhooked(o) then
-								local l
-
-								l = hookfunction(o, function(...)
-									local G = { ... }
-									local u, y = G[1], G[2]
-									if not u or not y or not tracked or tokenFilter:LocalFX(u, y) then
-										return l(...)
-									end
-								end)
-
-								tokenFilter.list[o] = true
-								state.precise = true
-							end
-						end)
-
-						if not n then
-							ui.Notify("Hide Particles", "Failed to hook function:\n" .. tostring(p))
-						end
-					end
-				end, "antilag", "particles", { Hook = true })
-
-				controls["Hide Precise Targets"] = antiLagFolder.AddSwitch("Hide Precise Targets", function(n)
-					if n then
-						local n, p = pcall(function()
-							local O = require(ReplicatedStorage.LocalFX).ClientRun
-
-							if not isfunctionhooked(O) then
-								local P
-
-								P = hookfunction(O, function(...)
-									local H = { ... }
-									local G, L = H[1], H[2]
-									if not G or not L or not tracked or tokenFilter:LocalFX(G, L) then
-										return P(...)
-									end
-								end)
-
-								tokenFilter.list[O] = true
-								state.precise = true
-							end
-						end)
-
-						if not n then
-							ui.Notify("Hide Precise Targets", "Failed to hook function:\n" .. tostring(p))
-						end
-					end
-				end, "antilag", "precise", { Hook = true })
-
-				controls["Hide Duped Tokens"] = antiLagFolder.AddSwitch("Hide Duped Tokens", function(n)
-					if n then
-						local n, p = pcall(function()
-							local y = require(ReplicatedStorage.DupedTokensAnimator)
-
-							if not isfunctionhooked(y.Spawn) then
-								local P
-
-								P = hookfunction(y.Spawn, function(H)
-									if not H or not tracked then
-										return P(H)
-									else
-										tokenFilter:DupedTokenSpawn(H)
-									end
-								end)
-
-								tokenFilter.list[y.Spawn] = true
-								local P
-
-								P = hookfunction(y.Destroy, function(H, Z)
-									if not H or not tracked then
-										return P(H, Z)
-									else
-										tokenFilter.DupedTokenDestroy(H)
-									end
-								end)
-
-								tokenFilter.list[y.Destroy] = true
-								local P
-
-								P = hookfunction(y.Charge, function(H)
-									if not H or not tracked then
-										return P(H)
-									else
-										tokenFilter.DupedTokenCharge(H)
-									end
-								end)
-
-								tokenFilter.list[y.Charge] = true
-								local P
-
-								P = hookfunction(y.Uncharge, function(O)
-									if not O or not tracked then
-										return P(O)
-									else
-										tokenFilter.DupedTokenUncharge(O)
-									end
-								end)
-
-								tokenFilter.list[y.Uncharge] = true
-								local P = workspace.Camera:FindFirstChild("DupedTokens")
-
-								if P then
-									P:Destroy()
-									tracked.dupedbear = {}
-									tracked.dupedsmiley = {}
-									tracked.dupedtokens = {}
-								end
-							end
-						end)
-
-						if not n then
-							ui.Notify("Hide Duped Tokens", "Failed to hook function:\n" .. tostring(p))
-						end
-					end
-				end, "antilag", "dupedtokens", { Hook = true })
-
-				controls["Hide Marks"] = antiLagFolder.AddSwitch("Hide Marks", function(n)
-					if n then
-						local n, p = pcall(function()
-							local L = require(ReplicatedStorage.ClientScripts.Listeners.StationsListener).Actions
-
-							if not isfunctionhooked(L.Spawn) then
-								local l
-
-								l = hookfunction(L.Spawn, function(u)
-									if tracked then
-										tokenFilter.StationSpawn(u)
-									else
-										return l(l)
-									end
-								end)
-
-								local l
-
-								l = hookfunction(L.AnimDestroy, function(u)
-									if tracked then
-										tracked.precisemark[u.Id] = nil
-										tracked.marks[u.Id] = nil
-									else
-										return l(l)
-									end
-								end)
-
-								tokenFilter.list[L.AnimDestroy] = true
-								tokenFilter.list[L.Spawn] = true
-								local l = workspace:FindFirstChild("Stations")
-
-								if l then
-									l:Destroy()
-									tracked.precisemark = {}
-									tracked.marks = {}
-								end
-							end
-						end)
-
-						if not n then
-							ui.Notify("Hide Marks", "Failed to hook function:\n" .. tostring(p))
-						end
-					end
-				end, "antilag", "stations", { Hook = true })
-
 				controls["Hide Bees"] = antiLagFolder.AddSwitch("Hide Bees", function(n)
 					if n and not connections:Get("bees") then
 						for n, n in ipairs(workspace.Bees:GetChildren()) do
@@ -77875,316 +77162,6 @@ Are you sure you want to enable it?]])
 						saveConfig()
 					end
 				end)
-
-				controls["Destroy Decorations"] = antiLagFolder.AddSwitch("Destroy Decorations", function(n)
-					if n then
-						local n = workspace:FindFirstChild("Amulets")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Shell Amulets")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Stickbug Amulets")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("BallArrowFolder")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("BoostBalls")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Campsite")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("ClassicMinigame")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Cubs")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Faces")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("FieldDecos")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Frame")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Frogs")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Goo")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Paths")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Invisible Walls")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Leaderboards")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Territories")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("TheGamesEvent")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("TheGames_WideBanners")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Bee Bear Hive")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Noob Bear")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("OnettNPC")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Pro Bear")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Top Bear")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("BuckoAtHQ")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("RileyAtHQ")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Honey")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Lion")
-
-						if n then
-							n:Destroy()
-						end
-
-						local n = workspace:FindFirstChild("Map")
-
-						if n then
-							local L = n:FindFirstChild("Fences")
-
-							if L then
-								n.Fences:Destroy()
-							end
-						end
-
-						local n = workspace:FindFirstChild("HiveDeco")
-
-						if n then
-							local L = n:FindFirstChild("HiveModels")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("StickerCanvases")
-
-							if L then
-								L:Destroy()
-							end
-						end
-
-						local n = workspace:FindFirstChild("HivePlatforms")
-
-						if n then
-							for L, L in ipairs(n:GetChildren()) do
-								for n, n in ipairs(L:GetChildren()) do
-									if n.Name == "Platform" then
-										n.CanCollide = false
-									elseif n.Name ~= "Hive" and n.Name ~= "PlayerRef" then
-										n:Destroy()
-									end
-								end
-							end
-						end
-
-						local n = workspace:FindFirstChild("Decorations")
-
-						if n then
-							local L = n:FindFirstChild("Misc")
-
-							if L then
-								for y, y in ipairs(L:GetChildren()) do
-									if string.find(y.Name, "Blue Flower") or y.Name == "Bamboo" or y.Name == "Bush" or y.Name == "Mushroom" then
-										y:Destroy()
-									end
-								end
-							end
-
-							local L = n:FindFirstChild("35ZoneCave")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("BubbleWandChimney")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("TreatBooth")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("Coconut Field")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("Pepper Patch")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("Pine Tree")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("SpiderCave")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("Petal Shop")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("JumpGames")
-
-							if L then
-								L:Destroy()
-							end
-
-							local L = n:FindFirstChild("PEggMaze")
-
-							if L then
-								L:Destroy()
-							end
-
-							for L, L in ipairs(n:GetChildren()) do
-								if string.find(L.Name, "Dandelion") or string.find(L.Name, "Clover") or string.find(L.Name, "Rose") or string.find(L.Name, "Sign") or string.find(L.Name, "Glider") or L.Name == "ShopWord" then
-									L:Destroy()
-								end
-							end
-						end
-
-						for n, n in ipairs(workspace:GetChildren()) do
-							if n.ClassName == "Part" and n.CollisionGroup == "BoostBallBarrier" then
-								n:Destroy()
-							end
-						end
-
-						for n, n in ipairs(removelinks) do
-							pathNodes[n] = nil
-							pathLinks[n] = nil
-
-							for O, O in pairs(pathLinks) do
-								O[n] = nil
-							end
-						end
-					end
-				end, "antilag", "decorations")
-
-				destroyTexturesSwitch.Set(cfg.antilag.textures)
-				controls["Destroy Textures"] = destroyTexturesSwitch
 
 				controls["Disable 3D Rendering"] = antiLagFolder.AddSwitch("Disable 3D Rendering", function(n)
 					RunService:Set3dRenderingEnabled(not n)
@@ -78253,297 +77230,16 @@ Are you sure you want to enable it?]])
 				end, "antilag", "main")
 
 				antiLagFolder.Toggle(true, true)
-				detectedFolder.AddLabel("Use this at your own risk")
-				local now2 = nil
-
-				local function flyTo(target, trackedCategory)
-					local now3, reachedNear = os.clock()
-					local rootPart = getRootPart()
-					local humanoid = getHumanoid()
-
-					for _, child in ipairs(rootPart:GetChildren()) do
-						if child.ClassName == "AlignPosition" or child.ClassName == "AlignOrientation" then
-							child:Destroy()
-						end
-					end
-
-					humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
-					local AlignPosition = Instance.new("AlignPosition")
-					AlignPosition.Mode = Enum.PositionAlignmentMode.OneAttachment
-					AlignPosition.Attachment0 = rootPart.RootAttachment
-					AlignPosition.Responsiveness = 200
-					AlignPosition.MaxForce = math.huge
-					AlignPosition.MaxVelocity = 300
-					AlignPosition.Position = target.Position
-					AlignPosition.Parent = rootPart
-					local AlignOrientation = Instance.new("AlignOrientation")
-					AlignOrientation.Attachment0 = rootPart.RootAttachment
-					AlignOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
-					AlignOrientation.RigidityEnabled = true
-					AlignOrientation.CFrame = rootPart.CFrame
-					AlignOrientation.Parent = rootPart
-					humanoid:ChangeState(Enum.HumanoidStateType.Physics)
-
-					while true do
-						if not state.fasttween then
-							if not RunService.Heartbeat:Wait() then
-								return
-							end
-
-							if not reachedNear and distanceTo(target.Position, true) < 4 then
-								humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
-								reachedNear = true
-							end
-
-							if not ((target.Name == true or target.Parent) and (target.Name ~= true or tracked[trackedCategory][target])) then
-								break
-							end
-
-							if not ((wait and 5 or 3) < os.clock() - now3) then
-
-							end
-							break
-						else
-							return
-						end
-					end
-
-					AlignPosition:Destroy()
-					AlignOrientation:Destroy()
-					tracked[trackedCategory][target] = nil
-				end
-
-				controls["Run without autofarm"] = detectedFolder.AddSwitch("Run without autofarm", function(enabled)
-					if not enabled or not (not state.stop and not threads:Get("fasttween")) then
-						if not enabled then
-							threads:Cancel("fasttween")
-						end
-					else
-						threads:Add("fasttween", function()
-							while RunService.Heartbeat:Wait() do
-								if not state.stop and not state.fasttween and not cfg.autofarm.enabled then
-									if getHumanoid().Health == 0 then
-										localPlayer.CharacterAdded:Wait()
-										task.wait(1)
-									end
-
-									local field = getFieldAt(getRootPart().Position)
-									local nearest = nil
-									local flying = nil
-
-									if cfg.autofarm.farmcombococonuts then
-										local comboamount = cfg.autofarm.comboamount
-										local comboamount2 = tracked.comboamount
-										local ok = comboamount == 0 or not comboamount2
-
-										if not ok then
-											local time = comboamount2.time
-											ok = os.clock() - time > 30 or comboamount2.amount < comboamount
-										end
-
-										if ok then
-											for k in pairs(tracked.combococonuts) do
-												if getFieldAt(k.Position) == field then
-													local distance = distanceTo(k.Position, true)
-
-													if not nearest or distance < nearest.d then
-														nearest = { d = distance, v = k }
-													end
-												end
-											end
-
-											if nearest then
-												local nearestTarget = nearest.v
-
-												if comboamount ~= 0 then
-													tracked.comboamount = {
-														time = os.clock(),
-														amount = nearestTarget.Name == true and nearestTarget.Points or tonumber(string.match(nearestTarget.GuiAttach.Gui.TextLabel.Text, "%d+")) or 1,
-													}
-												end
-
-												flying = true
-												flyTo(nearestTarget, "combococonuts")
-											end
-										end
-									end
-
-									if not flying and not (not cfg.detected.fastshowertween or not cfg.autofarm.farmshowers) then
-										for k in pairs(tracked.showers) do
-											local start = k.Name == true and k.Start or k.Transparency
-
-											if (not nearest or start < nearest.t) and getFieldAt(k.Position) == field then
-												nearest = { t = start, v = k }
-											end
-										end
-
-										if nearest then
-											flying = true
-											flyTo(nearest.v, "showers")
-										end
-									end
-
-									if not flying and not (not cfg.detected.fastcoconuttween or not cfg.autofarm.farmcoconuts and (not cfg.convert.coconut or not (cfg.convert.coconutAt <= localPlayer.CoreStats.Pollen.Value / localPlayer.CoreStats.Capacity.Value * 100))) then
-										for k in pairs(tracked.coconuts) do
-											local start = k.Name == true and k.Start or k.Transparency
-
-											if (not nearest or start < nearest.t) and getFieldAt(k.Position) == field then
-												nearest = { t = start, v = k }
-											end
-										end
-
-										if nearest then
-											flyTo(nearest.v, "coconuts")
-										end
-									end
-								end
-							end
-						end)
-					end
-				end, "detected", "background")
-
-				local fastShowerSwitch = nil
-
-				fastShowerSwitch = detectedFolder.AddSwitch("Fast Shower Tween", function(n)
-					if n and fastShowerSwitch and (not now2 or os.clock() - now2 > 4) then
-						now2 = os.clock()
-						fastShowerSwitch.Set(false)
-						ui.Notify("Fast Shower Tween", "This feature is detected and can get you reset.\nAre you sure you want to enable it?")
-					end
-				end, "detected", "fastshowertween")
-
-				local fastCoconutSwitch = nil
-
-				fastCoconutSwitch = detectedFolder.AddSwitch("Fast Coconut Tween", function(n)
-					if n and fastCoconutSwitch and (not now2 or os.clock() - now2 > 4) then
-						now2 = os.clock()
-						fastCoconutSwitch.Set(false)
-						ui.Notify("Fast Coconut Tween", "This feature is detected and can get you reset.\nAre you sure you want to enable it?")
-					end
-				end, "detected", "fastcoconuttween")
-
-				local fastRareSwitch = nil
-
-				fastRareSwitch = detectedFolder.AddSwitch("Fast Tween To Rares", function(n)
-					if n and fastRareSwitch and (not now2 or os.clock() - now2 > 4) then
-						now2 = os.clock()
-						fastRareSwitch.Set(false)
-						ui.Notify("Fast Tween To Rares", "This feature is detected and can get you reset.\nAre you sure you want to enable it?")
-					end
-				end, "detected", "fastraretween")
-
-				local eggIconIds = {
-					Sticker = "Sticker",
-					["Gold Egg"] = "1471849394",
-					["Diamond Egg"] = "1471850677",
-					["Mythic Egg"] = "4520739302",
-					["Gifted Gold Egg"] = "1987255318",
-					["Gifted Diamond Egg"] = "1987257040",
-					["Gifted Mythic Egg"] = "6134473023",
-					["Star Egg"] = "2007771339",
-					["Gingerbread Bear"] = "6077173317",
-					["Tropical Drink"] = "3835877932",
-					["Marshmallow Bee"] = "3027672238",
-					["Super Smoothie"] = "5144657109",
-					["Purple Potion"] = "4935580111",
-					["Loaded Dice"] = "8055428094",
-					["Caustic Wax"] = "8277781666",
-					["Swirled Wax"] = "8277783113",
-					Turpentine = "8310376128",
-					Neonberry = "4483267595",
-					["Cloud Vial"] = "3030569073",
-					["Blue Extract"] = "2495936060",
-					["Red Extract"] = "2495935291",
-					["Star Treat"] = "2028603146",
-					["Star Jelly"] = "2319943273",
-					["Magic Bean"] = "2529092020",
-					Enzymes = "2584584968",
-					Glitter = "2542899798",
-					Glue = "2504978518",
-					Oil = "2545746569",
-				}
-
-				detectedFolder.AddDropdown("Rares List", eggIconIds, true, function(selectedRares)
-					local rares = state.rares
-
-					for k, iconId in pairs(eggIconIds) do
-						rares[iconId] = selectedRares[k] and true or nil
-					end
-				end, "detected", "rares", { Multiple = true })
-
-				detectedFolder.Toggle(true, true)
-				detectedFolder.SetVisible(true)
+				cfg.detected.fastshowertween = false
+				cfg.detected.fastcoconuttween = false
+				cfg.detected.fastraretween = false
+				cfg.detected.background = false
 			end
--- Shared walking traction, used by normal farming, RBC, tokens and hive travel.
+-- Flower index updater (walking traction/physics override removed)
 do
- local traction={originals=setmetatable({}, {__mode="k"})}
- state.traction=traction
- function traction:Restore()
-  for part,entry in pairs(self.originals) do
-   if part.Parent then pcall(function() part.CustomPhysicalProperties=entry.original end) end
-  end
-  self.originals=setmetatable({}, {__mode="k"})
-  self.character=nil;self.scanAt=nil
- end
- function traction:Velocity(velocity,direction,speed,distance,dt)
-  dt=math.clamp(dt,0,0.1)
-  local horizontal=Vector3.new(velocity.X,0,velocity.Z)
-  local flat=Vector3.new(direction.X,0,direction.Z)
-  local decay=math.exp(-24*dt)
-  if flat.Magnitude<0.05 then
-   horizontal=horizontal*decay
-   if horizontal.Magnitude<0.15 then horizontal=Vector3.zero end
-  else
-   local heading=flat.Unit
-   local forward=math.max(0,horizontal:Dot(heading))
-   local lateral=horizontal-heading*forward
-   local cap=math.max(0,speed)*1.05
-   if distance and not (state.rbcCombat and state.rbcCombat.farmingTick and os.clock()-state.rbcCombat.farmingTick<4) then cap=math.min(cap,math.max(3,math.sqrt(480*math.max(0,distance-0.5)))) end
-   forward=math.min(forward,cap)
-   horizontal=heading*forward+lateral*decay
-   if horizontal.Magnitude>cap and cap>0 then horizontal=horizontal.Unit*cap end
-  end
-  return Vector3.new(horizontal.X,velocity.Y,horizontal.Z)
- end
- function traction:Step(dt)
-  if not cfg.vars.antislide then if self.character then self:Restore() end;return end
-  local character=localPlayer.Character
-  if character~=self.character then self:Restore();self.character=character end
-  if not character then return end
-  local humanoid=character:FindFirstChildOfClass("Humanoid")
-  local root=character:FindFirstChild("HumanoidRootPart")
-  if not humanoid or not root or humanoid.Health<=0 then return end
-  if not self.scanAt or os.clock()>self.scanAt or self.density~=cfg.vars.playerdensity then
-   self.scanAt=os.clock()+0.5;self.density=cfg.vars.playerdensity
-   local properties=PhysicalProperties.new(math.clamp(tonumber(self.density) or 2,0.1,5),1,0,100,100)
-   for _,part in ipairs(character:GetDescendants()) do
-    if part:IsA("BasePart") then
-     if not self.originals[part] then self.originals[part]={original=part.CustomPhysicalProperties} end
-     part.CustomPhysicalProperties=properties
-    end
-   end
-  end
-  -- Never brake airborne motion, cannons, gliders, seats or scripted physics/tweens.
-  if state.fasttween or root.Anchored or humanoid.Sit or humanoid.PlatformStand or humanoid.FloorMaterial==Enum.Material.Air then return end
-  local mode=humanoid:GetState()
-  if mode~=Enum.HumanoidStateType.Running and mode~=Enum.HumanoidStateType.RunningNoPhysics then return end
-  for _,object in ipairs(root:GetChildren()) do
-   if object:IsA("BodyMover") or object:IsA("AlignPosition") or object:IsA("LinearVelocity") or object:IsA("VectorForce") then return end
-  end
-  local distance
-  if cfg.autofarm.enabled or state.hiveProgression and state.hiveProgression.busy then
-   local delta=humanoid.WalkToPoint-root.Position
-   if math.abs(delta.Y)<6 then distance=Vector3.new(delta.X,0,delta.Z).Magnitude end
-  end
-  root.AssemblyLinearVelocity=self:Velocity(root.AssemblyLinearVelocity,humanoid.MoveDirection,humanoid.WalkSpeed,distance,dt)
- end
- connections:Add("atlastraction",RunService.Heartbeat:Connect(function(dt)
-  if state and cfg then
-   if state.rbcCombat then
-    state.rbcCombat:UpdateFlowerIndex()
-
-   end
-   traction:Step(dt)
+ connections:Add("atlastraction",RunService.Heartbeat:Connect(function()
+  if state and cfg and state.rbcCombat then
+   state.rbcCombat:UpdateFlowerIndex()
   end
  end))
 end
