@@ -3123,7 +3123,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.1.2"
+	peekHeader.Text = "NDev-Macscript  •  v2.1.3"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3271,7 +3271,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.1.2"
+		verBadge.Text = "v2.1.3"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -71457,8 +71457,10 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
   end
   scan()
   if #tokens==0 then self:Status("No available item tokens found on this client");return end
-  self:Status("Hidden item flight route disabled")
-  return
+  if true then
+   self:Status("Hidden item flight route disabled")
+   return
+  end
   local reached,collected=0,0
   local reachedTokens={}
   local routeDeadline=os.clock()+600
@@ -73572,7 +73574,7 @@ do
 end
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.1.2"
+	local SCRIPT_VERSION = "v2.1.3"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
