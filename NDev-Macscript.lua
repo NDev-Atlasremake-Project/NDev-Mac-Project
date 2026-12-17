@@ -3206,7 +3206,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.0.2"
+	peekHeader.Text = "NDev-Macscript  •  v3.0.5"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3350,7 +3350,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.0.2"
+		verBadge.Text = "v3.0.5"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -48633,7 +48633,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 
 				if not (not autofarm.farmdupedtokens and not opts.dupedtokensquest) then
-					if (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or tokenPriority.duped["5877939956"] then
+					if (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Smiley"] == true) then
 					for k, smileyEntry in pairs(tracked.dupedsmiley) do
 						if type(k) == "number" then
 							k = smileyEntry
@@ -48649,7 +48649,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 					end
 
-					if not buffs.Bear and ((opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or tokenPriority.duped["BEAR_MORPH"]) then
+					if not buffs.Bear and ((opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Bear Morph"] == true)) then
 						for k, bearEntry in pairs(tracked.dupedbear) do
 							if type(k) == "number" then
 								k = bearEntry
@@ -48665,7 +48665,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
-				if not (not autofarm.farmblooms and not autofarm.farmpetals and not opts.petals) then
+				if false and not (not autofarm.farmblooms and not autofarm.farmpetals and not opts.petals) then
 					for k in pairs(tracked.petals) do
 						if not touchedMarks[k] then
 							if (not opts.ignorefield or getFieldAt(k.Position)) and (k.Name ~= true or k.ZoneName ~= currentFieldName) then
@@ -48701,10 +48701,11 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 						if now3 - start5 > 2 then
 							if not (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) then
-								duped = tokenPriority.duped
-								match = string.match
-								icon2 = k.Name == true and k.Icon or dupedtoken.decal.Texture
-								if not duped[match(icon2, "%d+")] then
+								local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
+								local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
+								local tokId = string.match(tostring(texStr), "%d+")
+								local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
+								if not (type(allowedTbl) == "table" and tokName and allowedTbl[tokName] == true) then
 									continue
 								end
 							end
@@ -50074,7 +50075,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						end
 
 						if not (not autofarm.farmdupedtokens and not opts.dupedtokensquest) then
-							if (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or tokenPriority.duped["5877939956"] then
+							if (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Smiley"] == true) then
 							for k, smileyEntry in pairs(tracked.dupedsmiley) do
 								if type(k) == "number" then
 									k = smileyEntry
@@ -50090,7 +50091,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							end
 							end
 
-							if not buffs.Bear and ((opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or tokenPriority.duped["BEAR_MORPH"]) then
+							if not buffs.Bear and ((opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Bear Morph"] == true)) then
 								for k, bearEntry in pairs(tracked.dupedbear) do
 									if type(k) == "number" then
 										k = bearEntry
@@ -50106,7 +50107,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							end
 						end
 
-						if not (not autofarm.farmblooms and not autofarm.farmpetals and not opts.petals) then
+						if false and not (not autofarm.farmblooms and not autofarm.farmpetals and not opts.petals) then
 							for k in pairs(tracked.petals) do
 								if not touchedMarks[k] then
 									if (not opts.ignorefield or getFieldAt(k.Position)) and (k.Name ~= true or k.ZoneName ~= currentFieldName) then
@@ -50142,10 +50143,11 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 								if now3 - start5 > 2 then
 									if not (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) then
-										duped = tokenPriority.duped
-										match = string.match
-										icon2 = k.Name == true and k.Icon or dupedtoken.decal.Texture
-										if not duped[match(icon2, "%d+")] then
+										local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
+										local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
+										local tokId = string.match(tostring(texStr), "%d+")
+										local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
+										if not (type(allowedTbl) == "table" and tokName and allowedTbl[tokName] == true) then
 											continue
 										end
 									end
@@ -51532,7 +51534,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 
 			if not (not autofarm.farmdupedtokens and not opts.dupedtokensquest) then
-				if (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or tokenPriority.duped["5877939956"] then
+				if (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Smiley"] == true) then
 				for k, smileyEntry in pairs(tracked.dupedsmiley) do
 					if type(k) == "number" then
 						k = smileyEntry
@@ -51546,7 +51548,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 				end
 
-				if not buffs.Bear and ((opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or tokenPriority.duped["BEAR_MORPH"]) then
+				if not buffs.Bear and ((opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) or (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Bear Morph"] == true)) then
 					for k, bearEntry in pairs(tracked.dupedbear) do
 						if type(k) == "number" then
 							k = bearEntry
@@ -51560,7 +51562,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 
-			if not (not autofarm.farmblooms and not autofarm.farmpetals and not opts.petals) then
+			if false and not (not autofarm.farmblooms and not autofarm.farmpetals and not opts.petals) then
 				for k in pairs(tracked.petals) do
 					if not touchedMarks[k] then
 						if (not opts.ignorefield or getFieldAt(k.Position)) and (k.Name ~= true or k.ZoneName ~= currentFieldName) then
@@ -51594,8 +51596,12 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 					if os.clock() - (k.Name == true and k.Start or dupedtoken.time) > 2 then
 						if not (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) then
-							if not tokenPriority.duped[string.match(k.Name == true and k.Icon or dupedtoken.decal.Texture, "%d+")] then
-
+							local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
+							local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
+							local tokId = string.match(tostring(texStr), "%d+")
+							local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
+							if not (type(allowedTbl) == "table" and tokName and allowedTbl[tokName] == true) then
+								continue
 							end
 						end
 
@@ -53544,7 +53550,6 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 				local smiley = state.smiley:Find(options)
 				if smiley and state.smiley:Step(options,smiley) then return true end
 			end
-			if state.rbcCombat and state.rbcCombat:CollectPetal(options) then return true end
 
             local targetKind, targetObject
             -- Drain nearby pickups in this tick and immediately issue the next movement.
@@ -53642,6 +53647,7 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 			end
 
 			if not targetKind then
+				if state.rbcCombat and state.rbcCombat:CollectPetal(options) then return true end
 				return
 			end
 			return collectObject(targetObject)
@@ -54890,7 +54896,7 @@ do
 
 	function smiley:Find(options)
 		if not (options and options.dupedtokensquest) then
-			if not (cfg.autofarm and cfg.autofarm.farmdupedtokens) or not (tokenPriority and tokenPriority.duped and tokenPriority.duped["5877939956"]) then
+			if not (cfg.autofarm and cfg.autofarm.farmdupedtokens) or not (tokenPriority and tokenPriority.duped and (type(cfg.autofarm.dupedtokens) == "table" and cfg.autofarm.dupedtokens["Smiley"] == true)) then
 				self.session = nil
 				return nil
 			end
@@ -73289,7 +73295,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.0.2"
+	local SCRIPT_VERSION = "v3.0.5"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73887,9 +73893,15 @@ do
 					Smiley = "5877939956",
 					["Bear Morph"] = "BEAR_MORPH",
 					Inspire = "2000457501",
+					Bomb = "1442725244",
+					["Bomb+"] = "1442764904",
 				}
 				for H, G in pairs(buffIconIds) do
 					dupedIconIds[H] = G
+				end
+				state.dupedIdToName = {}
+				for H, G in pairs(dupedIconIds) do
+					state.dupedIdToName[G] = H
 				end
 				if type(cfg.autofarm.dupedtokens) ~= "table" then
 					cfg.autofarm.dupedtokens = { Smiley = true, ["Bear Morph"] = true }
@@ -76773,73 +76785,6 @@ Are you sure you want to enable it?]])
 
 				Debug.Toggle(true)
 
-				controls["Hide Bees"] = antiLagFolder.AddSwitch("Hide Bees", function(n)
-					if n and not connections:Get("bees") then
-						for n, n in ipairs(workspace.Bees:GetChildren()) do
-							n:Destroy()
-						end
-
-						connections:Add("bees", workspace.Bees.ChildAdded:Connect(function(n)
-							RunService.Heartbeat:Wait()
-							n:Destroy()
-						end))
-					end
-				end, "antilag", "bees")
-
-				controls["Hide Flowers"] = antiLagFolder.AddSwitch("Hide Flowers", function(n)
-					if n then
-						local n = workspace:FindFirstChild("Flowers")
-
-						if n then
-							n:Destroy()
-						end
-					end
-				end, "antilag", "flowers")
-
-				controls["Destroy Balloons"] = antiLagFolder.AddSwitch("Destroy Balloons", function(n)
-					if n then
-						local n = workspace.Balloons:FindFirstChild("FieldBalloons")
-
-						if n then
-							n:Destroy()
-						end
-
-						tracked.balloons = {}
-					end
-				end, "antilag", "balloons")
-
-				local destroyTexturesSwitch = antiLagFolder.AddSwitch("Destroy Textures", function(n)
-					if not n then
-						cfg.antilag.textures = n
-						saveConfig()
-					else
-						local L = workspace.Toys["Sticker Printer"].StickerPrinterModel
-						local y = workspace.Toys["Sticker Stack"].StackModel
-						local o = workspace:FindFirstChild("Collectibles")
-						local Z = workspace.Particles
-
-						for p, p in ipairs(workspace:GetDescendants()) do
-							local P = p.ClassName
-
-							if P == "BasePart" or P == "Part" or P == "WedgePart" or P == "TrussPart" or P == "UnionOperation" or P == "SpawnLocation" then
-								if p.CollisionGroup == "BoostBallBarrier" then
-									p:Destroy()
-								else
-									p.Material = Enum.Material.Plastic
-									p.Reflectance = 0
-								end
-							elseif (P == "Decal" or P == "Texture") and p.Texture ~= "rbxassetid://3581259086" and not p:IsDescendantOf(L) and not p:IsDescendantOf(y) and (not state.hive or not p:IsDescendantOf(state.hive)) and (not o or not p:IsDescendantOf(o)) and not p:IsDescendantOf(Z) then
-								p:Destroy()
-							elseif P == "ParticleEmitter" and p.Name ~= "PuffshroomSpores" and not p:IsDescendantOf(Z) then
-								p:Destroy()
-							end
-						end
-
-						cfg.antilag.textures = n
-						saveConfig()
-					end
-				end)
-
 				controls["Disable 3D Rendering"] = antiLagFolder.AddSwitch("Disable 3D Rendering", function(n)
 					RunService:Set3dRenderingEnabled(not n)
 
@@ -76858,26 +76803,6 @@ Are you sure you want to enable it?]])
 						end
 					end
 				end, "antilag", "norender")
-
-				controls["Hide Other Players"] = antiLagFolder.AddSwitch("Hide Other Players", function(n)
-					if n and not connections:Get("antilagplayers") then
-						for n, n in game.Players:GetPlayers() do
-							if n ~= localPlayer then
-								n.Character:Destroy()
-							end
-						end
-
-						connections:Add("antilagplayers", game.Players.PlayerAdded:Connect(function(n)
-							if n ~= localPlayer then
-								threadCount += 1
-
-								connections:Add(threadCount, n.CharacterAdded:Connect(function(n)
-									n:Destroy()
-								end))
-							end
-						end))
-					end
-				end, "antilag", "players")
 
 				controls["Hide BSS UI"] = antiLagFolder.AddSwitch("Hide BSS UI", function(n)
 					localPlayer.PlayerGui.ScreenGui.Enabled = not n
