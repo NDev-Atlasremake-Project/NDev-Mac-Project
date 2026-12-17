@@ -3206,7 +3206,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.0.6"
+	peekHeader.Text = "NDev-Macscript  •  v3.0.7"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3350,7 +3350,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.0.6"
+		verBadge.Text = "v3.0.7"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -73283,7 +73283,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.0.6"
+	local SCRIPT_VERSION = "v3.0.7"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73993,23 +73993,7 @@ do
 					end
 				end, "sprouts", "enabled")
 
-				controls["Sprout Server Hop"] = sproutFolder.AddSwitch("Sprout Server Hop", function(n)
-					if n and state.sproutHop then
-						state.sproutHop:Start()
-					elseif state.sproutHop then
-						state.sproutHop:Stop()
-					end
-				end, "sprouts", "hop", { Tooltip = "Hop servers until one has a sprout, farm it, then hop again. Put Atlas in autoexec so it reloads after each hop." })
-				sproutFolder.AddDropdown("Wait For Sprout", { "0", "15", "30", "60" }, nil, nil, "sprouts", "hopwait")
-				sproutFolder.AddDropdown("Max Players", { "Any", "5", "10", "20" }, nil, nil, "sprouts", "hopmaxplayers")
-				if state.sproutHop then
-					state.sproutHop.statusLabel = sproutFolder.AddLabel("Sprout Hop: idle")
-				end
-				sproutFolder.AddButton("Hop Now", function()
-					if state.sproutHop then
-						state.sproutHop:Hop()
-					end
-				end)
+				cfg.sprouts.hop = false
 
 				sproutFolder.AddDropdown("Allowed Fields", availableFields, true, nil, "sprouts", "fieldsblacklist", { Field = true, Multiple = true, Blacklist = true })
 				sproutFolder.AddDropdown("Sprout Rarity", { "Basic", "Rare", "Moon", "Gummy", "Epic+" }, nil, nil, "sprouts", "rarity3", { Multiple = true, Blacklist = true })
@@ -74446,35 +74430,7 @@ do
 				local feedFolder = quests.AddFolder("Feed Settings", true)
 				controls["Auto Quest"] = Quests.AddSwitch("Auto Quest", nil, "autoquest", "enabled")
 
-				local roboRepairFolder = quests.AddFolder("Robo Bear Repair")
-				controls["Auto Robo Bear Repair"] = roboRepairFolder.AddSwitch("Auto Robo Bear Repair", function(n)
-					if n then
-						cfg.autoquest.enabled = true
-						if controls["Auto Quest"] then
-							controls["Auto Quest"].Set(true)
-						end
-						if state.roboRepair then
-							state.roboRepair.done = false
-							state.roboRepair:Start()
-						end
-					elseif state.roboRepair and not state.roboRepair.done then
-						state.roboRepair:Stop()
-					end
-				end, "autoquest", "roborepair")
-				roboRepairFolder.AddSwitch("Auto Use Boost Materials", nil, "autoquest", "roborepairmaterials")
-				roboRepairFolder.AddSwitch("Auto Buy Royal Jelly", nil, "autoquest", "roborepairbuyrj")
-				roboRepairFolder.AddSwitch("Speed Up Blender With Tickets", nil, "autoquest", "roborepairblenderspeed")
-				roboRepairFolder.AddSwitch("Use Tickets For Stick Bug", nil, "autoquest", "roborepairtickets")
-				roboRepairFolder.AddDropdown("Craft Item (128x)", { "Blue Extract", "Red Extract", "Glue", "Enzymes", "Oil" }, nil, nil, "autoquest", "roborepaircraft")
-				if state.roboRepair then
-					state.roboRepair.statusLabel = roboRepairFolder.AddLabel("Robo Repair: idle")
-				end
-				roboRepairFolder.AddButton("Reset Robo Repair Progress", function()
-					if state.roboRepair then
-						state.roboRepair:Reset()
-					end
-				end)
-				roboRepairFolder.AddLabel("Priority chain: Broken Drive > White > Red > Blue > Glitched > Robo Bear. Other quests pause while this is on.")
+				cfg.autoquest.roborepair = false
 
 				local questNpcs = {
 					"Bee Bear",
@@ -75919,47 +75875,7 @@ end
 				local rbcUpgradeFolder = controls.rbc.AddFolder("Upgrade Settings", true)
 				local rbcEquipmentFolder = controls.rbc.AddFolder("Equipment Settings", true)
 				local rbcAmuletFolder = controls.rbc.AddFolder("Amulet Settings", true)
-				local smart = controls.rbc.AddFolder("Smart Farming and RBC", true)
-				smart.AddSwitch("Low Health Retreat", nil, "rbc", "lowhealthretreat", {Tooltip="During RBC, favor safe escape steps when health falls below the threshold. Returns to farming if no safe escape exists."})
-				smart.AddSlider("Retreat Below Health (%)", nil, 10, 80, "rbc", "retreathealth", {Left=true})
-				smart.AddSwitch("Avoid Crowded Farming Routes", nil, "rbc", "avoidcrowds", {Tooltip="Penalize farming destinations near clusters of RBC enemies. Normal token collection keeps priority."})
-				smart.AddSlider("Extra Enemy Clearance (studs)", nil, 0, 12, "rbc", "enemyclearance", {Left=true})
-				smart.AddSwitch("Smart Token Links", nil, "rbc", "smartlinks", {Tooltip="Require the selected number of other visible tokens in the same field before deliberately collecting a Token Link. Applies to ordinary farming and RBC."})
-                smart.AddSlider("Other Field Tokens Required For Link", nil, 1, 100, "rbc", "linkthreshold", {Left=true})
-				smart.AddSwitch("Short Farming Hops", nil, "rbc", "shorthops", {Tooltip="Limit ordinary flower-farming steps to 14 studs so new targets can be reconsidered sooner. Token targets keep their destinations."})
-				smart.AddSlider("Petal Arrival Margin (seconds)", nil, 0, 2, "rbc", "petalmargin", {Left=true,Decimal=true,Tooltip="Only chase a timed petal if estimated travel leaves this much time to catch it. Zero preserves current behavior."})
-				smart.AddSlider("Stinger Reserve", nil, 0, 500, "rbc", "stingerreserve", {Left=true,Tooltip="RBC automatic stingers will not spend below this inventory count."})
-				smart.AddSlider("Cloud Vial Reserve", nil, 0, 50, "rbc", "cloudreserve", {Left=true,Tooltip="The one-vial-per-round controller keeps this many vials in inventory."})
-				smart.AddSlider("Cloud Vial Minimum Round", nil, 1, 25, "rbc", "cloudminround", {Left=true})
-				smart.AddSlider("Cloud Vial Stall Delay (seconds)", nil, 10, 90, "rbc", "cloudstalldelay", {Left=true,Tooltip="For When Struggling/Either mode. Requires unchanged pollen/goo progress for this duration and at least 45s elapsed in the round."})
-				local combatFolder = controls.rbc.AddFolder("Combat Tracking", true)
-				combatFolder.AddSwitch("Better Refresh Flames", function(enabled)
-					watchFlames(enabled); setFacing(enabled)
-					if enabled then state.rbcCombat:EnsureFX() else state.stopdig=nil;state.rbcCombat:FaceRefresh(nil) end
-				end, "rbc", "betterrefreshflames", { Tooltip = "Dark Scythe: with Scorching Star, aim at flames with at most 1.25s left; otherwise wait 1s before refreshing. Uses existing auto-dig." })
-				combatFolder.AddSlider("Trail Color Hue", nil, 0, 360, "rbc", "trailhue", { Left = true })
-				combatFolder.AddSlider("Entire UI Color Hue", function() state.rbcCombat:ApplyTheme() end, 0, 360, "rbc", "uihue", { Left = true })
-				task.defer(function() state.rbcCombat:ApplyTheme() end)
-				combatFolder.AddSwitch("Track Star Saws", function()
-					state.rbcCombat:Reset()
-				end, "rbc", "trackstarsaws", { Tooltip = "Aim an active Star Saw at checked enemies during RBC. Uses visible client geometry; returns to normal movement if no saw is detected." })
-				combatFolder.AddSwitch("Cogturrets", nil, "rbc", "starsawcogturrets")
-				combatFolder.AddSwitch("Cogmowers", nil, "rbc", "starsawcogmowers", { Tooltip = "Includes normal and golden cogmowers." })
-				combatFolder.AddSwitch("Stay Closer to Enemies", function()
-					state.rbcCombat:Release()
-				end, "rbc", "closeenemies", { Tooltip = "Favor normal farming destinations nearer any RBC enemy. Token and smiley collection retain priority." })
-				combatFolder.AddSwitch("Only Near Mobs on Rounds 10 and 20", nil, "rbc", "closeroundsonly")
-				combatFolder.AddSlider("Enemy Distance (studs)", nil, 8, 25, "rbc", "combatdistance", { Left = true })
-				combatFolder.AddSwitch("Improved Dodging", nil, "rbc", "improveddodging", { Tooltip = "Check enemy clearance, projectile corridors, field edges, and obstacles before moving." })
-				combatFolder.AddSwitch("Show Movement Panel", nil, "rbc", "showmovementpanel", { Tooltip = "Show the bottom-right MOVING TO status panel during RBC." })
-				combatFolder.AddSwitch("Dodge Mechsquito Toxin",nil,"rbc","dodgetoxin",{Tooltip="Best-effort dodging of observed shots; yields to movement if no safe dodge exists."})
-                combatFolder.AddSwitch("Round 5 / 15 Mechsquito Priority",nil,"rbc","mechroundpriority",{Tooltip="After pollen is complete, move under the nearest required Mechsquito (5) or Mega Mechsquito (15), circling and dodging."})
-                combatFolder.AddSwitch("View Hitboxes", function()
-					state.rbcCombat:ClearVisuals()
-				end, "rbc", "viewhitboxes", { Tooltip = "Shows client-side enemy body and saw part bounds. Server damage hitboxes may differ." })
-				combatFolder.AddSwitch("View Movement Trail", function()
-					state.rbcCombat:ClearVisuals()
-				end, "rbc", "viewmovementtrail", { Tooltip = "Always-visible arrows show the current command and up to two queued farming destinations. Priority targets can change the route." })
+
 
 				controls["Auto RBC"] = rbcFolder.AddSwitch("Auto RBC", function(n)
 					watchRbcMobs(n)
@@ -76002,13 +75918,7 @@ end
 				cfg.rbc.trackmobs = false
 
 				controls["Auto Use Materials"] = rbcFolder.AddSwitch("Auto Use Materials", nil, "rbc", "materialsenabled")
-				local cloudFolder = controls.rbc.AddFolder("Cloud Vial Materials", true)
-				cloudFolder.AddSwitch("Use One Cloud Vial", nil, "rbc", "cloudvial", { Tooltip = "Requires Auto Use Materials. Uses at most one vial per round while in a field." })
-				cloudFolder.AddDropdown("Cloud Vial Trigger", { "Selected Rounds", "When Struggling", "Either" }, nil, nil, "rbc", "cloudvialmode")
-				local cloudRounds = {}
-				for round = 1, 25 do table.insert(cloudRounds, "Round " .. round) end
-				cloudFolder.AddDropdown("Cloud Vial Rounds", cloudRounds, nil, nil, "rbc", "cloudvialrounds", { Multiple = true })
-				cloudFolder.AddLabel("Struggling: no pollen/goo progress for the configured stall delay, after 45s in the round.")
+				cfg.rbc.cloudvial = false
 
 				rbcFolder.AddModal("Configure Materials", {
 					"Gumdrops",
@@ -76035,15 +75945,7 @@ end
 				rbcQuestFolder.AddSwitch("Choose Highest Cog Quest", nil, "rbc", "highestcog")
 				rbcQuestFolder.AddSwitch("Allow Convert For Cogs", nil, "rbc", "cogconvert")
 				rbcQuestFolder.AddSlider("Maximum Round For Cog Quest", nil, 1, 15, "rbc", "highestcogmax", { Left = true })
-				rbcQuestFolder.AddSwitch("Per-Round Quest Preferences",nil,"rbc","questpreferences",{Tooltip="If no offered quest matches, reroll once when available; then choose by current bees, upgrades and amulet bonuses."})
-                local roundPrefs=controls.rbc.AddFolder("Quest Preferences By Round")
-                local questOptions=table.clone(state.rbcChoices.types)
-                for _,field in ipairs(workspace.FlowerZones:GetChildren()) do table.insert(questOptions,"Field: "..field.Name) end
-                for round=1,25 do
-                    local key=tostring(round)
-                    cfg.rbc.roundquests[key]=cfg.rbc.roundquests[key] or {}
-                    roundPrefs.AddDropdown("Round "..round,questOptions,nil,nil,cfg.rbc.roundquests,key,{Multiple=true})
-                end
+				cfg.rbc.questpreferences = false
                 rbcQuestFolder.AddSwitch("Reroll If Hive Color Not Met", nil, "rbc", "rerollquests")
 				rbcQuestFolder.AddSlider("Minimum Round For Reroll", nil, 4, 25, "rbc", "rerollmin", { Left = true })
 				rbcQuestFolder.Toggle(true, true)
