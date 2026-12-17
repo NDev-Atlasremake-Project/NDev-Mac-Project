@@ -1595,7 +1595,6 @@ stopMovement = function()
 				state.tweennoclip = nil
 			end
 
-			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
 
 		if state.gyro then
@@ -1652,7 +1651,6 @@ gameApi.Setup = function(api)
 	api.BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile).GetBuffTile
 	api.MemoryMatch = require(ReplicatedStorage.Gui.MemoryMatch).RegisterTileSelected
 	api.LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect).Run
-	api.LocalPlanters = require(ReplicatedStorage.LocalPlanters).CheckForNearbyHarvestablePlanters
 	api.MemoryMatchManager = require(ReplicatedStorage.MemoryMatchManager).SetActiveGame
 	api.ClientMonsterTools = require(ReplicatedStorage.ClientMonsterTools).GetSpawnerCooldown
 	api.RoboBearGuiClose = require(ReplicatedStorage.Gui.RoboBearGui).ClosePromptBox
@@ -1673,9 +1671,6 @@ gameApi.Setup = function(api)
 	api.ToysText = require(activatables.Toys).ButtonText
 	secureCall(api.LocalCollect)
 
-	if type(debug.getupvalue(api.LocalPlanters, 1)) ~= "table" then
-		error("debug.getupvalue failed")
-	end
 
 	if not getconnections(gameGui.Dialog.ButtonOverlay.MouseButton1Click)[1].Function then
 		error("getconnections failed")
@@ -3206,7 +3201,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.0.7"
+	peekHeader.Text = "NDev-Macscript  •  v3.1.0"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3350,7 +3345,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.0.7"
+		verBadge.Text = "v3.1.0"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -44299,13 +44294,15 @@ do
 		local optionFrame = dialog.OptionFrame
 		local now = os.clock()
 
-		while not (not dialog.Visible or not (os.clock() - now < 20)) do
+		while not (not dialog.Visible or not (os.clock() - now < 45)) do
 			if not optionFrame.Visible then
 				local incrementDialogue = localPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
 				secureCall(incrementDialogue.Invoke, incrementDialogue)
-				RunService.Heartbeat:Wait()
+				task.wait(0.22 + math.random() * 0.14)
 			else
+				task.wait(0.2 + math.random() * 0.12)
 				input:pressButton(pickFirstOption and optionFrame.Option1 or optionFrame.Option3.Visible and optionFrame.Option3 or optionFrame.Option2.Visible and optionFrame.Option2 or optionFrame.Option1, true, true)
+				task.wait(0.18 + math.random() * 0.1)
 			end
 		end
 	end
@@ -55544,39 +55541,33 @@ end
 			end
 		end
 
+		-- Harvest using the planter's own world coordinates (planterData.position, read from
+		-- workspace.Planters) and the real E key. No internal ActorID / remote needed.
+		state.harvestPlanterByE = function(planterData)
+			for attempt = 1, 3 do
+				if not findPlanter(planterData.name) then
+					return true
+				end
+				if distanceTo(planterData.position, true) > 6 then
+					walkTo(planterData.position, true, 5)
+				end
+				task.wait(0.35 + math.random() * 0.25)
+				input:pressActivateButton(true)
+				local waitStart = os.clock()
+				while findPlanter(planterData.name) and os.clock() - waitStart < 2.5 do
+					task.wait(0.15)
+				end
+			end
+			return not findPlanter(planterData.name)
+		end
+
 		local function harvestPlanter(planterData)
 			reportStatus(3)
 			logger.log("Harvesting", planterData.name, "in", planterData.field)
 			setField(planterData.field)
 			goToField()
 			walkTo(planterData.position, true, 5)
-			local planterTypes, actorID = secureCall(require(ReplicatedStorage.PlanterTypes).GetTypes)
-
-			for _, localPlanter in pairs(debug.getupvalue(gameApi.LocalPlanters, 1)) do
-				if localPlanter.IsMine then
-					if planterTypes[localPlanter.Type].DisplayName == planterData.name then
-						actorID = localPlanter.ActorID
-						break
-					end
-				end
-			end
-
-			if not actorID then
-				logger.warn("Failed to find planter ID for", planterData.name)
-				error("return", 0)
-			end
-
-			for i = 1, 2 do
-				if findPlanter(planterData.name) then
-					input:pressActivateButton()
-					gameApi:Event("PlanterModelCollect", actorID)
-					local now = os.clock()
-
-					while not (not findPlanter(planterData.name) or not (os.clock() - now < 2)) do
-						RunService.Heartbeat:Wait()
-					end
-				end
-			end
+			state.harvestPlanterByE(planterData)
 
 			if findPlanter(planterData.name) then
 				logger.warn("Failed to harvest", planterData.name)
@@ -60432,21 +60423,7 @@ do
 			end
 
 			setField(label)
-			local platform = state.platform
 			local now = os.clock()
-
-			if not platform then
-				platform = Instance.new("Part")
-				state.platform = platform
-				platform.Anchored = true
-				platform.CanCollide = true
-				platform.Transparency = 1
-				platform.Size = Vector3.new(200, 1, 200)
-				platform.Parent = workspace
-			else
-				platform.Orientation = Vector3.new(0, 0, 0)
-				platform.Size = Vector3.new(200, 1, 200)
-			end
 
 			threads:Cancel("stickbugfield")
 
@@ -61217,22 +61194,7 @@ do
 			end
 		else
 			local vector2 = Vector3.new(530, 68, 160)
-			local platform = state.platform
-
-			if not platform then
-				platform = Instance.new("Part")
-				state.platform = platform
-				platform.Anchored = true
-				platform.CanCollide = true
-				platform.Transparency = 1
-				platform.Size = vector + Vector3.new(125, 1, 10)
-				platform.Position = vector2
-				platform.Parent = workspace
-			else
-				platform.Orientation = Vector3.new(0, 0, 0)
-				platform.Size = vector + Vector3.new(125, 1, 10)
-				platform.Position = vector2
-			end
+			-- Invisible air platform removed
 
 			if distanceTo(vector2) > 50 then
 				goTo(Vector3.new(345, 87, 191))
@@ -61795,25 +61757,7 @@ do
 						end
 					end
 
-					if cfg.vars.movement == "Walk" then
-						local platform = state.platform
-
-						if not platform then
-							local Part = Instance.new("Part")
-							state.platform = Part
-							Part.Anchored = true
-							Part.CanCollide = true
-							Part.Transparency = 1
-							Part.Position = Vector3.new(284.25, 75, -61)
-							Part.Orientation = Vector3.new(135, 0, 0)
-							Part.Size = Vector3.new(10, 1, 30)
-							Part.Parent = workspace
-						else
-							platform.Position = Vector3.new(284.25, 75, -61)
-							platform.Orientation = Vector3.new(135, 0, 0)
-							platform.Size = Vector3.new(10, 1, 30)
-						end
-					end
+					-- Invisible Tunnel Bear ramp removed
 
 					reportStatus(3)
 					logger.log("Killing Tunnel Bear")
@@ -62201,22 +62145,7 @@ do
 						end
 					else
 						local vector2 = Vector3.new(-258, 106, 483)
-						local platform = state.platform
-
-						if not platform then
-							platform = Instance.new("Part")
-							state.platform = platform
-							platform.Anchored = true
-							platform.CanCollide = true
-							platform.Transparency = 1
-							platform.Size = vector + Vector3.new(10, 1, 10)
-							platform.Position = vector2
-							platform.Parent = workspace
-						else
-							platform.Orientation = Vector3.new(0, 0, 0)
-							platform.Size = vector + Vector3.new(10, 1, 10)
-							platform.Position = vector2
-						end
+						-- Invisible Coconut Crab sky platform removed
 
 						if distanceTo(vector2) > 50 then
 							goTo(Vector3.new(-450, 123, 483), "Crab Wait")
@@ -64352,17 +64281,8 @@ do
 				setField(planter.field)
 				goToField()
 				walkTo(planter.position, true, 5)
-				local planterTypes, actorID = secureCall(require(ReplicatedStorage.PlanterTypes).GetTypes)
-				for _, localPlanter in pairs(debug.getupvalue(gameApi.LocalPlanters, 1)) do
-					if localPlanter.IsMine and planterTypes[localPlanter.Type] and planterTypes[localPlanter.Type].DisplayName == planter.name then
-						actorID = localPlanter.ActorID
-						break
-					end
-				end
-				if actorID then
-					input:pressActivateButton()
-					gameApi:Event("PlanterModelCollect", actorID)
-					task.wait(1)
+				if state.harvestPlanterByE then
+					state.harvestPlanterByE(planter)
 				end
 				return true
 			end
@@ -64855,248 +64775,7 @@ do
 		statusText = "",
 		statusAt = 0,
 	}
-	state.sproutHop = sproutHop
-
-	function sproutHop:IsActive()
-		if not cfg.sprouts.hop or state.stop then
-			return false
-		end
-		if state.roboRepair and state.roboRepair:IsActive() then
-			return false
-		end
-		if state.viciousHop and state.viciousHop:IsActive() then
-			return false
-		end
-		return true
-	end
-
-	function sproutHop:Status(...)
-		local parts = {}
-		for _, v in ipairs({ ... }) do
-			table.insert(parts, tostring(v))
-		end
-		local text = "Sprout Hop: " .. table.concat(parts, " ")
-		if text ~= self.statusText or os.clock() - self.statusAt > 30 then
-			self.statusText = text
-			self.statusAt = os.clock()
-			logger.log(text)
-			if self.statusLabel then
-				pcall(function()
-					self.statusLabel.Text = text
-				end)
-			end
-		end
-	end
-
-	function sproutHop:EnsureWatch()
-		if connections:Get("sprouts") then
-			return
-		end
-		connections:Add("sprouts", workspace.Sprouts.ChildAdded:Connect(function(G)
-			if G.Name == "Sprout" then
-				tracked.sprouts[G] = true
-			end
-		end))
-		connections:Add("sprouts2", workspace.Sprouts.ChildRemoved:Connect(function(G)
-			if G.Name == "Sprout" then
-				tracked.sprouts[G] = nil
-			end
-		end))
-		for _, G in ipairs(workspace.Sprouts:GetChildren()) do
-			if G.Name == "Sprout" then
-				tracked.sprouts[G] = true
-			end
-		end
-	end
-
-	function sproutHop:Visited()
-		if type(cache.SproutHopVisited) ~= "table" then
-			cache.SproutHopVisited = {}
-		end
-		local now = os.time()
-		for jobId, at in pairs(cache.SproutHopVisited) do
-			if type(at) ~= "number" or now - at > 3600 then
-				cache.SproutHopVisited[jobId] = nil
-			end
-		end
-		return cache.SproutHopVisited
-	end
-
-	function sproutHop:MarkVisited(jobId)
-		if jobId and jobId ~= "" then
-			self:Visited()[jobId] = os.time()
-		end
-	end
-
-	function sproutHop:FetchServers()
-		local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true"
-		local body = httprequest({ Method = "GET", Url = url }, "Sprout Hop: failed to fetch server list")
-		if not body then
-			return nil
-		end
-		local ok, decoded = pcall(function()
-			return HttpService:JSONDecode(body)
-		end)
-		if not ok or type(decoded) ~= "table" or type(decoded.data) ~= "table" then
-			return nil
-		end
-		return decoded.data
-	end
-
-	function sproutHop:EnsureTeleportWatch()
-		if connections:Get("sprouthopteleport") then
-			return
-		end
-		connections:Add("sprouthopteleport", TeleportService.TeleportInitFailed:Connect(function(player, teleportResult, errorMessage)
-			if player == localPlayer and self.hopping then
-				self.teleportFailed = true
-				self.hopping = false
-				logger.warn("Sprout Hop: Teleport failed (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
-			end
-		end))
-	end
-
-	function sproutHop:WaitHop()
-		while self:IsActive() and self.hopping and os.clock() - self.hopAt < 45 do
-			if game.JobId ~= self.hopFrom then
-				return
-			end
-			task.wait(1)
-		end
-		if game.JobId == self.hopFrom then
-			self.hopping = false
-			if self.teleportFailed then
-				self:Status("Teleport failed, retrying next server")
-			else
-				self:Status("Teleport timed out after 45s, retrying server hop")
-			end
-			task.wait(3)
-		end
-	end
-
-	function sproutHop:Hop()
-		if self.hopping then
-			return
-		end
-		self.hopping = true
-		self.teleportFailed = false
-		self.hopFrom = game.JobId
-		self.hopAt = os.clock()
-		self:EnsureTeleportWatch()
-		self:MarkVisited(game.JobId)
-		local candidates = {}
-		local servers = self:FetchServers()
-		if servers then
-			local visited = self:Visited()
-			local maxPlayers = tonumber(cfg.sprouts.hopmaxplayers)
-			for _, server in ipairs(servers) do
-				if server.id and server.id ~= game.JobId and not visited[server.id] and (server.playing or 0) < (server.maxPlayers or 50) then
-					if not maxPlayers or (server.playing or 0) <= maxPlayers then
-						table.insert(candidates, server)
-					end
-				end
-			end
-		end
-		saveConfig(true)
-		if #candidates > 0 then
-			local pick = candidates[math.random(1, #candidates)]
-			self:MarkVisited(pick.id)
-			saveConfig(true)
-			self:Status("Hopping server (" .. tostring(pick.playing or "?") .. " players)")
-			TeleportService:TeleportToPlaceInstance(game.PlaceId, pick.id, localPlayer)
-		else
-			self:Status("Hopping to random server")
-			TeleportService:Teleport(game.PlaceId, localPlayer)
-		end
-		task.delay(45, function()
-			if game.JobId == self.hopFrom then
-				self.hopping = false
-			end
-		end)
-	end
-
-	function sproutHop:WaitReady()
-		while self:IsActive() do
-			local character = localPlayer.Character
-			if character and character:FindFirstChild("HumanoidRootPart") and state.hive then
-				return true
-			end
-			task.wait(1)
-		end
-		return false
-	end
-
-	function sproutHop:Loop()
-		while self:IsActive() do
-			local ok, err = pcall(function()
-				if not self:WaitReady() then
-					return
-				end
-				self:EnsureWatch()
-				local waitFor = tonumber(cfg.sprouts.hopwait) or 15
-				local deadline = os.clock() + waitFor
-				local sprout = nil
-				repeat
-					sprout = findSprout()
-					if sprout then
-						break
-					end
-					task.wait(1)
-				until os.clock() >= deadline or not self:IsActive()
-				if not self:IsActive() then
-					return
-				end
-				if sprout then
-					self:Status("Sprout found, farming and collecting loot")
-					local guard = 0
-					while self:IsActive() and findSprout() and guard < 10 do
-						guard += 1
-						local ok2, err2 = pcall(farmSprouts)
-						if not ok2 and err2 ~= "return" then
-							logger.warn("Sprout Hop:", err2)
-						end
-						task.wait(0.5)
-					end
-					if shouldConvert() then
-						convertHoney()
-					end
-					self:Status("Sprout finished, hopping server")
-				else
-					self:Status("No sprout in server, hopping server")
-				end
-				self:Hop()
-				self:WaitHop()
-			end)
-			if not ok and err ~= "return" then
-				logger.warn("Sprout Hop:", err)
-				task.wait(3)
-			end
-		end
-		self.started = false
-	end
-
-	function sproutHop:Start()
-		if self.started then
-			return
-		end
-		self.started = true
-		self:EnsureWatch()
-		self:EnsureTeleportWatch()
-		if not threads:Get("SproutHop") then
-			threads:Add("SproutHop", function()
-				self:Loop()
-			end)
-		end
-		self:Status("Starting Sprout server hop")
-	end
-
-	function sproutHop:Stop()
-		self:Status("Sprout Hop disabled")
-	end
-
-	if cfg.sprouts.hop then
-		sproutHop:Start()
-	end
+	state.sproutHop = nil
 
 	local viciousHop = {
 		started = false,
@@ -65108,287 +64787,7 @@ do
 		statusText = "",
 		statusAt = 0,
 	}
-	state.viciousHop = viciousHop
-
-	function viciousHop:IsActive()
-		if not cfg.combat.vicioushop or state.stop then
-			return false
-		end
-		if state.roboRepair and state.roboRepair:IsActive() then
-			return false
-		end
-		return true
-	end
-
-	function viciousHop:Status(...)
-		local parts = {}
-		for _, v in ipairs({ ... }) do
-			table.insert(parts, tostring(v))
-		end
-		local text = "Vicious Hop: " .. table.concat(parts, " ")
-		if text ~= self.statusText or os.clock() - self.statusAt > 30 then
-			self.statusText = text
-			self.statusAt = os.clock()
-			logger.log(text)
-			if self.statusLabel then
-				pcall(function()
-					self.statusLabel.Text = text
-				end)
-			end
-		end
-	end
-
-	function viciousHop:FindVicious()
-		local monsters = workspace:FindFirstChild("Monsters")
-		if not monsters then
-			return nil
-		end
-		for _, child in ipairs(monsters:GetChildren()) do
-			if string.find(child.Name, "Vicious", 1, true) then
-				local root = child:FindFirstChild("HumanoidRootPart")
-				if root then
-					local field = getFieldAt(root.Position)
-					if field and availableFields[field.Name] then
-						local level = tonumber(string.match(child.Name, "%d+"))
-						local gifted = string.find(child.Name, "Gifted", 1, true) ~= nil
-						return child, level, gifted, field.Name
-					end
-				end
-			end
-		end
-		return nil
-	end
-
-	function viciousHop:Visited()
-		if type(cache.ViciousHopVisited) ~= "table" then
-			cache.ViciousHopVisited = {}
-		end
-		local now = os.time()
-		for jobId, at in pairs(cache.ViciousHopVisited) do
-			if type(at) ~= "number" or now - at > 3600 then
-				cache.ViciousHopVisited[jobId] = nil
-			end
-		end
-		return cache.ViciousHopVisited
-	end
-
-	function viciousHop:MarkVisited(jobId)
-		if jobId and jobId ~= "" then
-			self:Visited()[jobId] = os.time()
-		end
-	end
-
-	function viciousHop:FetchServers()
-		local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true"
-		local body = httprequest({ Method = "GET", Url = url }, "Vicious Hop: failed to fetch server list")
-		if not body then
-			return nil
-		end
-		local ok, decoded = pcall(function()
-			return HttpService:JSONDecode(body)
-		end)
-		if not ok or type(decoded) ~= "table" or type(decoded.data) ~= "table" then
-			return nil
-		end
-		return decoded.data
-	end
-
-	function viciousHop:EnsureTeleportWatch()
-		if connections:Get("vicioushopteleport") then
-			return
-		end
-		connections:Add("vicioushopteleport", TeleportService.TeleportInitFailed:Connect(function(player, teleportResult, errorMessage)
-			if player == localPlayer and self.hopping then
-				self.teleportFailed = true
-				self.hopping = false
-				logger.warn("Vicious Hop: Teleport failed (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
-			end
-		end))
-	end
-
-	function viciousHop:WaitHop()
-		while self:IsActive() and self.hopping and os.clock() - self.hopAt < 45 do
-			if game.JobId ~= self.hopFrom then
-				return
-			end
-			task.wait(1)
-		end
-		if game.JobId == self.hopFrom then
-			self.hopping = false
-			if self.teleportFailed then
-				self:Status("Teleport failed, retrying next server")
-			else
-				self:Status("Teleport timed out after 45s, retrying server hop")
-			end
-			task.wait(3)
-		end
-	end
-
-	function viciousHop:Hop()
-		if self.hopping then
-			return
-		end
-		self.hopping = true
-		self.teleportFailed = false
-		self.hopFrom = game.JobId
-		self.hopAt = os.clock()
-		self:EnsureTeleportWatch()
-		self:MarkVisited(game.JobId)
-		local candidates = {}
-		local servers = self:FetchServers()
-		if servers then
-			local visited = self:Visited()
-			local maxPlayers = tonumber(cfg.combat.vicioushopmaxplayers)
-			for _, server in ipairs(servers) do
-				if server.id and server.id ~= game.JobId and not visited[server.id] and (server.playing or 0) < (server.maxPlayers or 50) then
-					if not maxPlayers or (server.playing or 0) <= maxPlayers then
-						table.insert(candidates, server)
-					end
-				end
-			end
-		end
-		saveConfig(true)
-		if #candidates > 0 then
-			local pick = candidates[math.random(1, #candidates)]
-			self:MarkVisited(pick.id)
-			saveConfig(true)
-			self:Status("Hopping server (" .. tostring(pick.playing or "?") .. " players)")
-			TeleportService:TeleportToPlaceInstance(game.PlaceId, pick.id, localPlayer)
-		else
-			self:Status("Hopping to random server")
-			TeleportService:Teleport(game.PlaceId, localPlayer)
-		end
-		task.delay(45, function()
-			if game.JobId == self.hopFrom then
-				self.hopping = false
-			end
-		end)
-	end
-
-	function viciousHop:WaitReady()
-		while self:IsActive() do
-			local character = localPlayer.Character
-			local humanoid = character and character:FindFirstChild("Humanoid")
-			if character and character:FindFirstChild("HumanoidRootPart") and humanoid and humanoid.Health > 0 then
-				return true
-			end
-			task.wait(1)
-		end
-		return false
-	end
-
-	function viciousHop:Fight(model, level, gifted, fieldName)
-		self:Status("Found", gifted and "Gifted" or "", "Vicious Bee (lvl", tostring(level or "?") .. ") in", fieldName .. ", claiming hive to fight")
-		if not state.hive then
-			claimHive()
-			updateAvailableFields()
-		end
-		if not state.hive then
-			self:Status("Failed to claim hive, hopping server")
-			return
-		end
-		task.wait(2)
-		local saved = {
-			killvicious = cfg.combat.killvicious,
-			giftedvicious = cfg.combat.giftedvicious,
-			combatMin = cfg.combat.viciousmin,
-			combatMax = cfg.combat.viciousmax,
-			progMin = cfg.progression.viciousmin,
-			progMax = cfg.progression.viciousmax,
-		}
-		cfg.combat.killvicious = true
-		cfg.combat.giftedvicious = false
-		cfg.combat.viciousmin = 1
-		cfg.combat.viciousmax = 12
-		cfg.progression.viciousmin = 1
-		cfg.progression.viciousmax = 12
-		self.fighting = true
-		local deadline = os.clock() + 240
-		local killed = false
-		while self:IsActive() and os.clock() < deadline do
-			if not model.Parent then
-				killed = true
-				break
-			end
-			task.wait(1)
-		end
-		if killed then
-			self:Status("Vicious Bee defeated, collecting loot")
-			local lootDeadline = os.clock() + 8
-			while self:IsActive() and os.clock() < lootDeadline do
-				task.wait(1)
-			end
-		else
-			self:Status("Vicious Bee fight exceeded 240s, hopping server")
-		end
-		self.fighting = false
-		cfg.combat.killvicious = saved.killvicious
-		cfg.combat.giftedvicious = saved.giftedvicious
-		cfg.combat.viciousmin = saved.combatMin
-		cfg.combat.viciousmax = saved.combatMax
-		cfg.progression.viciousmin = saved.progMin
-		cfg.progression.viciousmax = saved.progMax
-	end
-
-	function viciousHop:Loop()
-		while self:IsActive() do
-			local ok, err = pcall(function()
-				if not self:WaitReady() then
-					return
-				end
-				local waitFor = tonumber(cfg.combat.vicioushopwait) or 15
-				local deadline = os.clock() + waitFor
-				local model, level, gifted, fieldName = nil, nil, false, nil
-				repeat
-					model, level, gifted, fieldName = self:FindVicious()
-					if model then
-						break
-					end
-					task.wait(1)
-				until os.clock() >= deadline or not self:IsActive()
-				if not self:IsActive() then
-					return
-				end
-				if model then
-					self:Fight(model, level, gifted, fieldName)
-				else
-					self:Status("No Vicious Bee in server, hopping server")
-				end
-				self:Hop()
-				self:WaitHop()
-			end)
-			if not ok and err ~= "return" then
-				logger.warn("Vicious Hop:", err)
-				self.fighting = false
-				task.wait(3)
-			end
-		end
-		self.fighting = false
-		self.started = false
-	end
-
-	function viciousHop:Start()
-		if self.started then
-			return
-		end
-		self.started = true
-		self:EnsureTeleportWatch()
-		if not threads:Get("ViciousHop") then
-			threads:Add("ViciousHop", function()
-				self:Loop()
-			end)
-		end
-		self:Status("Starting Vicious Bee server hop")
-	end
-
-	function viciousHop:Stop()
-		self.fighting = false
-		self:Status("Vicious Hop disabled")
-	end
-
-	if cfg.combat.vicioushop then
-		viciousHop:Start()
-	end
+	state.viciousHop = nil
 
 		v129 = function(options)
 			local popStarAura = cfg.autofarm.autopopstar and (buffs["Pop Star Aura"] or buffs["Tidal Surge"]) or cfg.autofarm.autoscorchingstar and buffs["Scorching Star Aura"] or cfg.autofarm.autogummystar and buffs["Gummy Star Aura"]
@@ -68535,11 +67934,11 @@ end
 				local optionFrame2 = dialog.OptionFrame
 				local now = os.clock()
 
-				while not (not dialog.Visible or not (os.clock() - now < 10)) do
+				while not (not dialog.Visible or not (os.clock() - now < 25)) do
 					if not optionFrame2.Visible then
 						local incrementDialogue = localPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
 						secureCall(incrementDialogue.Invoke, incrementDialogue)
-						RunService.Heartbeat:Wait()
+						task.wait(0.22 + math.random() * 0.14)
 					else
 						input:pressButton(string.find(optionFrame2.Option1.Text, "Give Present") and optionFrame2.Option2 or optionFrame2.Option1, true, true)
 					end
@@ -71151,7 +70550,6 @@ do
      if humanoid==currentHumanoid and currentRoot then
       humanoid:MoveTo(currentRoot.Position)
      end
-     if humanoid.Health>0 then humanoid:ChangeState(Enum.HumanoidStateType.Freefall) end
     end
    end)
   end
@@ -73283,7 +72681,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.0.7"
+	local SCRIPT_VERSION = "v3.1.0"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -74326,23 +73724,7 @@ do
 				controls["Gifted Vicious Only"] = viciousFolder.AddSwitch("Gifted Vicious Only", nil, "combat", "giftedvicious")
 				viciousFolder.AddSlider("Min Level", nil, 1, 12, "combat", "viciousmin", { Left = true })
 				viciousFolder.AddSlider("Max Level", nil, 1, 12, "combat", "viciousmax", { Left = true })
-				controls["Vicious Server Hop"] = viciousFolder.AddSwitch("Vicious Server Hop", function(n)
-					if n and state.viciousHop then
-						state.viciousHop:Start()
-					elseif state.viciousHop then
-						state.viciousHop:Stop()
-					end
-				end, "combat", "vicioushop", { Tooltip = "Hop servers until one has a Vicious Bee (normal or Gifted), open the hive and fight it, then hop again. Put Atlas in autoexec so it reloads after each hop." })
-				viciousFolder.AddDropdown("Wait For Vicious", { "0", "15", "30", "60" }, nil, nil, "combat", "vicioushopwait")
-				viciousFolder.AddDropdown("Max Players", { "Any", "5", "10", "20" }, nil, nil, "combat", "vicioushopmaxplayers")
-				if state.viciousHop then
-					state.viciousHop.statusLabel = viciousFolder.AddLabel("Vicious Hop: idle")
-				end
-				viciousFolder.AddButton("Hop Now", function()
-					if state.viciousHop then
-						state.viciousHop:Hop()
-					end
-				end)
+				cfg.combat.vicioushop = false
 
 				controls["Auto Kill Windy Bee"] = windyFolder.AddSwitch("Auto Kill Windy Bee", function(n)
 					watchNpcBees(n)
@@ -74357,19 +73739,7 @@ do
 				windyFolder.AddSlider("Min Level", nil, 1, 25, "combat", "windymin", { Left = true })
 				windyFolder.AddSlider("Max Level", nil, 1, 25, "combat", "windymax", { Left = true })
 				controls["Auto Coconut Crab"] = crabFolder.AddSwitch("Auto Kill Coconut Crab", nil, "combat", "killcrab")
-				local crabMethodDropdown = nil
-
-				crabMethodDropdown = crabFolder.AddDropdown("Kill Method", { "Walk", "Tween" }, nil, function(n)
-					if n == "Tween" and cfg.vars.movement == "Walk" then
-						ui.Notify("Coconut Crab", "Tween kill method requires\ntween movement")
-						crabMethodDropdown.Set("Walk")
-					else
-						combat2.crabmethod = n
-						saveConfig()
-					end
-				end)
-
-				crabMethodDropdown.Set(combat2.crabmethod)
+				combat2.crabmethod = "Walk"
 				crabFolder.AddSwitch("Auto Oil", nil, "combat", "craboil")
 				controls["Auto Kill Mondo Chick"] = mondoFolder.AddSwitch("Auto Kill Mondo Chick", nil, "combat", "killmondochick")
 				controls["Collect Mondo Chick Loot"] = mondoFolder.AddSwitch("Collect Mondo Chick Loot", nil, "combat", "lootmondo")
