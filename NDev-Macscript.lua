@@ -264,7 +264,7 @@ local cfg = {
 		farmposenabled = false,
 		farmposition = false,
 		prioritytokens = false,
-		dupedtokens = false,
+		dupedtokens = { Smiley = true, ["Bear Morph"] = true },
 		farmbadges = false,
 		badgesclaim = false,
 		badgep = "Lowest Pollen Needed",
@@ -3185,7 +3185,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.2.3"
+	peekHeader.Text = "NDev-Macscript  •  v2.2.4"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3325,7 +3325,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.2.3"
+		verBadge.Text = "v2.2.4"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -73272,7 +73272,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.2.3"
+	local SCRIPT_VERSION = "v2.2.4"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73873,6 +73873,9 @@ do
 				}
 				for H, G in pairs(buffIconIds) do
 					dupedIconIds[H] = G
+				end
+				if type(cfg.autofarm.dupedtokens) ~= "table" then
+					cfg.autofarm.dupedtokens = { Smiley = true, ["Bear Morph"] = true }
 				end
 				farmFolder.AddDropdown("Allowed Duped Tokens", dupedIconIds, true, function(n)
 					for H, G in pairs(dupedIconIds) do
