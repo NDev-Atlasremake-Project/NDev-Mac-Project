@@ -2126,16 +2126,21 @@ do
 	local vector22 = Vector2.new(450, 280)
 	local vector23 = Vector2.new(450, 280)
 	local vector24 = Vector2.new(450, 280)
-	local color_ = Color3.fromRGB(11, 15, 24)
-	local color_2 = Color3.fromRGB(17, 24, 38)
-	local color_3 = Color3.fromRGB(23, 33, 52)
-	local color_4 = Color3.fromRGB(32, 46, 70)
-	local color_5 = Color3.fromRGB(44, 64, 96)
+	local color_ = Color3.fromRGB(13, 11, 9)
+	local color_2 = Color3.fromRGB(20, 17, 13)
+	local color_3 = Color3.fromRGB(28, 23, 17)
+	local color_4 = Color3.fromRGB(36, 30, 22)
+	local color_5 = Color3.fromRGB(245, 158, 11)
 	local ImageLabel = _G.background and Instance.new("ImageLabel") or Instance.new("Frame")
 	ImageLabel.Name = "Window"
 	ImageLabel.Active = true
 	ImageLabel.BackgroundColor3 = color_
-	ImageLabel.BackgroundTransparency = 0.05
+	ImageLabel.BackgroundTransparency = 0.04
+	local winStroke = Instance.new("UIStroke")
+	winStroke.Color = Color3.fromRGB(245, 158, 11)
+	winStroke.Thickness = 1.2
+	winStroke.Transparency = 0.62
+	winStroke.Parent = ImageLabel
 	ImageLabel.BorderSizePixel = 0
 	ImageLabel.ClipsDescendants = true
 	ImageLabel.Position = UDim2.new(0, 5, 0, 100)
@@ -2267,7 +2272,7 @@ connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
 end))
 
 	local title = "NDev-Macscript"
-	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(14, 165, 233)
+	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(245, 158, 11)
 	local isDesktop = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
 	if _G.background then
@@ -2277,36 +2282,36 @@ end))
 	isDesktop = _G.desktop or isDesktop
 	local Frame = Instance.new("Frame")
 	Frame.Name = "Bar"
-	Frame.BackgroundColor3 = Color3.fromRGB(15, 21, 34)
+	Frame.BackgroundColor3 = Color3.fromRGB(20, 17, 13)
 	Frame.BorderSizePixel = 0
-	Frame.Size = UDim2.new(1, 0, 0, 38)
+	Frame.Size = UDim2.new(1, 0, 0, 46)
 	Frame:SetAttribute("AtlasPreserveBeeColors", true)
 	uiParts.bar = Frame
 	local UICorner = Instance.new("UICorner")
-	UICorner.CornerRadius = UDim.new(0, 14)
+	UICorner.CornerRadius = UDim.new(0, 18)
 	UICorner.Parent = Frame
 	local TextLabel = Instance.new("TextLabel")
 	TextLabel.Name = "Title"
 	TextLabel.BackgroundTransparency = 1
 	TextLabel.Font = Enum.Font.GothamBold
 	TextLabel.Text = title
-	TextLabel.TextColor3 = Color3.fromRGB(240, 248, 255)
+	TextLabel.TextColor3 = Color3.fromRGB(254, 243, 199)
 	TextLabel.TextSize = 14
 	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel.Position = UDim2.new(0, 28, 0, 0)
-	TextLabel.Size = UDim2.new(0, 145, 0, 38)
+	TextLabel.Position = UDim2.new(0, 46, 0, 0)
+	TextLabel.Size = UDim2.new(0, 145, 0, 46)
 	TextLabel.Parent = Frame
 	local ImageButton = Instance.new("ImageButton")
 	ImageButton.Name = "Indicator"
 	ImageButton.BackgroundTransparency = 1
-	ImageButton.Image = "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=4731371541"
-	ImageButton.Position = UDim2.new(1, -25, 0, 9)
+	ImageButton.Image = ""
+	ImageButton.Position = UDim2.new(1, -25, 0, 13)
 	ImageButton.Rotation = 90
 	ImageButton.Size = UDim2.new(0, 20, 0, 20)
 	ImageButton.Visible = false
 	ImageButton.Parent = Frame
 	local Frame2 = Instance.new("Frame")
-	Frame2.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
+	Frame2.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
 	Frame2.BackgroundTransparency = 0.72
 	Frame2.BorderSizePixel = 0
 	Frame2.Position = UDim2.new(0, 0, 1, -1)
@@ -2315,16 +2320,22 @@ end))
 	Frame2.Parent = Frame
 	local TextButton = Instance.new("TextButton")
 	TextButton.AutoButtonColor = false
-	TextButton.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
-	TextButton.BackgroundTransparency = 0.94
+	TextButton.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
+	TextButton.BackgroundTransparency = 1
 	TextButton.Font = Enum.Font.GothamSemibold
-	TextButton.TextColor3 = Color3.fromRGB(226, 232, 240)
+	TextButton.TextColor3 = Color3.fromRGB(168, 162, 158)
 	TextButton.TextSize = 12
-	TextButton.TextXAlignment = Enum.TextXAlignment.Left
-	TextButton.Size = UDim2.new(1, 0, 0, 28)
+	TextButton.TextXAlignment = Enum.TextXAlignment.Center
+	TextButton.AutomaticSize = Enum.AutomaticSize.X
+	TextButton.Size = UDim2.new(0, 0, 0, 28)
+	TextButton:SetAttribute("AtlasPreserveBeeColors", true)
 	uiParts.tabbutton = TextButton
+	local dockBtnPad = Instance.new("UIPadding")
+	dockBtnPad.PaddingLeft = UDim.new(0, 13)
+	dockBtnPad.PaddingRight = UDim.new(0, 13)
+	dockBtnPad.Parent = TextButton
 	local UICorner2 = Instance.new("UICorner")
-	UICorner2.CornerRadius = UDim.new(0, 9)
+	UICorner2.CornerRadius = UDim.new(1, 0)
 	UICorner2.Parent = TextButton
 	local ImageLabel2 = Instance.new("ImageLabel")
 	ImageLabel2.Name = "TabIcon"
@@ -2352,19 +2363,20 @@ end))
 	TextButton2.BackgroundColor3 = color_3
 	TextButton2.BorderSizePixel = 0
 	TextButton2.Font = Enum.Font.GothamSemibold
-	TextButton2.TextColor3 = Color3.fromRGB(224, 242, 254)
-	TextButton2.TextSize = 13
+	TextButton2.TextColor3 = Color3.fromRGB(251, 191, 36)
+	TextButton2.TextSize = 12.5
 	TextButton2.TextXAlignment = Enum.TextXAlignment.Left
-	TextButton2.Size = UDim2.new(1, 0, 0, 26)
+	TextButton2.Size = UDim2.new(1, 0, 0, 28)
+	TextButton2:SetAttribute("AtlasPreserveBeeColors", true)
 	TextButton2.Parent = Frame4
 	local UICorner3 = Instance.new("UICorner")
 	UICorner3.Name = "UICorner"
-	UICorner3.CornerRadius = UDim.new(0, 9)
+	UICorner3.CornerRadius = UDim.new(0, 11)
 	UICorner3.Parent = TextButton2
 	local folderStroke = Instance.new("UIStroke")
-	folderStroke.Color = Color3.fromRGB(56, 189, 248)
+	folderStroke.Color = Color3.fromRGB(245, 158, 11)
 	folderStroke.Thickness = 1
-	folderStroke.Transparency = 0.8
+	folderStroke.Transparency = 0.78
 	folderStroke.Parent = TextButton2
 	local ImageLabel3 = Instance.new("TextLabel")
 	ImageLabel3.Name = "Indicator"
@@ -2372,7 +2384,7 @@ end))
 	ImageLabel3.Font = Enum.Font.GothamBold
 	ImageLabel3.Text = "‹"
 	ImageLabel3.TextSize = 16
-	ImageLabel3.TextColor3 = Color3.fromRGB(125, 211, 252)
+	ImageLabel3.TextColor3 = Color3.fromRGB(251, 191, 36)
 	ImageLabel3.Position = UDim2.new(1, -24, 0, 3)
 	ImageLabel3.Rotation = 180
 	ImageLabel3.Size = UDim2.new(0, 20, 0, 20)
@@ -2398,6 +2410,7 @@ end))
 	UIPadding.Name = "UIPadding"
 	UIPadding.PaddingTop = UDim.new(0, 12)
 	UIPadding.PaddingLeft = UDim.new(0, 10)
+	UIPadding.PaddingRight = UDim.new(0, 10)
 	UIPadding.Parent = Frame5
 	local Frame6 = Instance.new("Frame")
 	Frame6.Name = "Frame"
@@ -2418,13 +2431,13 @@ end))
 		local TextButton3 = Instance.new("TextButton")
 		TextButton3.Name = "Button"
 		TextButton3.AutoButtonColor = false
-		TextButton3.BackgroundColor3 = Color3.fromRGB(14, 116, 144)
+		TextButton3.BackgroundColor3 = Color3.fromRGB(217, 119, 6)
 		TextButton3.BorderSizePixel = 0
 		TextButton3.ClipsDescendants = true
-		TextButton3.Font = Enum.Font.GothamSemibold
-		TextButton3.TextColor3 = Color3.fromRGB(240, 249, 255)
+		TextButton3.Font = Enum.Font.GothamBold
+		TextButton3.TextColor3 = Color3.fromRGB(17, 14, 10)
 		TextButton3.TextSize = 12
-		TextButton3.Size = UDim2.new(0, 96, 0, 24)
+		TextButton3.Size = UDim2.new(0, 104, 0, 24)
 		TextButton3:SetAttribute("AtlasPreserveBeeColors", true)
 		uiParts.button = TextButton3
 		local UICorner5 = Instance.new("UICorner")
@@ -2432,18 +2445,19 @@ end))
 		UICorner5.CornerRadius = UDim.new(0, 8)
 		UICorner5.Parent = TextButton3
 		local btnStroke = Instance.new("UIStroke")
-		btnStroke.Color = Color3.fromRGB(56, 189, 248)
+		btnStroke.Color = Color3.fromRGB(251, 191, 36)
 		btnStroke.Thickness = 1
-		btnStroke.Transparency = 0.55
+		btnStroke.Transparency = 0.4
 		btnStroke.Parent = TextButton3
 	end
 
 	local TextLabel2 = Instance.new("TextLabel")
 	TextLabel2.Name = "Label"
 	TextLabel2.BackgroundTransparency = 1
-	TextLabel2.Font = Enum.Font.GothamSemibold
-	TextLabel2.TextColor3 = Color3.new(1, 1, 1)
-	TextLabel2.TextSize = 13
+	TextLabel2.Font = Enum.Font.GothamMedium
+	TextLabel2.TextColor3 = Color3.fromRGB(231, 229, 228)
+	TextLabel2.TextSize = 12
+	TextLabel2.TextTruncate = Enum.TextTruncate.AtEnd
 	TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
 	uiParts.label = TextLabel2
 
@@ -2452,62 +2466,66 @@ end))
 		Frame8.Name = "Switch"
 		Frame8.BackgroundTransparency = 1
 		Frame8.BorderSizePixel = 0
-		Frame8.Size = UDim2.new(1, -20, 0, 22)
+		Frame8.Size = UDim2.new(1, 0, 0, 24)
 		uiParts.switch = Frame8
 		local TextButton3 = Instance.new("TextButton")
 		TextButton3.Name = "Switch"
 		TextButton3.AutoButtonColor = false
-		TextButton3.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
-		TextButton3.BackgroundTransparency = 0
+		TextButton3.BackgroundTransparency = 1
 		TextButton3.BorderSizePixel = 0
-		TextButton3.Font = Enum.Font.GothamBold
 		TextButton3.Text = ""
-		TextButton3.TextColor3 = Color3.new(1, 1, 1)
-		TextButton3.TextSize = 12
-		TextButton3.Position = UDim2.new(0, 0, 0.5, -9)
-		TextButton3.Size = UDim2.new(0, 34, 0, 18)
+		TextButton3.Size = UDim2.new(1, 0, 1, 0)
 		TextButton3:SetAttribute("AtlasPreserveBeeColors", true)
 		TextButton3.Parent = Frame8
+		local TextLabel3 = Instance.new("TextLabel")
+		TextLabel3.Name = "Title"
+		TextLabel3.BackgroundTransparency = 1
+		TextLabel3.Position = UDim2.new(0, 0, 0, 0)
+		TextLabel3.Size = UDim2.new(1, -64, 1, 0)
+		TextLabel3.Font = Enum.Font.GothamMedium
+		TextLabel3.TextColor3 = Color3.fromRGB(168, 162, 158)
+		TextLabel3.TextSize = 12
+		TextLabel3.TextTruncate = Enum.TextTruncate.AtEnd
+		TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
+		TextLabel3:SetAttribute("AtlasPreserveBeeColors", true)
+		TextLabel3.Parent = TextButton3
+		local track = Instance.new("Frame")
+		track.Name = "Track"
+		track.BackgroundColor3 = Color3.fromRGB(36, 30, 22)
+		track.BorderSizePixel = 0
+		track.Position = UDim2.new(1, -38, 0.5, -9)
+		track.Size = UDim2.new(0, 36, 0, 18)
+		track:SetAttribute("AtlasPreserveBeeColors", true)
+		track.Parent = TextButton3
 		local UICorner5 = Instance.new("UICorner")
 		UICorner5.Name = "UICorner"
 		UICorner5.CornerRadius = UDim.new(1, 0)
-		UICorner5.Parent = TextButton3
+		UICorner5.Parent = track
 		local swStroke = Instance.new("UIStroke")
 		swStroke.Name = "TrackStroke"
-		swStroke.Color = Color3.fromRGB(71, 85, 105)
+		swStroke.Color = Color3.fromRGB(120, 100, 75)
 		swStroke.Thickness = 1
-		swStroke.Transparency = 0.35
-		swStroke.Parent = TextButton3
+		swStroke.Transparency = 0.45
+		swStroke.Parent = track
 		local knob = Instance.new("Frame")
 		knob.Name = "Knob"
-		knob.BackgroundColor3 = Color3.fromRGB(203, 213, 225)
+		knob.BackgroundColor3 = Color3.fromRGB(168, 162, 158)
 		knob.BorderSizePixel = 0
 		knob.Position = UDim2.new(0, 2, 0.5, -7)
 		knob.Size = UDim2.new(0, 14, 0, 14)
 		knob:SetAttribute("AtlasPreserveBeeColors", true)
-		knob.Parent = TextButton3
+		knob.Parent = track
 		local knobCorner = Instance.new("UICorner")
 		knobCorner.CornerRadius = UDim.new(1, 0)
 		knobCorner.Parent = knob
-		local TextLabel3 = Instance.new("TextLabel")
-		TextLabel3.Name = "Title"
-		TextLabel3.BackgroundTransparency = 1
-		TextLabel3.Position = UDim2.new(0, 42, 0, -1)
-		TextLabel3.Size = UDim2.new(0, 200, 0, 20)
-		TextLabel3.Font = Enum.Font.GothamMedium
-		TextLabel3.TextColor3 = Color3.fromRGB(186, 198, 214)
-		TextLabel3.TextSize = 12.5
-		TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
-		TextLabel3:SetAttribute("AtlasPreserveBeeColors", true)
-		TextLabel3.Parent = TextButton3
 	end
 
 	do
 		local Frame8 = Instance.new("Frame")
 		Frame8.Name = "TextBox"
-		Frame8.BackgroundColor3 = Color3.fromRGB(15, 23, 38)
+		Frame8.BackgroundColor3 = Color3.fromRGB(22, 18, 13)
 		Frame8.BorderSizePixel = 0
-		Frame8.Size = UDim2.new(1, -15, 0, 24)
+		Frame8.Size = UDim2.new(1, 0, 0, 24)
 		Frame8:SetAttribute("AtlasPreserveBeeColors", true)
 		uiParts.textbox = Frame8
 		local UICorner5 = Instance.new("UICorner")
@@ -2515,7 +2533,7 @@ end))
 		UICorner5.CornerRadius = UDim.new(0, 8)
 		UICorner5.Parent = Frame8
 		local tbStroke = Instance.new("UIStroke")
-		tbStroke.Color = Color3.fromRGB(56, 189, 248)
+		tbStroke.Color = Color3.fromRGB(245, 158, 11)
 		tbStroke.Thickness = 1
 		tbStroke.Transparency = 0.7
 		tbStroke.Parent = Frame8
@@ -2543,11 +2561,11 @@ end))
 		uiParts.dropdown = Frame8
 		local TextButton3 = Instance.new("TextButton")
 		TextButton3.AutoButtonColor = false
-		TextButton3.BackgroundColor3 = Color3.fromRGB(19, 28, 44)
+		TextButton3.BackgroundColor3 = Color3.fromRGB(24, 20, 14)
 		TextButton3.BorderSizePixel = 0
 		TextButton3.Font = Enum.Font.GothamMedium
-		TextButton3.TextColor3 = Color3.fromRGB(224, 242, 254)
-		TextButton3.TextSize = 12.5
+		TextButton3.TextColor3 = Color3.fromRGB(254, 243, 199)
+		TextButton3.TextSize = 12
 		TextButton3.TextXAlignment = Enum.TextXAlignment.Left
 		TextButton3.Size = UDim2.new(1, 0, 0, 24)
 		TextButton3:SetAttribute("AtlasPreserveBeeColors", true)
@@ -2557,7 +2575,7 @@ end))
 		UICorner5.CornerRadius = UDim.new(0, 8)
 		UICorner5.Parent = TextButton3
 		local ddStroke = Instance.new("UIStroke")
-		ddStroke.Color = Color3.fromRGB(56, 189, 248)
+		ddStroke.Color = Color3.fromRGB(245, 158, 11)
 		ddStroke.Thickness = 1
 		ddStroke.Transparency = 0.72
 		ddStroke.Parent = TextButton3
@@ -2567,7 +2585,7 @@ end))
 		ImageLabel4.Font = Enum.Font.GothamBold
 		ImageLabel4.Text = "‹"
 		ImageLabel4.TextSize = 15
-		ImageLabel4.TextColor3 = Color3.fromRGB(125, 211, 252)
+		ImageLabel4.TextColor3 = Color3.fromRGB(251, 191, 36)
 		ImageLabel4.Rotation = -90
 		ImageLabel4.Position = UDim2.new(1, -22, 0, 4)
 		ImageLabel4.Size = UDim2.new(0, 16, 0, 16)
@@ -2575,7 +2593,7 @@ end))
 		ImageLabel4.Parent = TextButton3
 		local Frame9 = Instance.new("Frame")
 		Frame9.Name = "Box"
-		Frame9.BackgroundColor3 = Color3.fromRGB(15, 23, 38)
+		Frame9.BackgroundColor3 = Color3.fromRGB(20, 17, 12)
 		Frame9.BorderSizePixel = 0
 		Frame9.Visible = false
 		Frame9.Position = UDim2.new(0, 0, 0, 27)
@@ -2587,7 +2605,7 @@ end))
 		UICorner6.CornerRadius = UDim.new(0, 8)
 		UICorner6.Parent = Frame9
 		local ddBoxStroke = Instance.new("UIStroke")
-		ddBoxStroke.Color = Color3.fromRGB(56, 189, 248)
+		ddBoxStroke.Color = Color3.fromRGB(245, 158, 11)
 		ddBoxStroke.Thickness = 1
 		ddBoxStroke.Transparency = 0.65
 		ddBoxStroke.Parent = Frame9
@@ -2613,9 +2631,10 @@ end))
 	do
 		local Frame8 = Instance.new("Frame")
 		Frame8.Name = "Slider"
-		Frame8.BackgroundColor3 = Color3.fromRGB(15, 23, 38)
+		Frame8.BackgroundColor3 = Color3.fromRGB(22, 18, 13)
 		Frame8.BorderSizePixel = 0
-		Frame8.Size = UDim2.new(1, -15, 0, 24)
+		Frame8.ClipsDescendants = true
+		Frame8.Size = UDim2.new(1, 0, 0, 24)
 		Frame8:SetAttribute("AtlasPreserveBeeColors", true)
 		uiParts.slider = Frame8
 		local UICorner5 = Instance.new("UICorner")
@@ -2623,9 +2642,9 @@ end))
 		UICorner5.CornerRadius = UDim.new(0, 8)
 		UICorner5.Parent = Frame8
 		local slStroke = Instance.new("UIStroke")
-		slStroke.Color = Color3.fromRGB(56, 189, 248)
+		slStroke.Color = Color3.fromRGB(245, 158, 11)
 		slStroke.Thickness = 1
-		slStroke.Transparency = 0.74
+		slStroke.Transparency = 0.72
 		slStroke.Parent = Frame8
 		local TextButton3 = Instance.new("TextButton")
 		TextButton3.Name = "Button"
@@ -2634,10 +2653,10 @@ end))
 		TextButton3.Parent = Frame8
 		local Frame9 = Instance.new("Frame")
 		Frame9.Name = "Indicator"
-		Frame9.BackgroundColor3 = Color3.fromRGB(14, 165, 233)
-		Frame9.BackgroundTransparency = 0.55
+		Frame9.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
+		Frame9.BackgroundTransparency = 0.65
 		Frame9.BorderSizePixel = 0
-		Frame9.Size = UDim2.new(0, 0, 0, 24)
+		Frame9.Size = UDim2.new(0, 0, 1, 0)
 		Frame9:SetAttribute("AtlasPreserveBeeColors", true)
 		Frame9.Parent = Frame8
 		local UICorner6 = Instance.new("UICorner")
@@ -2648,21 +2667,23 @@ end))
 		TextLabel3.Name = "Title"
 		TextLabel3.BackgroundTransparency = 1
 		TextLabel3.Font = Enum.Font.GothamMedium
-		TextLabel3.TextColor3 = Color3.fromRGB(224, 242, 254)
-		TextLabel3.TextSize = 12
-		TextLabel3.TextXAlignment = Enum.TextXAlignment.Center
-		TextLabel3.Position = UDim2.new(0.5, 0, 0.5, -10)
-		TextLabel3.Size = UDim2.new(0, 0, 0, 20)
+		TextLabel3.TextColor3 = Color3.fromRGB(254, 243, 199)
+		TextLabel3.TextSize = 11.5
+		TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
+		TextLabel3.Position = UDim2.new(0, 10, 0, 0)
+		TextLabel3.Size = UDim2.new(1, -58, 1, 0)
+		TextLabel3.TextTruncate = Enum.TextTruncate.AtEnd
 		TextLabel3.Parent = Frame8
 		local TextLabel4 = Instance.new("TextLabel")
 		TextLabel4.Name = "Value"
 		TextLabel4.BackgroundTransparency = 1
 		TextLabel4.Font = Enum.Font.Code
 		TextLabel4.Text = "0"
-		TextLabel4.TextColor3 = Color3.fromRGB(125, 211, 252)
+		TextLabel4.TextColor3 = Color3.fromRGB(251, 191, 36)
 		TextLabel4.TextSize = 12
-		TextLabel4.Position = UDim2.new(1, -46, 0.5, -10)
-		TextLabel4.Size = UDim2.new(0, 44, 0, 20)
+		TextLabel4.TextXAlignment = Enum.TextXAlignment.Right
+		TextLabel4.Position = UDim2.new(1, -52, 0, 0)
+		TextLabel4.Size = UDim2.new(0, 44, 1, 0)
 		TextLabel4:SetAttribute("AtlasPreserveBeeColors", true)
 		TextLabel4.Parent = Frame8
 	end
@@ -3083,8 +3104,8 @@ end))
 	island.AnchorPoint = Vector2.new(0.5, 0)
 	island.Position = UDim2.new(0.5, 0, 0, 46)
 	island.Size = UDim2.fromOffset(296, 36)
-	island.BackgroundColor3 = Color3.fromRGB(15, 20, 30)
-	island.BackgroundTransparency = 0.08
+	island.BackgroundColor3 = Color3.fromRGB(18, 15, 11)
+	island.BackgroundTransparency = 0.06
 	island.BorderSizePixel = 0
 	island.ClipsDescendants = true
 	island.ZIndex = 120
@@ -3097,7 +3118,7 @@ end))
 	islandCorner.Parent = island
 
 	local islandStroke = Instance.new("UIStroke")
-	islandStroke.Color = Color3.fromRGB(56, 189, 248)
+	islandStroke.Color = Color3.fromRGB(245, 158, 11)
 	islandStroke.Thickness = 1.3
 	islandStroke.Transparency = 0.45
 	islandStroke.Parent = island
@@ -3185,15 +3206,15 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v2.2.4"
+	peekHeader.Text = "NDev-Macscript  •  v3.0.1"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
 	local peekOpenBtn = Instance.new("TextButton")
 	peekOpenBtn.Size = UDim2.fromOffset(74, 22)
 	peekOpenBtn.Position = UDim2.new(1, -134, 0, 7)
-	peekOpenBtn.BackgroundColor3 = Color3.fromRGB(14, 116, 144)
-	peekOpenBtn.TextColor3 = Color3.fromRGB(224, 242, 254)
+	peekOpenBtn.BackgroundColor3 = Color3.fromRGB(217, 119, 6)
+	peekOpenBtn.TextColor3 = Color3.fromRGB(17, 14, 10)
 	peekOpenBtn.Font = Enum.Font.GothamSemibold
 	peekOpenBtn.TextSize = 11
 	peekOpenBtn.Text = "Open Menu"
@@ -3216,13 +3237,13 @@ end))
 	local peekHideCorner = Instance.new("UICorner"); peekHideCorner.CornerRadius = UDim.new(1, 0); peekHideCorner.Parent = peekHideBtn
 
 	local peekStats = Instance.new("TextLabel")
-	peekStats.BackgroundColor3 = Color3.fromRGB(22, 30, 46)
-	peekStats.BackgroundTransparency = 0.25
+	peekStats.BackgroundColor3 = Color3.fromRGB(28, 23, 17)
+	peekStats.BackgroundTransparency = 0.2
 	peekStats.Position = UDim2.new(0, 12, 0, 36)
 	peekStats.Size = UDim2.new(1, -24, 0, 28)
 	peekStats.Font = Enum.Font.Code
 	peekStats.TextSize = 12
-	peekStats.TextColor3 = Color3.fromRGB(125, 211, 252)
+	peekStats.TextColor3 = Color3.fromRGB(251, 191, 36)
 	peekStats.Text = "Field: None"
 	peekStats.ZIndex = 122
 	peekStats:SetAttribute("AtlasPreserveBeeColors", true)
@@ -3308,33 +3329,38 @@ end))
 		clone.Title.Text = "NDev-Macscript"
 		clone.Parent = ImageLabel
 
-		local headerDot = Instance.new("Frame")
-		headerDot.Size = UDim2.fromOffset(9, 9)
-		headerDot.Position = UDim2.new(0, 12, 0.5, -4)
-		headerDot.BackgroundColor3 = Color3.fromRGB(52, 211, 153)
-		headerDot.BorderSizePixel = 0
-		headerDot:SetAttribute("AtlasPreserveBeeColors", true)
-		headerDot.Parent = clone
-		local hdc = Instance.new("UICorner"); hdc.CornerRadius = UDim.new(1, 0); hdc.Parent = headerDot
+		local headerLogo = Instance.new("TextLabel")
+		headerLogo.Size = UDim2.fromOffset(26, 26)
+		headerLogo.Position = UDim2.new(0, 12, 0.5, -13)
+		headerLogo.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
+		headerLogo.BorderSizePixel = 0
+		headerLogo.Font = Enum.Font.GothamBlack
+		headerLogo.Text = "N"
+		headerLogo.TextSize = 14
+		headerLogo.TextColor3 = Color3.fromRGB(17, 14, 10)
+		headerLogo:SetAttribute("AtlasPreserveBeeColors", true)
+		headerLogo.Parent = clone
+		local hlc0 = Instance.new("UICorner"); hlc0.CornerRadius = UDim.new(0, 8); hlc0.Parent = headerLogo
 
 		local verBadge = Instance.new("TextLabel")
-		verBadge.BackgroundColor3 = Color3.fromRGB(14, 116, 144)
-		verBadge.BackgroundTransparency = 0.45
-		verBadge.Position = UDim2.new(0, 152, 0.5, -10)
-		verBadge.Size = UDim2.fromOffset(54, 20)
+		verBadge.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
+		verBadge.BackgroundTransparency = 0.82
+		verBadge.Position = UDim2.new(0, 174, 0.5, -10)
+		verBadge.Size = UDim2.fromOffset(58, 20)
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
-		verBadge.TextColor3 = Color3.fromRGB(186, 230, 253)
-		verBadge.Text = "v2.2.4"
+		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
+		verBadge.Text = "v3.0.1"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
+		local vbs = Instance.new("UIStroke"); vbs.Color = Color3.fromRGB(245, 158, 11); vbs.Thickness = 1; vbs.Transparency = 0.65; vbs.Parent = verBadge
 
 		local hdrLiveBtn = Instance.new("TextButton")
 		hdrLiveBtn.Size = UDim2.fromOffset(66, 24)
 		hdrLiveBtn.Position = UDim2.new(1, -158, 0.5, -12)
-		hdrLiveBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
-		hdrLiveBtn.TextColor3 = Color3.fromRGB(186, 230, 253)
+		hdrLiveBtn.BackgroundColor3 = Color3.fromRGB(36, 30, 22)
+		hdrLiveBtn.TextColor3 = Color3.fromRGB(253, 230, 138)
 		hdrLiveBtn.Font = Enum.Font.GothamSemibold
 		hdrLiveBtn.TextSize = 11
 		hdrLiveBtn.Text = "Live Pill"
@@ -3408,39 +3434,48 @@ end))
 
 	local Frame8 = Instance.new("Frame")
 	Frame8.Name = "TabButtons"
-	Frame8.BackgroundColor3 = color_2
-	Frame8.BackgroundTransparency = 1
+	Frame8.BackgroundColor3 = Color3.fromRGB(20, 17, 13)
+	Frame8.BackgroundTransparency = 0.06
 	Frame8.BorderSizePixel = 0
-	Frame8.Position = UDim2.new(0, 6, 0, 44)
-	Frame8.Size = UDim2.new(0, 122, 1, -50)
+	Frame8.Position = UDim2.new(0, 14, 1, -46)
+	Frame8.Size = UDim2.new(1, -28, 0, 38)
+	Frame8.ZIndex = 15
+	Frame8:SetAttribute("AtlasPreserveBeeColors", true)
 	Frame8.Parent = ImageLabel
+	local dockCorner = Instance.new("UICorner")
+	dockCorner.CornerRadius = UDim.new(1, 0)
+	dockCorner.Parent = Frame8
+	local dockStroke = Instance.new("UIStroke")
+	dockStroke.Color = Color3.fromRGB(245, 158, 11)
+	dockStroke.Thickness = 1
+	dockStroke.Transparency = 0.68
+	dockStroke.Parent = Frame8
+
 	local ScrollingFrame = Instance.new("ScrollingFrame")
-	ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
 	ScrollingFrame.BackgroundTransparency = 1
 	ScrollingFrame.BorderSizePixel = 0
 	ScrollingFrame.CanvasSize = UDim2.new()
 	ScrollingFrame.ScrollBarThickness = 0
-	ScrollingFrame.ScrollingDirection = Enum.ScrollingDirection.Y
-	ScrollingFrame.Position = UDim2.new(0, 5, 0, 5)
-	ScrollingFrame.Size = UDim2.new(1, 0, 1, 0)
+	ScrollingFrame.ScrollingDirection = Enum.ScrollingDirection.X
+	ScrollingFrame.Position = UDim2.new(0, 8, 0, 0)
+	ScrollingFrame.Size = UDim2.new(1, -16, 1, 0)
 	ScrollingFrame.Parent = Frame8
 	local UIPadding2 = Instance.new("UIPadding")
-	UIPadding2.PaddingRight = UDim.new(0, 10)
-	UIPadding2.PaddingBottom = UDim.new(0, 10)
+	UIPadding2.PaddingLeft = UDim.new(0, 4)
+	UIPadding2.PaddingRight = UDim.new(0, 4)
 	UIPadding2.Parent = ScrollingFrame
 	local UIListLayout3 = Instance.new("UIListLayout")
+	UIListLayout3.FillDirection = Enum.FillDirection.Horizontal
+	UIListLayout3.VerticalAlignment = Enum.VerticalAlignment.Center
 	UIListLayout3.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout3.Padding = UDim.new(0, 4)
+	UIListLayout3.Padding = UDim.new(0, 6)
 	UIListLayout3.Parent = ScrollingFrame
 
 	if isDesktop then
-		Frame8.BackgroundTransparency = 0.15
-		ImageLabel.Size = UDim2.new(0, 780, 0, 440)
-		vector2 = Vector2.new(780, 440)
-		vector22 = Vector2.new(780, 440)
-		local UICorner6 = Instance.new("UICorner")
-		UICorner6.CornerRadius = UDim.new(0, 11)
-		UICorner6.Parent = Frame8
+		ImageLabel.Size = UDim2.new(0, 820, 0, 470)
+		vector2 = Vector2.new(820, 470)
+		vector22 = Vector2.new(820, 470)
 	end
 
 	local Frame9 = Instance.new("Frame")
@@ -3468,20 +3503,26 @@ end))
 
 	local Frame10 = Instance.new("Frame")
 	Frame10.Name = "SearchBox"
-	Frame10.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	Frame10.BackgroundTransparency = 0.96
+	Frame10.BackgroundColor3 = Color3.fromRGB(28, 23, 17)
+	Frame10.BackgroundTransparency = 0.15
 	Frame10.BorderSizePixel = 0
-	Frame10.Size = UDim2.new(1, 0, 0, 23)
-	Frame10.Parent = ScrollingFrame
+	Frame10.Position = UDim2.new(1, -326, 0, 11)
+	Frame10.Size = UDim2.fromOffset(156, 24)
+	Frame10.ZIndex = 12
+	Frame10:SetAttribute("AtlasPreserveBeeColors", true)
+	Frame10.Parent = ImageLabel
+	local sbStroke = Instance.new("UIStroke")
+	sbStroke.Color = Color3.fromRGB(245, 158, 11)
+	sbStroke.Thickness = 1
+	sbStroke.Transparency = 0.72
+	sbStroke.Parent = Frame10
 	local Frame11 = Instance.new("Frame")
 	Frame11.Name = "Divider"
-	Frame11.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-	Frame11.BorderSizePixel = 0
-	Frame11.Position = UDim2.new(0, 0, 0, 28)
-	Frame11.Size = UDim2.new(1, 0, 0, 2)
-	Frame11.Parent = ScrollingFrame
+	Frame11.Visible = false
+	Frame11.Size = UDim2.new(0, 0, 0, 0)
+	Frame11.Parent = ImageLabel
 	local UICorner6 = Instance.new("UICorner")
-	UICorner6.CornerRadius = UDim.new(0, 4)
+	UICorner6.CornerRadius = UDim.new(1, 0)
 	UICorner6.Parent = Frame10
 	local TextBox = Instance.new("TextBox")
 	TextBox.BackgroundTransparency = 1
@@ -3542,46 +3583,16 @@ end))
 
 	ui.AddTab = function(tabName, image, twoColumn, v71)
 		local clone = uiParts.tabbutton:Clone()
-		clone.Text = "        " .. ui.Tr(tabName)
+		clone.Text = ui.Tr(tabName)
 		tabRawNames[clone] = tabName
 		table.insert(i18nRefreshers, function()
-			clone.Text = "        " .. ui.Tr(tabName)
+			clone.Text = ui.Tr(tabName)
 		end)
 		local tabParent = ScrollingFrame
 		tabOrder += 1
 		clone.LayoutOrder = tabOrder
 		clone.Parent = tabParent
 		clone.TabIcon.Visible = false
-		local ndevIconMap = {
-			Home        = { g = "HM", c = Color3.fromRGB(56, 189, 248) },
-			Farming     = { g = "FM", c = Color3.fromRGB(52, 211, 153) },
-			Combat      = { g = "CB", c = Color3.fromRGB(251, 113, 133) },
-			Quests      = { g = "QS", c = Color3.fromRGB(251, 191, 36) },
-			Planters    = { g = "PL", c = Color3.fromRGB(163, 230, 53) },
-			Toys        = { g = "TY", c = Color3.fromRGB(167, 139, 250) },
-			RBC         = { g = "RB", c = Color3.fromRGB(251, 146, 60) },
-			Webhook     = { g = "WH", c = Color3.fromRGB(129, 140, 248) },
-			Config      = { g = "CF", c = Color3.fromRGB(148, 163, 184) },
-			Progression = { g = "PR", c = Color3.fromRGB(45, 212, 191) },
-			Debug       = { g = "DB", c = Color3.fromRGB(250, 204, 21) },
-			Test        = { g = "TS", c = Color3.fromRGB(34, 211, 238) },
-		}
-		local spec = ndevIconMap[tabName] or { g = string.upper(string.sub(tostring(tabName), 1, 2)), c = Color3.fromRGB(56, 189, 248) }
-		local badge = Instance.new("TextLabel")
-		badge.Name = "NDevTabBadge"
-		badge.BackgroundColor3 = spec.c
-		badge.BackgroundTransparency = 0.82
-		badge.BorderSizePixel = 0
-		badge.Position = UDim2.new(0, 6, 0.5, -9)
-		badge.Size = UDim2.fromOffset(20, 18)
-		badge.Font = Enum.Font.GothamBold
-		badge.TextSize = 9.5
-		badge.TextColor3 = spec.c
-		badge.Text = spec.g
-		badge:SetAttribute("AtlasPreserveBeeColors", true)
-		badge.Parent = clone
-		local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0, 6); bc.Parent = badge
-		local bs = Instance.new("UIStroke"); bs.Color = spec.c; bs.Thickness = 1; bs.Transparency = 0.6; bs.Parent = badge
 		local ScrollingFrame2 = Instance.new("ScrollingFrame")
 		ScrollingFrame2.Name = "Tab"
 		ScrollingFrame2.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -3592,8 +3603,8 @@ end))
 		ScrollingFrame2.ScrollBarImageTransparency = 1
 		ScrollingFrame2.ScrollingDirection = Enum.ScrollingDirection.Y
 		ScrollingFrame2.VerticalScrollBarInset = Enum.ScrollBarInset.None
-		ScrollingFrame2.Position = UDim2.new(0, 134, 0, 44)
-		ScrollingFrame2.Size = UDim2.new(1, -140, 1, -50)
+		ScrollingFrame2.Position = UDim2.new(0, 14, 0, 54)
+		ScrollingFrame2.Size = UDim2.new(1, -28, 1, -108)
 		uiParts[tabName] = ScrollingFrame2
 		local UIPadding3 = Instance.new("UIPadding")
 		UIPadding3.PaddingBottom = UDim.new(0, 5)
@@ -3649,8 +3660,8 @@ end))
 			ScrollingFrame3.ScrollBarImageTransparency = 1
 			ScrollingFrame3.ScrollingDirection = Enum.ScrollingDirection.Y
 			ScrollingFrame3.VerticalScrollBarInset = Enum.ScrollBarInset.None
-			ScrollingFrame3.Position = UDim2.new(0.5, 67, 0, 44)
-			ScrollingFrame2.Size = UDim2.new(0.5, -71, 1, -50)
+			ScrollingFrame3.Position = UDim2.new(0.5, 6, 0, 54)
+			ScrollingFrame2.Size = UDim2.new(0.5, -20, 1, -108)
 			ScrollingFrame3.Size = ScrollingFrame2.Size
 			local UIPadding4 = Instance.new("UIPadding")
 			UIPadding4.PaddingBottom = UDim.new(0, 5)
@@ -3662,13 +3673,13 @@ end))
 
 		clone.MouseEnter:Connect(function()
 			if activeTabButton ~= clone then
-				TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.93 }):Play()
+				TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0.86, TextColor3 = Color3.fromRGB(254, 243, 199) }):Play()
 			end
 		end)
 
 		clone.MouseLeave:Connect(function()
 			if activeTabButton ~= clone then
-				TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.96 }):Play()
+				TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(168, 162, 158) }):Play()
 			end
 		end)
 
@@ -3686,9 +3697,9 @@ end))
 				end
 
 				if activeTabButton then
-					TweenService:Create(activeTabButton, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.96 }):Play()
+					TweenService:Create(activeTabButton, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(168, 162, 158) }):Play()
 				end
-				TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.85 }):Play()
+				TweenService:Create(clone, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0, TextColor3 = Color3.fromRGB(17, 14, 10) }):Play()
 				ScrollingFrame2.Parent = ImageLabel
 				activeTabButton = clone
 				activeTabFrame = ScrollingFrame2
@@ -3702,7 +3713,8 @@ end))
 		end)
 
 		if v71 then
-			TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.85 }):Play()
+			clone.BackgroundTransparency = 0
+			clone.TextColor3 = Color3.fromRGB(17, 14, 10)
 			ScrollingFrame2.Parent = ImageLabel
 			activeTabButton = clone
 			activeTabFrame = ScrollingFrame2
@@ -3814,40 +3826,42 @@ end))
 					local tipBtn = Instance.new("TextButton")
 					tipBtn.Name = "Indicator"
 					tipBtn.AutoButtonColor = false
-					tipBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
-					tipBtn.BackgroundTransparency = 0.25
+					tipBtn.BackgroundColor3 = Color3.fromRGB(36, 30, 22)
+					tipBtn.BackgroundTransparency = 0.2
 					tipBtn.BorderSizePixel = 0
 					tipBtn.Font = Enum.Font.GothamBold
 					tipBtn.Text = "?"
-					tipBtn.TextSize = 11
-					tipBtn.TextColor3 = Color3.fromRGB(125, 211, 252)
-					tipBtn.Position = UDim2.new(1, -16, 0.5, -8)
+					tipBtn.TextSize = 10
+					tipBtn.TextColor3 = Color3.fromRGB(251, 191, 36)
+					tipBtn.Position = UDim2.new(1, -58, 0.5, -8)
 					tipBtn.Size = UDim2.new(0, 16, 0, 16)
+					tipBtn.ZIndex = 3
 					tipBtn:SetAttribute("AtlasPreserveBeeColors", true)
 					tipBtn.Parent = clone5
 					local tc = Instance.new("UICorner"); tc.CornerRadius = UDim.new(1, 0); tc.Parent = tipBtn
-					local ts = Instance.new("UIStroke"); ts.Color = Color3.fromRGB(56, 189, 248); ts.Thickness = 1; ts.Transparency = 0.65; ts.Parent = tipBtn
+					local ts = Instance.new("UIStroke"); ts.Color = Color3.fromRGB(245, 158, 11); ts.Thickness = 1; ts.Transparency = 0.6; ts.Parent = tipBtn
 
 					tipBtn.MouseButton1Click:Connect(function()
 						ui.Notify(ui.Tr(rawTitle), ui.Tr(options.Tooltip))
 					end)
 				end
 
-				local knob = switch:FindFirstChild("Knob")
-				local trackStroke = switch:FindFirstChild("TrackStroke")
+				local track = switch:FindFirstChild("Track") or switch
+				local knob = track:FindFirstChild("Knob")
+				local trackStroke = track:FindFirstChild("TrackStroke")
 				local function paintSwitch(on, instant)
-					local trackColor = on and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(30, 41, 59)
-					local knobColor = on and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(148, 163, 184)
-					local knobPos = on and UDim2.new(0, 18, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
-					local titleColor = on and Color3.fromRGB(240, 249, 255) or Color3.fromRGB(160, 174, 192)
-					if trackStroke then trackStroke.Color = on and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(71, 85, 105) end
+					local trackColor = on and Color3.fromRGB(245, 158, 11) or Color3.fromRGB(36, 30, 22)
+					local knobColor = on and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 162, 158)
+					local knobPos = on and UDim2.new(0, 20, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+					local titleColor = on and Color3.fromRGB(254, 243, 199) or Color3.fromRGB(168, 162, 158)
+					if trackStroke then trackStroke.Color = on and Color3.fromRGB(251, 191, 36) or Color3.fromRGB(100, 85, 65) end
 					title2.TextColor3 = titleColor
 					if instant then
-						switch.BackgroundColor3 = trackColor
+						track.BackgroundColor3 = trackColor
 						if knob then knob.Position = knobPos; knob.BackgroundColor3 = knobColor end
 					else
 						local ti = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-						TweenService:Create(switch, ti, { BackgroundColor3 = trackColor }):Play()
+						TweenService:Create(track, ti, { BackgroundColor3 = trackColor }):Play()
 						if knob then TweenService:Create(knob, ti, { Position = knobPos, BackgroundColor3 = knobColor }):Play() end
 					end
 				end
@@ -47185,7 +47199,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				["2652424740"] = true,
 				["6077288982"] = true,
 			},
-			duped = { ["2000457501"] = true, ["1104415222"] = true, ["6077288982"] = true },
+			duped = {},
 			sprout = {
 				["1471848094"] = true,
 				["1471849394"] = true,
@@ -53523,11 +53537,11 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 		collectTarget = function(options)
 			state.rbcCombat.activeOptions = options
 			if state.rbcCombat:Retreat(options) then return true end
-			if state.rbcCombat and state.rbcCombat:CollectPetal(options) then return true end
 			if buffs.Bear and state.smiley then
 				local smiley = state.smiley:Find(options)
 				if smiley and state.smiley:Step(options,smiley) then return true end
 			end
+			if state.rbcCombat and state.rbcCombat:CollectPetal(options) then return true end
 
             local targetKind, targetObject
             -- Drain nearby pickups in this tick and immediately issue the next movement.
@@ -73272,7 +73286,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v2.2.4"
+	local SCRIPT_VERSION = "v3.0.1"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73870,6 +73884,7 @@ do
 				local dupedIconIds = {
 					Smiley = "5877939956",
 					["Bear Morph"] = "BEAR_MORPH",
+					Inspire = "2000457501",
 				}
 				for H, G in pairs(buffIconIds) do
 					dupedIconIds[H] = G
@@ -73878,8 +73893,11 @@ do
 					cfg.autofarm.dupedtokens = { Smiley = true, ["Bear Morph"] = true }
 				end
 				farmFolder.AddDropdown("Allowed Duped Tokens", dupedIconIds, true, function(n)
+					table.clear(tokenPriority.duped)
 					for H, G in pairs(dupedIconIds) do
-						tokenPriority.duped[G] = n[H] and true or nil
+						if n[H] then
+							tokenPriority.duped[G] = true
+						end
 					end
 				end, "autofarm", "dupedtokens", { Multiple = true })
 
@@ -76360,10 +76378,6 @@ end
 				Movement.AddLabel("Walk-only safe mode active (Tween, Noclip & Speed removed)")
 				Movement.Toggle(true, true)
 
-				Movement.AddButton("Copy Discord", function()
-					setclipboard("discord.gg/syncrypt")
-					ui.Notify("Discord", "Copied the invite! (discord.gg/syncrypt)")
-				end, 96)
 
 				Movement.Toggle(true)
 				local config2 = state.config
