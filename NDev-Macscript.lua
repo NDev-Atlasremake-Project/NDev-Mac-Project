@@ -3206,7 +3206,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.0.5"
+	peekHeader.Text = "NDev-Macscript  •  v3.0.6"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3350,7 +3350,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.0.5"
+		verBadge.Text = "v3.0.6"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -48701,11 +48701,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 						if now3 - start5 > 2 then
 							if not (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) then
-								local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
-								local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
-								local tokId = string.match(tostring(texStr), "%d+")
-								local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
-								if not (type(allowedTbl) == "table" and tokName and allowedTbl[tokName] == true) then
+								if not (state.isDupedAllowed and state.isDupedAllowed(k, dupedtoken)) then
 									continue
 								end
 							end
@@ -50143,11 +50139,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 								if now3 - start5 > 2 then
 									if not (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) then
-										local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
-										local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
-										local tokId = string.match(tostring(texStr), "%d+")
-										local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
-										if not (type(allowedTbl) == "table" and tokName and allowedTbl[tokName] == true) then
+										if not (state.isDupedAllowed and state.isDupedAllowed(k, dupedtoken)) then
 											continue
 										end
 									end
@@ -51596,11 +51588,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 					if os.clock() - (k.Name == true and k.Start or dupedtoken.time) > 2 then
 						if not (opts.dupedtokensquest and cfg.autoquest and cfg.autoquest.dupedtokens) then
-							local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
-							local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
-							local tokId = string.match(tostring(texStr), "%d+")
-							local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
-							if not (type(allowedTbl) == "table" and tokName and allowedTbl[tokName] == true) then
+							if not (state.isDupedAllowed and state.isDupedAllowed(k, dupedtoken)) then
 								continue
 							end
 						end
@@ -73295,7 +73283,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.0.5"
+	local SCRIPT_VERSION = "v3.0.6"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73902,6 +73890,14 @@ do
 				state.dupedIdToName = {}
 				for H, G in pairs(dupedIconIds) do
 					state.dupedIdToName[G] = H
+				end
+				state.isDupedAllowed = function(k, dupedtoken)
+					local allowedTbl = cfg.autofarm and cfg.autofarm.dupedtokens
+					if type(allowedTbl) ~= "table" then return false end
+					local texStr = (k.Name == true and k.Icon) or (type(dupedtoken) == "table" and dupedtoken.decal and dupedtoken.decal.Texture) or ""
+					local tokId = string.match(tostring(texStr), "%d+")
+					local tokName = tokId and state.dupedIdToName and state.dupedIdToName[tokId]
+					return tokName ~= nil and allowedTbl[tokName] == true
 				end
 				if type(cfg.autofarm.dupedtokens) ~= "table" then
 					cfg.autofarm.dupedtokens = { Smiley = true, ["Bear Morph"] = true }
