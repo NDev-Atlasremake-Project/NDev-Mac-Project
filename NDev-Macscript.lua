@@ -1650,7 +1650,6 @@ gameApi.Setup = function(api)
 	api.Quests = require(ReplicatedStorage.Quests)
 	api.BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile).GetBuffTile
 	api.MemoryMatch = require(ReplicatedStorage.Gui.MemoryMatch).RegisterTileSelected
-	api.LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect).Run
 	api.MemoryMatchManager = require(ReplicatedStorage.MemoryMatchManager).SetActiveGame
 	api.ClientMonsterTools = require(ReplicatedStorage.ClientMonsterTools).GetSpawnerCooldown
 	api.RoboBearGuiClose = require(ReplicatedStorage.Gui.RoboBearGui).ClosePromptBox
@@ -1664,12 +1663,7 @@ gameApi.Setup = function(api)
 	api.BeeStatMods = require(ReplicatedStorage.BeeStats.BeeStatMods).GetType
 	api.WaxTypes = require(game.ReplicatedStorage.WaxTypes).ByID
 	local activatables = ReplicatedStorage.Activatables
-	api.Hives = require(activatables.Hives).ButtonEffect
-	api.NPCs = require(activatables.NPCs).ButtonEffect
-	api.Shops = require(activatables.Shops).ButtonEffect
-	api.Toys = require(activatables.Toys).ButtonEffect
 	api.ToysText = require(activatables.Toys).ButtonText
-	secureCall(api.LocalCollect)
 
 
 	if not getconnections(gameGui.Dialog.ButtonOverlay.MouseButton1Click)[1].Function then
@@ -3201,7 +3195,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.1.0"
+	peekHeader.Text = "NDev-Macscript  •  v3.1.3"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3345,7 +3339,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.1.0"
+		verBadge.Text = "v3.1.3"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -7661,8 +7655,7 @@ end
 input.open = function(owner, menu, menuName, apiName, apiArg)
 	for i = 1, 2 do
 		if not menu.Visible then
-			owner:pressActivateButton()
-			secureCall(gameApi[apiName], localPlayer, apiArg)
+			owner:pressActivateButton(true)
 			local now = os.clock()
 
 			while not menu.Visible do
@@ -8635,7 +8628,7 @@ useToyAt = function(toyName, expectedPrompt, retried)
 		controls["Use Red Cannon"].Set(false)
 		error("return", 0)
 	else
-		secureCall(gameApi.Toys, localPlayer, toy)
+		input:pressActivateButton(true)
 		task.wait(toyName == "Red Cannon" and 0.1 or 1)
 	end
 end
@@ -44118,7 +44111,7 @@ do
 									RunService.Heartbeat:Wait()
 								end
 
-								secureCall(gameApi.Toys, localPlayer, generator)
+								input:pressActivateButton(true)
 
 								if not (cfg.amulet.star3 ~= "Supreme" or not (localPlayer.CoreStats.Honey.Value > 5e11)) then
 									input:questionBox(cfg.misc.rolldouble, 2)
@@ -44244,7 +44237,7 @@ do
 									RunService.Heartbeat:Wait()
 								end
 
-								secureCall(gameApi.Toys, localPlayer, moonAmuletGenerator)
+								input:pressActivateButton(true)
 							end
 
 							local now = os.clock()
@@ -55542,17 +55535,45 @@ end
 		end
 
 		-- Harvest using the planter's own world coordinates (planterData.position, read from
-		-- workspace.Planters) and the real E key. No internal ActorID / remote needed.
+		-- workspace.Planters) and the real E key + QuestionBox Yes confirmation.
 		state.harvestPlanterByE = function(planterData)
+			local questionBox = localPlayer.PlayerGui.ScreenGui:FindFirstChild("QuestionBox")
 			for attempt = 1, 3 do
 				if not findPlanter(planterData.name) then
 					return true
 				end
-				if distanceTo(planterData.position, true) > 6 then
-					walkTo(planterData.position, true, 5)
+				if distanceTo(planterData.position, true) > 5 then
+					walkTo(planterData.position, true, 4)
 				end
-				task.wait(0.35 + math.random() * 0.25)
+				task.wait(0.3 + math.random() * 0.2)
 				input:pressActivateButton(true)
+
+				local promptWait = os.clock()
+				while findPlanter(planterData.name) and (not questionBox or not questionBox.Visible) and os.clock() - promptWait < 1.8 do
+					RunService.Heartbeat:Wait()
+				end
+
+				if questionBox and questionBox.Visible then
+					local yesBtn = questionBox:FindFirstChild("Box") and questionBox.Box:FindFirstChild("YesButton")
+					if yesBtn then
+						task.wait(0.18 + math.random() * 0.14)
+						local clickWait = os.clock()
+						while questionBox.Visible and os.clock() - clickWait < 2 do
+							input:pressButton(yesBtn)
+							if questionBox.Visible then
+								input:pressButton(yesBtn, true, true, true)
+							end
+							if questionBox.Visible then
+								local bx, by = input.getButtonPosition(yesBtn)
+								VirtualInputManager:SendMouseButtonEvent(bx, by, 0, true, localPlayer, 1)
+								task.wait(0.04)
+								VirtualInputManager:SendMouseButtonEvent(bx, by, 0, false, localPlayer, 1)
+							end
+							task.wait(0.12)
+						end
+					end
+				end
+
 				local waitStart = os.clock()
 				while findPlanter(planterData.name) and os.clock() - waitStart < 2.5 do
 					task.wait(0.15)
@@ -57058,7 +57079,7 @@ end
 				if antChallenge.Busy.Value then
 					return
 				end
-				secureCall(gameApi.Toys, localPlayer, antChallenge)
+				input:pressActivateButton(true)
 				local now = os.clock()
 
 				while not buffs.AntChallenge and os.clock() - now < 4 do
@@ -57717,7 +57738,7 @@ end
 							end
 						end
 
-						secureCall(gameApi.Toys, localPlayer, toyObject)
+						input:pressActivateButton(true)
 						now3 = os.clock()
 
 						while not (activateButton.BackgroundColor3 ~= Color3.fromRGB(50, 131, 255) or not (os.clock() - now3 < 2)) do
@@ -58156,7 +58177,7 @@ end
 								end
 							end
 
-							secureCall(gameApi.Toys, localPlayer, toyObject)
+							input:pressActivateButton(true)
 							now3 = os.clock()
 
 							while not (activateButton.BackgroundColor3 ~= Color3.fromRGB(50, 131, 255) or not (os.clock() - now3 < 2)) do
@@ -59309,7 +59330,7 @@ end
 							end
 						end
 					else
-						secureCall(gameApi.Hives, localPlayer, state.hive.Platform.Value)
+						input:pressActivateButton(true)
 						local now = os.clock()
 
 						while not (input:pressActivateButton() == "Stop Making Honey" or not (os.clock() - now < 2)) do
@@ -63187,7 +63208,7 @@ do
 						else
 							v134 += 1
 							goTo(OnettWithStickers.Platform.Position, label)
-							secureCall(gameApi.NPCs, localPlayer, OnettWithStickers)
+							input:pressActivateButton(true)
 							local now = os.clock()
 
 							while not dialog.Visible and os.clock() - now < 2 do
@@ -63517,7 +63538,7 @@ do
 		end
 		reportStatus(3)
 		goTo(npcModel.Platform.Position, npc)
-		secureCall(gameApi.NPCs, localPlayer, npcModel)
+		input:pressActivateButton(true)
 		local dialog = gameGui.Dialog
 		local t0 = os.clock()
 		while not dialog.Visible and os.clock() - t0 < 2 do
@@ -63613,7 +63634,7 @@ do
 		reportStatus(3)
 		self:Status("Talking to Robo Bear")
 		goTo(roboBear.Platform.Position, "Robo Bear")
-		secureCall(gameApi.NPCs, localPlayer, roboBear)
+		input:pressActivateButton(true)
 		local dialog = gameGui.Dialog
 		local t0 = os.clock()
 		while not dialog.Visible and os.clock() - t0 < 2 do
@@ -68965,8 +68986,7 @@ end
 
 							logger.log("Auto Progression: Delivering Present to", label)
 							goTo(OnettWithStickers.Platform.Position, label)
-							input:pressActivateButton(nil, true)
-							secureCall(gameApi.NPCs, localPlayer, OnettWithStickers)
+							input:pressActivateButton(true, true)
 							local now = os.clock()
 
 							while not dialog.Visible and os.clock() - now < 2 do
@@ -69292,7 +69312,7 @@ end
 											if not input:pressActivateButton() then
 												logger.warn("Failed to activate", label)
 											else
-												secureCall(gameApi.Toys, localPlayer, claimerToy)
+												input:pressActivateButton(true)
 												local now = os.clock()
 												local activateButton = gameGui.ActivateButton
 												while activateButton.BackgroundColor3 == Color3.fromRGB(50, 131, 255) and os.clock() - now < 2 do
@@ -69315,7 +69335,7 @@ end
 											if not input:pressActivateButton() then
 												logger.warn("Failed to activate", label)
 											else
-												secureCall(gameApi.Toys, localPlayer, claimerToy)
+												input:pressActivateButton(true)
 												local now = os.clock()
 												local activateButton = gameGui.ActivateButton
 												while activateButton.BackgroundColor3 == Color3.fromRGB(50, 131, 255) and os.clock() - now < 2 do
@@ -69922,7 +69942,7 @@ do
                 inventory.time["Ant Pass"] = nil
                 doAntChallenge()
             else
-                secureCall(gameApi.Toys, localPlayer, action.toy)
+                input:pressActivateButton(true)
                 if action.tier == "Supreme" and localPlayer.CoreStats.Honey.Value > 5e11 then input:questionBox(false, 2) end
                 self:TryAccept()
             end
@@ -70480,7 +70500,7 @@ do
   if not text or status=="Red" then self:Status("Vicious claim unavailable");return false end
   goTo(toy.Platform.Position,"Vicious Bee Claimer")
   if not state.stop and distanceTo(toy.Platform.Position,true)<12 then
-   if input:pressActivateButton() then secureCall(gameApi.Toys,localPlayer,toy);gameApi:CacheUpdate();return true end
+   if input:pressActivateButton(true) then gameApi:CacheUpdate();return true end
   end
   return false
  end
@@ -72681,7 +72701,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.1.0"
+	local SCRIPT_VERSION = "v3.1.3"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73100,8 +73120,12 @@ do
 						threads:Add("autodig", function()
 							while RunService.Heartbeat:Wait() do
 								if not state.stop and (not state.stopdig or (cfg.rbc.enabled and gameApi:Cache("EquippedCollector") ~= "Dark Scythe")) then
-									secureCall(gameApi.LocalCollect)
-									task.wait(0.1)
+									local char = localPlayer.Character
+									local tool = char and char:FindFirstChildOfClass("Tool")
+									if tool then
+										tool:Activate()
+									end
+									task.wait(0.11 + math.random() * 0.05)
 								end
 							end
 						end)
