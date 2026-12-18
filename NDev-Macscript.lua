@@ -3195,7 +3195,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.1.4"
+	peekHeader.Text = "NDev-Macscript  •  v3.1.6"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3339,7 +3339,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.1.4"
+		verBadge.Text = "v3.1.6"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -8479,75 +8479,6 @@ local function findPath(from, to, useCannon, nodes, links)
 	return pathPoints
 end
 
-local PathfindingService = getService("PathfindingService")
-
-local function hasObstacleBetween(fromPos, toPos)
-	local flatDelta = Vector3.new(toPos.X - fromPos.X, 0, toPos.Z - fromPos.Z)
-	local dist = flatDelta.Magnitude
-	if dist < 4 then return false end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore = {}
-	if localPlayer.Character then table.insert(ignore, localPlayer.Character) end
-	for _, name in ipairs({ "Collectibles", "FlowerZones", "Particles", "Bees", "Monsters", "Camera", "HiddenStickers", "Balloons" }) do
-		local obj = workspace:FindFirstChild(name)
-		if obj then table.insert(ignore, obj) end
-	end
-	params.FilterDescendantsInstances = ignore
-	local origin = fromPos + Vector3.new(0, 1.8, 0)
-	local dir = flatDelta.Unit * math.min(dist - 1.5, 65)
-	local hit = workspace:Raycast(origin, dir, params)
-	if hit and hit.Instance and hit.Instance.CanCollide then
-		return true
-	end
-	return false
-end
-
-local function walkPathfind(targetPos, maxDuration, stopRange)
-	local root = getRootPart()
-	local hum = getHumanoid()
-	if not root or not hum or hum.Health <= 0 then return false end
-	local path = PathfindingService:CreatePath({
-		AgentRadius = 2.4,
-		AgentHeight = 5,
-		AgentCanJump = true,
-		AgentCanClimb = false,
-		WaypointSpacing = 6,
-	})
-	local ok = pcall(function()
-		path:ComputeAsync(root.Position, targetPos)
-	end)
-	if not ok or path.Status ~= Enum.PathStatus.Success then
-		return false
-	end
-	local waypoints = path:GetWaypoints()
-	if #waypoints < 2 then return false end
-	if state and state.pathTracker then
-		pcall(function()
-			local pts = {}
-			for i = 2, #waypoints do table.insert(pts, waypoints[i].Position) end
-			state.pathTracker:SetTravelPath(pts)
-		end)
-	end
-	local deadline = os.clock() + (maxDuration or 8)
-	local arriveDist = (stopRange and stopRange > 0) and stopRange or 4.5
-	for i = 2, #waypoints do
-		if state.stop or hum.Health <= 0 or os.clock() >= deadline then break end
-		local wp = waypoints[i]
-		if wp.Action == Enum.PathWaypointAction.Jump then
-			hum.Jump = true
-		end
-		hum:MoveTo(wp.Position)
-		local wpDeadline = os.clock() + math.max(1.2, (wp.Position - root.Position).Magnitude / math.max(12, hum.WalkSpeed) + 0.8)
-		while distanceTo(wp.Position, true) > 4 and os.clock() < wpDeadline and os.clock() < deadline do
-			if state.stop or hum.Health <= 0 then return false end
-			if distanceTo(targetPos, true) <= arriveDist then return true end
-			RunService.Heartbeat:Wait()
-		end
-	end
-	return distanceTo(targetPos, true) <= arriveDist + 2
-end
-
 local function walkTo(target, timeout, range)
 	if getHumanoid().Health == 0 then
 		error("return", 0)
@@ -8555,14 +8486,6 @@ local function walkTo(target, timeout, range)
 
 	if range ~= 0 then
 		if distanceTo(target, true) < (range or 5) then
-			return
-		end
-	end
-
-	local root = getRootPart()
-	if root and hasObstacleBetween(root.Position, target) then
-		local dur = (timeout == true) and (4 + distanceTo(target, true) / math.max(12, getHumanoid().WalkSpeed)) or (timeout or 6)
-		if walkPathfind(target, dur, range) then
 			return
 		end
 	end
@@ -8807,13 +8730,8 @@ do
 				end
 			end
 
-			if hasObstacleBetween(getRootPart().Position, waypoint.Position) then
-				walkPathfind(waypoint.Position, 6, 4)
-			end
-
 			if distanceTo(waypoint.Position, true) > 4 then
 				getHumanoid():MoveTo(waypoint.Position)
-				local detourTried = false
 
 				while distanceTo(waypoint.Position, true) > 4 do
 					if not RunService.Heartbeat:Wait() then
@@ -8825,13 +8743,6 @@ do
 					else
 						stuckTime += RunService.Heartbeat:Wait()
 						if stuckTime > 0.15 then
-							if not detourTried then
-								detourTried = true
-								stuckTime = 0
-								if walkPathfind(waypoint.Position, 6, 4) then
-									break
-								end
-							end
 							stopMovement()
 							return
 						end
@@ -55022,7 +54933,6 @@ end
             if state.rbcCombat:FocusRoundMech(options) then return end
 			if state.hiveProgression then state.hiveProgression:Materials() end
 			if state.rbcCombat:Retreat(options) then return end
-			if state.rbcCombat:CollectPetal(options) then return end
 			options.smileyprep = state.smiley:Find(options)
 			if options.smileyprep and state.smiley:Step(options, options.smileyprep) then return end
 			if options.rbc then
@@ -72701,7 +72611,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.1.4"
+	local SCRIPT_VERSION = "v3.1.6"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
