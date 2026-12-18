@@ -1,7 +1,7 @@
--- NDev-Macscript
+-- Aurelia
 -- Apply branding before the startup guard, including an already-running window.
 do
-	local titleText = "NDev-Macscript"
+	local titleText = "Aurelia"
 	local connections = _G.AtlasTitleConnections
 	if type(connections) == "table" then
 		for _, connection in pairs(connections) do
@@ -1813,7 +1813,7 @@ local function saveConfig(cacheOnly)
 	end)
 	if not ok and os.clock()-configStore.lastError>10 then
 		configStore.lastError=os.clock()
-		warn("NDev-Macscript: settings could not be saved: "..tostring(err))
+		warn("Aurelia: settings could not be saved: "..tostring(err))
 	end
 	return ok
 end
@@ -2256,7 +2256,7 @@ connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
 	end
 end))
 
-	local title = "NDev-Macscript"
+	local title = "Aurelia"
 	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(245, 158, 11)
 	local isDesktop = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -2817,9 +2817,9 @@ end))
 
 		local clone = uiParts.bar:Clone()
 		local indicator = clone.Indicator
-		clone.Title.Text = ui.Tr("NDev Console")
+		clone.Title.Text = ui.Tr("Aurelia Console")
 		table.insert(i18nRefreshers, function()
-			clone.Title.Text = ui.Tr("NDev Console")
+			clone.Title.Text = ui.Tr("Aurelia Console")
 		end)
 		clone.Parent = Frame8
 
@@ -2979,7 +2979,7 @@ end))
 							threadCount += 1
 
 							threads:Add(threadCount, function()
-								discord.Send("NDev-Macscript Console", "```" .. table.concat(linesCopy, "\n") .. "```", true)
+								discord.Send("Aurelia Console", "```" .. table.concat(linesCopy, "\n") .. "```", true)
 							end)
 						end
 					end
@@ -3144,7 +3144,7 @@ end))
 	pillTitle.TextColor3 = Color3.fromRGB(235, 245, 255)
 	pillTitle.TextXAlignment = Enum.TextXAlignment.Left
 	pillTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	pillTitle.Text = "NDev-Macscript  •  Idle"
+	pillTitle.Text = "Aurelia  •  Idle"
 	pillTitle.ZIndex = 123
 	pillTitle.Parent = pillView
 
@@ -3191,7 +3191,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.1.8"
+	peekHeader.Text = "Aurelia  •  v3.1.9"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3243,7 +3243,7 @@ end))
 		pauseBtn.BackgroundColor3 = state.stop and Color3.fromRGB(127, 29, 29) or Color3.fromRGB(16, 65, 52)
 		local intentTxt = (state.rbcCombat and state.rbcCombat.intent) or (running and "Farming" or "Idle")
 		local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.5 and string.format(" (%.0fs)", state.pathTracker.currentDist) or ""
-		pillTitle.Text = "NDev-Macscript  •  " .. tostring(intentTxt) .. studTxt
+		pillTitle.Text = "Aurelia  •  " .. tostring(intentTxt) .. studTxt
 		peekStats.Text = "Field: " .. tostring(currentFieldName or "None")
 	end
 
@@ -3311,7 +3311,7 @@ end))
 	do
 		local clone = uiParts.bar:Clone()
 		local indicator = clone.Indicator
-		clone.Title.Text = "NDev-Macscript"
+		clone.Title.Text = "Aurelia"
 		clone.Parent = ImageLabel
 
 		local headerLogo = Instance.new("TextLabel")
@@ -3320,7 +3320,7 @@ end))
 		headerLogo.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
 		headerLogo.BorderSizePixel = 0
 		headerLogo.Font = Enum.Font.GothamBlack
-		headerLogo.Text = "N"
+		headerLogo.Text = "A"
 		headerLogo.TextSize = 14
 		headerLogo.TextColor3 = Color3.fromRGB(17, 14, 10)
 		headerLogo:SetAttribute("AtlasPreserveBeeColors", true)
@@ -3330,12 +3330,12 @@ end))
 		local verBadge = Instance.new("TextLabel")
 		verBadge.BackgroundColor3 = Color3.fromRGB(245, 158, 11)
 		verBadge.BackgroundTransparency = 0.82
-		verBadge.Position = UDim2.new(0, 174, 0.5, -10)
+		verBadge.Position = UDim2.new(0, 114, 0.5, -10)
 		verBadge.Size = UDim2.fromOffset(58, 20)
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.1.8"
+		verBadge.Text = "v3.1.9"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -7933,7 +7933,7 @@ do
 		for first=1,math.max(1,#rows),14 do
 			local png=self:RenderRareGraph(rows,first,math.min(#rows,first+13))
 			local boundary="AtlasRareGraphBoundary"
-			local payload={username="NDev-Macscript",embeds={{title="RBC GRAPH - Rares Only",description="Gained vs used per active RBC hour. Observed inventory deltas; excludes treats and royal jelly.",image={url="attachment://rbc-rares.png"}}}}
+			local payload={username="Aurelia",embeds={{title="RBC GRAPH - Rares Only",description="Gained vs used per active RBC hour. Observed inventory deltas; excludes treats and royal jelly.",image={url="attachment://rbc-rares.png"}}}}
 			local body="--"..boundary.."\r\nContent-Disposition: form-data; name=\"payload_json\"\r\nContent-Type: application/json\r\n\r\n"..HttpService:JSONEncode(payload).."\r\n--"..boundary.."\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"rbc-rares.png\"\r\nContent-Type: image/png\r\n\r\n"..png.."\r\n--"..boundary.."--\r\n"
 			httprequest({Method="POST",Url=cfg.webhook.url,Headers={["Content-Type"]="multipart/form-data; boundary="..boundary},Body=body},"Failed to send RBC rare graph:")
 		end
@@ -69159,7 +69159,7 @@ end
 									end
 
 									if not state.disconnect and not (not cfg.webhook.enabled or cfg.webhook.url == "") then
-										discord.Send("NDev-Macscript Progression", "Purchasing " .. nextItem .. "\nTimestamp: <t:" .. os.time() .. ":R>")
+										discord.Send("Aurelia Progression", "Purchasing " .. nextItem .. "\nTimestamp: <t:" .. os.time() .. ":R>")
 									end
 
 									task.wait(0.25)
@@ -72607,7 +72607,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.1.8"
+	local SCRIPT_VERSION = "v3.1.9"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -75968,7 +75968,7 @@ end
 				ScreenGui.Button.Visible = false
 				cfg.misc.mobiletoggle = false
 
-				Debug.AddSwitch("Show NDev Console", function(n)
+				Debug.AddSwitch("Show Aurelia Console", function(n)
 					logger.toggle(n)
 				end, "misc", "console")
 
