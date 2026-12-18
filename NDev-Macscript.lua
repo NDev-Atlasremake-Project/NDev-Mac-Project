@@ -2377,7 +2377,7 @@ end))
 	ImageLabel3.Name = "Indicator"
 	ImageLabel3.BackgroundTransparency = 1
 	ImageLabel3.Font = Enum.Font.GothamBold
-	ImageLabel3.Text = "â€¹"
+	ImageLabel3.Text = "‹"
 	ImageLabel3.TextSize = 15
 	ImageLabel3.TextColor3 = Color3.fromRGB(214, 178, 110)
 	ImageLabel3.Position = UDim2.new(1, -24, 0, 3)
@@ -2578,7 +2578,7 @@ end))
 		ImageLabel4.Name = "Indicator"
 		ImageLabel4.BackgroundTransparency = 1
 		ImageLabel4.Font = Enum.Font.GothamBold
-		ImageLabel4.Text = "â€¹"
+		ImageLabel4.Text = "‹"
 		ImageLabel4.TextSize = 15
 		ImageLabel4.TextColor3 = Color3.fromRGB(214, 178, 110)
 		ImageLabel4.Rotation = -90
@@ -3113,7 +3113,7 @@ end))
 	pillTitle.TextColor3 = Color3.fromRGB(235, 245, 255)
 	pillTitle.TextXAlignment = Enum.TextXAlignment.Left
 	pillTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	pillTitle.Text = "Aurelia  â€¢  Idle"
+	pillTitle.Text = "Aurelia  •  Idle"
 	pillTitle.ZIndex = 123
 	pillTitle.Parent = pillView
 
@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  â€¢  v3.2.2"
+	peekHeader.Text = "A U R E L I A  •  v3.2.3"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3212,7 +3212,7 @@ end))
 		pauseBtn.BackgroundColor3 = state.stop and Color3.fromRGB(127, 29, 29) or Color3.fromRGB(16, 65, 52)
 		local intentTxt = (state.rbcCombat and state.rbcCombat.intent) or (running and "Farming" or "Idle")
 		local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.5 and string.format(" (%.0fs)", state.pathTracker.currentDist) or ""
-		pillTitle.Text = "Aurelia  â€¢  " .. tostring(intentTxt) .. studTxt
+		pillTitle.Text = "Aurelia  •  " .. tostring(intentTxt) .. studTxt
 		peekStats.Text = "Field: " .. tostring(currentFieldName or "None")
 	end
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.2"
+		verBadge.Text = "v3.2.3"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -4768,7 +4768,7 @@ end))
 								local textColor3 = nil
 
 								for _, child in ipairs(cell:GetChildren()) do
-									if not (child.Name ~= "LevelPart" or child.SurfaceGui.TextLabel.Text == "â˜¢ï¸") then
+									if not (child.Name ~= "LevelPart" or child.SurfaceGui.TextLabel.Text == "☢️") then
 										local textLabel = child.SurfaceGui.TextLabel
 										text2 = textLabel.Text
 										textColor3 = textLabel.TextColor3
@@ -4796,7 +4796,7 @@ end))
 									TextLabel4.Name = "Gifted"
 									TextLabel4.BackgroundTransparency = 1
 									TextLabel4.Font = Enum.Font.GothamBold
-									TextLabel4.Text = "â˜…"
+									TextLabel4.Text = "★"
 									TextLabel4.TextColor3 = Color3.fromRGB(255, 229, 0)
 									TextLabel4.TextSize = 13
 									TextLabel4.TextStrokeTransparency = 0
@@ -7280,7 +7280,7 @@ end))
 				RunService.Heartbeat:Wait()
 				local text = child.Text
 
-				if not (not state.disconnect and cfg.webhook.enabled) or not cfg.webhook.stickers or cfg.webhook.url == "" or not string.find(text, "Sticker") or not (not string.find(text, "Sticker Sprout") and not string.find(text, "Sticker Stacker") and not string.find(text, "Ticket (from Hidden Sticker)") and not string.find(text, "Badge") and not string.find(text, "Oh!") and not string.find(text, "ðŸ–¨ï¸")) then
+				if not (not state.disconnect and cfg.webhook.enabled) or not cfg.webhook.stickers or cfg.webhook.url == "" or not string.find(text, "Sticker") or not (not string.find(text, "Sticker Sprout") and not string.find(text, "Sticker Stacker") and not string.find(text, "Ticket (from Hidden Sticker)") and not string.find(text, "Badge") and not string.find(text, "Oh!") and not string.find(text, "🖨️")) then
 					if not cfg.beesmas.gummybeacon or not string.find(text, "Sights set on") then
 						local now, now2, text2, ticketAmount, stats, secondDiceField, time, firstDiceField
 
@@ -62031,7 +62031,7 @@ do
 			return false
 		end
 		reportStatus(3)
-		self:Status("Äang mua " .. label)
+		self:Status("Đang mua " .. label)
 		local traveled = nil
 		for _ = 1, 4 do
 			traveled = traveled or pcall(goTo, locations[shopName], shopName)
@@ -62400,7 +62400,7 @@ do
 		if not ok or not text or status == "Red" then
 			return false
 		end
-		self:Status("DÃ¹ng Field Booster")
+		self:Status("Dùng Field Booster")
 		toyUse:Do("Field Booster")
 		return true
 	end
@@ -62543,7 +62543,7 @@ do
 		for _, spawnerName in ipairs({ "WerewolfCave", "ForestMantis1", "RoseBush", "MushroomBush", "Spider Cave", "Rhino Cave 1", "TunnelBear" }) do
 			local spawner = monsterSpawners[spawnerName]
 			if spawner and not mobCooldown(spawner) then
-				self:Status("Farm Micro-Converter: Ä‘Ã¡nh " .. spawnerName)
+				self:Status("Farm Micro-Converter: đánh " .. spawnerName)
 				if v131(spawnerName) then
 					return true
 				end
@@ -62712,7 +62712,7 @@ do
 				self:Status("Waiting for next free Ant Challenge (avoiding Ticket spend)")
 			elseif self:ItemCount("Ant Pass") >= 1 or (state.bees >= 20 and self:ItemCount("Ticket") >= 10) then
 				self.nextAnt = os.clock() + 300
-				self:Status("LÃ m Ant Challenge (Diamond Amulet)")
+				self:Status("Làm Ant Challenge (Diamond Amulet)")
 				doAntChallenge()
 				return true
 			else
@@ -62720,7 +62720,7 @@ do
 			end
 		end
 		if self.forceStickBug and self:StickBugReady() then
-			self:Status("LÃ m Stick Bug Challenge (Bronze Amulet)")
+			self:Status("Làm Stick Bug Challenge (Bronze Amulet)")
 			stickBugChallenge()
 			return true
 		end
@@ -62816,7 +62816,7 @@ do
 		self:UseBoosts(self:FieldColor(field), self.puffNeeded or self.forceKing or self.forceTunnel)
 		local first = open[1]
 		if first then
-			self:Status(questName .. " Â· " .. first.rawdesc .. " (" .. first.cur .. "/" .. first.goal .. ") Â· farm " .. field .. (gear and (" Â· " .. gear) or ""))
+			self:Status(questName .. " · " .. first.rawdesc .. " (" .. first.cur .. "/" .. first.goal .. ") · farm " .. field .. (gear and (" · " .. gear) or ""))
 		end
 		return true
 	end
@@ -65239,8 +65239,8 @@ end
 						if not (not string.find(child.Name, "Button") or not child.Visible) then
 							local text = child.Text1.Text
 							local beeLevel = tonumber(string.match(text, "%d+")) or 1
-							local isGifted = string.find(text, "â˜…", 1, true) ~= nil
-							local beeName = string.gsub(string.gsub(string.gsub(text, "â˜… ", ""), " %(Lvl %d+%)", ""), " Bee", "")
+							local isGifted = string.find(text, "★", 1, true) ~= nil
+							local beeName = string.gsub(string.gsub(string.gsub(text, "★ ", ""), " %(Lvl %d+%)", ""), " Bee", "")
 							beeName=state.rbcChoices:BeeName(text,beeName)
                             local v138 = rbc[string.lower(cfg.rbc.preset) .. "bees"][beeName]
                             if cfg.rbc.prioritybees[beeName] then v138=(v138 or 51)-1000 end
@@ -67618,7 +67618,7 @@ do
             if type(step) ~= "table" then return false, "Invalid route step." end
             if step.Kind == "Bees" then
                 local count = tonumber(step.Count)
-                if not count or count ~= count or count < 1 or count > 50 then return false, "Bee targets must be 1â€“50." end
+                if not count or count ~= count or count < 1 or count > 50 then return false, "Bee targets must be 1–50." end
                 table.insert(config.steps, {Kind = "Bees", Count = math.floor(count), Enabled = step.Enabled ~= false})
             elseif step.Kind == "Gear" and type(step.Item) == "string" and self:Package(step.Item) then
                 table.insert(config.steps, {Kind = "Gear", Item = step.Item, Enabled = step.Enabled ~= false,
@@ -67729,7 +67729,7 @@ do
         end
         local accepted, message = self:Import({enabled = true, steps = steps})
         if not accepted then return false, message end
-        self:Status("Detected " .. color .. " progression Â· " .. bees .. " bees Â· " .. #steps .. " remaining steps")
+        self:Status("Detected " .. color .. " progression · " .. bees .. " bees · " .. #steps .. " remaining steps")
         return true, "Detected " .. #steps .. " ordered steps for your " .. string.lower(color) .. " hive. Tickets are off."
     end
 
@@ -67762,7 +67762,7 @@ do
                     self.activeStep = index
                     if self.Render then task.defer(self.Render) end
                 end
-                self:Status("Step " .. index .. " Â· " .. (step.Kind == "Bees" and ("Reach " .. tostring(step.Count) .. " bees") or tostring(step.Item)))
+                self:Status("Step " .. index .. " · " .. (step.Kind == "Bees" and ("Reach " .. tostring(step.Count) .. " bees") or tostring(step.Item)))
                 if step.Kind == "Bees" then return {{Type = "Bees", Data = math.clamp(tonumber(step.Count) or 25, 1, 50)}} end
                 return {
                     {Type = "Bees", Data = bees},
@@ -67815,7 +67815,7 @@ do
         local data = gameApi:Cache()
         if data.BlenderState then
             self.farmField = nil
-            self:Status("Blender Â· " .. tostring(data.BlenderState.Recipe))
+            self:Status("Blender · " .. tostring(data.BlenderState.Recipe))
             useBlender(data.BlenderState.Recipe, data.BlenderState.Count, tickets, label .. ":")
             return
         end
@@ -67841,7 +67841,7 @@ do
             for _, field in ipairs(fruitFields[action.item]) do
                 if availableFields[field] then self.farmField = field; break end
             end
-            self:Status(self.farmField and ("Farming " .. self.farmField .. " Â· need " .. action.count .. " " .. action.item)
+            self:Status(self.farmField and ("Farming " .. self.farmField .. " · need " .. action.count .. " " .. action.item)
                 or ("Unlock a field for " .. action.item))
         else
             self.farmField = nil
@@ -68930,7 +68930,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
    end
    local token=table.remove(tokens,nearest)
    attempts[token]=(attempts[token] or 0)+1
-   self:Status("Hidden items: "..reached.." reached, "..collected.." collected Â· tween speed 40")
+   self:Status("Hidden items: "..reached.." reached, "..collected.." collected · tween speed 40")
    local destination=token.Position
    local duration=math.max(0.05,(destination-root.Position).Magnitude/speed)
    self.hiddenAlign.Position=destination
@@ -70885,7 +70885,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.2"
+	local SCRIPT_VERSION = "v3.2.3"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71902,11 +71902,11 @@ do
 				local bossStatsReady = false
 				local function refreshBossStats()
 					if not bossStatsReady then return end
-					commandoLabel.Text = ui.Tr("Commando Chick") .. ": " .. (mobCooldown(monsterSpawners["Commando Chick"], true) or "âœ…")
-					crabLabel.Text = ui.Tr("Coconut Crab") .. ": " .. (mobCooldown(monsterSpawners.CoconutCrab, true) or "âœ…")
-					tunnelBearLabel.Text = "Tunnel Bear: " .. (mobCooldown(monsterSpawners.TunnelBear, true) or "âœ…")
-					kingBeetleLabel.Text = "King Beetle: " .. (mobCooldown(monsterSpawners["King Beetle Cave"], true) or "âœ…")
-					snailLabel.Text = ui.Tr("Stump Snail") .. ": " .. (mobCooldown(monsterSpawners.StumpSnail, true) or "âœ…")
+					commandoLabel.Text = ui.Tr("Commando Chick") .. ": " .. (mobCooldown(monsterSpawners["Commando Chick"], true) or "✅")
+					crabLabel.Text = ui.Tr("Coconut Crab") .. ": " .. (mobCooldown(monsterSpawners.CoconutCrab, true) or "✅")
+					tunnelBearLabel.Text = "Tunnel Bear: " .. (mobCooldown(monsterSpawners.TunnelBear, true) or "✅")
+					kingBeetleLabel.Text = "King Beetle: " .. (mobCooldown(monsterSpawners["King Beetle Cave"], true) or "✅")
+					snailLabel.Text = ui.Tr("Stump Snail") .. ": " .. (mobCooldown(monsterSpawners.StumpSnail, true) or "✅")
 				end
 				ui.OnLanguageChange(refreshBossStats)
 
