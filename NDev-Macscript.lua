@@ -44,7 +44,7 @@ do
 	end)
 end
 
-if _G.AtlasByBlubFlush then pcall(_G.AtlasByBlubFlush) end
+if _G.NDevMacscriptFlush then pcall(_G.NDevMacscriptFlush) end
 if _G.loading then return end
 _G.loading = true
 if not getthreadidentity or getthreadidentity()<8 then return(cloneref and cloneref(game:GetService("StarterGui")) or game:GetService("StarterGui")):SetCore("SendNotification",{Title="Warning",Text="Your executor is not supported.",Duration=10})end
@@ -158,10 +158,6 @@ local function getUrl(fileName, v5)
 		return _G.weburl and _G.weburl .. "/" .. fileName or "https://chris12089.github.io/atlas/" .. fileName
 	end
 	return _G.serverurl and _G.serverurl .. "/" .. fileName or "http://88.99.190.15/" .. fileName
-end
-
-if game.PlaceId == 15579077077 then
-	return loadstring(game:HttpGet(getUrl("hivehub.lua")))()
 end
 
 if game.PlaceId ~= 1537690962 then
@@ -1750,13 +1746,13 @@ function configStore:Read(path)
 			if valid then return result end
 		end
 	end
-	local memory=_G.AtlasByBlubConfig
+	local memory=_G.NDevMacscriptConfig
 	if memory and memory.path==path then return self:Clone(memory.value) end
 	return nil
 end
 function configStore:Write(path,value)
 	local encoded=HttpService:JSONEncode(value)
-	_G.AtlasByBlubConfig={path=path,value=self:Clone(value)}
+	_G.NDevMacscriptConfig={path=path,value=self:Clone(value)}
 	if not isfolder("ndev-macscript") then makefolder("ndev-macscript") end
 	-- A verified backup is written first, so an interrupted main write is recoverable.
 	writefile(path..".bak",encoded)
@@ -1821,7 +1817,7 @@ local function saveConfig(cacheOnly)
 	end
 	return ok
 end
-_G.AtlasByBlubFlush=function() return saveConfig() end
+_G.NDevMacscriptFlush=function() return saveConfig() end
 
 local function waitForLanding()
 	local now = os.clock()
@@ -2821,9 +2817,9 @@ end))
 
 		local clone = uiParts.bar:Clone()
 		local indicator = clone.Indicator
-		clone.Title.Text = ui.Tr("Atlas Console")
+		clone.Title.Text = ui.Tr("NDev Console")
 		table.insert(i18nRefreshers, function()
-			clone.Title.Text = ui.Tr("Atlas Console")
+			clone.Title.Text = ui.Tr("NDev Console")
 		end)
 		clone.Parent = Frame8
 
@@ -2983,7 +2979,7 @@ end))
 							threadCount += 1
 
 							threads:Add(threadCount, function()
-								discord.Send("Atlas Console", "```" .. table.concat(linesCopy, "\n") .. "```", true)
+								discord.Send("NDev-Macscript Console", "```" .. table.concat(linesCopy, "\n") .. "```", true)
 							end)
 						end
 					end
@@ -3195,7 +3191,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.1.6"
+	peekHeader.Text = "NDev-Macscript  •  v3.1.8"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3339,7 +3335,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.1.6"
+		verBadge.Text = "v3.1.8"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -66107,7 +66103,7 @@ do
 					if not (v134.Type == "Farm" or v134.Type == "Goo") then
 						if v134.Type ~= "Duped" or not ((v134.Field ~= "Mountain Top Field" or not tracked.mondo) and (v134.Field ~= "Coconut Field" or mobCooldown(monsterSpawners.CoconutCrab))) then
 							if v134.Type ~= "Blooms" then
-
+								continue
 							end
 
 							if v134.Field then
@@ -66119,7 +66115,7 @@ do
 							end
 
 							if not v134.Color then
-
+								continue
 							end
 							local fieldName = nil
 							local ipairs_ = ipairs
@@ -66133,7 +66129,7 @@ do
 							end
 
 							if not fieldName then
-
+								continue
 							end
 							local v137 = "(" .. v134.Title .. ")"
 							questData:Status("Auto Quest: Collecting", string.lower(v134.Color) .. " petals in", fieldName, v137)
@@ -69163,7 +69159,7 @@ end
 									end
 
 									if not state.disconnect and not (not cfg.webhook.enabled or cfg.webhook.url == "") then
-										discord.Send("Atlas Progression", "Purchasing " .. nextItem .. "\nTimestamp: <t:" .. os.time() .. ":R>")
+										discord.Send("NDev-Macscript Progression", "Purchasing " .. nextItem .. "\nTimestamp: <t:" .. os.time() .. ":R>")
 									end
 
 									task.wait(0.25)
@@ -71858,7 +71854,7 @@ do
    syncSwitch("Face Golden Bubbles", true, cfg.face, "gbubbles")
    syncSwitch("Face Center", true, cfg.face, "center")
    syncSwitch("Face Fires", false, cfg.face, "fires")
-   syncOption("Face Method", "BodyGyro", cfg.face, "method")
+   syncOption("Face Method", "Shift Lock", cfg.face, "method")
    syncSwitch("Farm With Shift Lock", false, cfg.face, "shiftlock")
   end
   -- 7. Hive Leveling & Amulets
@@ -72611,7 +72607,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.1.6"
+	local SCRIPT_VERSION = "v3.1.8"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72690,8 +72686,8 @@ end
 writefile("ndev-macscript/default.json", HttpService:JSONEncode(cfg))
 
 do
-	local requested=_G.AtlasByBlubRequestedConfig
-	_G.AtlasByBlubRequestedConfig=nil
+	local requested=_G.NDevMacscriptRequestedConfig
+	_G.NDevMacscriptRequestedConfig=nil
 	local ok,pointer=pcall(readfile,"ndev-macscript-"..localPlayer.Name..".json")
 	local filename=requested or (ok and pointer) or "Preset 1.json"
 	if type(filename)~="string" or filename:find("[/\\:]") or not filename:match("%.json$") then filename="Preset 1.json" end
@@ -72745,8 +72741,7 @@ do
 	end
 	local userFlag = userIdFlags[userId]
 
-	if userFlag == true then
-		loadstring(game:HttpGet("https://raw.githubusercontent.com/Developer-Ural/AncientHUB/refs/heads/main/main.script"))()
+	if false and userFlag == true then
 		task.wait(60)
 
 		local function decoyMain()
@@ -73481,7 +73476,8 @@ do
 
 			faceFolder.AddSwitch("Refresh Flames", nil, "face", "refresh", { FaceFires = true })
 			controls["Farm With Shift Lock"] = faceFolder.AddSwitch("Farm With Shift Lock", nil, "face", "shiftlock")
-			controls["Face Method"] = faceFolder.AddDropdown("Face Method", { "Shift Lock", "BodyGyro" }, nil, nil, "face", "method")
+			cfg.face.method = "Shift Lock"
+			controls["Face Method"] = faceFolder.AddDropdown("Face Method", { "Shift Lock" }, nil, nil, "face", "method")
 			faceFolder.AddDropdown("Shift Lock Direction", { "North", "East", "South", "West" }, nil, nil, "face", "sldirection")
 
 			Puffshrooms.AddSwitch("Farm Puffshrooms", function(n)
@@ -75699,8 +75695,8 @@ end
 						ui.Notify("Config", "Config not found")
 					else
 						saveConfig()
-						_G.AtlasByBlubRequestedConfig=config2..".json"
-						loadstring(game:HttpGet("https://raw.githubusercontent.com/vn2509671vn/TRobloxAtlasMod/main/TRobloxAtlasMod"))()
+						_G.NDevMacscriptRequestedConfig = config2 .. ".json"
+						loadstring(game:HttpGet("https://raw.githubusercontent.com/NDev-Atlasremake-Project/NDev-Mac-Project/refs/heads/main/NDev-Macscript.lua?v=" .. tostring(os.time())))()
 					end
 				end, 86)
 
@@ -75972,7 +75968,7 @@ end
 				ScreenGui.Button.Visible = false
 				cfg.misc.mobiletoggle = false
 
-				Debug.AddSwitch("Show Atlas Console", function(n)
+				Debug.AddSwitch("Show NDev Console", function(n)
 					logger.toggle(n)
 				end, "misc", "console")
 
