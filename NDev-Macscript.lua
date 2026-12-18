@@ -3195,7 +3195,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "NDev-Macscript  •  v3.1.3"
+	peekHeader.Text = "NDev-Macscript  •  v3.1.4"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3339,7 +3339,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 11
 		verBadge.TextColor3 = Color3.fromRGB(253, 230, 138)
-		verBadge.Text = "v3.1.3"
+		verBadge.Text = "v3.1.4"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -72701,7 +72701,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.1.3"
+	local SCRIPT_VERSION = "v3.1.4"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -73118,19 +73118,24 @@ do
 				controls["Auto Dig"] = Farming.AddSwitch("Auto Dig", function(n)
 					if n and not threads:Get("autodig") then
 						threads:Add("autodig", function()
+							local holdingDig = false
 							while RunService.Heartbeat:Wait() do
-								if not state.stop and (not state.stopdig or (cfg.rbc.enabled and gameApi:Cache("EquippedCollector") ~= "Dark Scythe")) then
-									local char = localPlayer.Character
-									local tool = char and char:FindFirstChildOfClass("Tool")
-									if tool then
-										tool:Activate()
+								local canDig = not state.stop and (not state.stopdig or (cfg.rbc.enabled and gameApi:Cache("EquippedCollector") ~= "Dark Scythe"))
+								if canDig then
+									if not holdingDig or not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+										holdingDig = true
+										VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, localPlayer, 1)
 									end
-									task.wait(0.11 + math.random() * 0.05)
+								elseif holdingDig then
+									holdingDig = false
+									VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, localPlayer, 1)
 								end
+								task.wait(0.2)
 							end
 						end)
 					elseif not n then
 						threads:Cancel("autodig")
+						VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, localPlayer, 1)
 					end
 				end, "autofarm", "autodig")
 
