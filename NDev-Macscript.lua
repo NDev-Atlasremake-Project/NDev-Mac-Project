@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.3"
+	peekHeader.Text = "A U R E L I A  •  v3.2.4"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.3"
+		verBadge.Text = "v3.2.4"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -70885,7 +70885,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.3"
+	local SCRIPT_VERSION = "v3.2.4"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71300,23 +71300,39 @@ do
 
 				controls["Auto Dig"] = Farming.AddSwitch("Auto Dig", function(n)
 					if n and not threads:Get("autodig") then
+						local needRepulse = true
+						local selfRelease = false
+						connections:Add("autodig_resume", UserInputService.InputEnded:Connect(function(inp)
+							if not selfRelease and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+								needRepulse = true
+							end
+						end))
 						threads:Add("autodig", function()
 							local holdingDig = false
 							while RunService.Heartbeat:Wait() do
 								local canDig = not state.stop and (not state.stopdig or (cfg.rbc.enabled and gameApi:Cache("EquippedCollector") ~= "Dark Scythe"))
 								if canDig then
-									if not holdingDig or not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+									if not holdingDig or needRepulse or not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+										needRepulse = false
+										selfRelease = true
+										VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, localPlayer, 1)
+										RunService.Heartbeat:Wait()
+										selfRelease = false
 										holdingDig = true
 										VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, localPlayer, 1)
 									end
 								elseif holdingDig then
 									holdingDig = false
+									selfRelease = true
 									VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, localPlayer, 1)
+									RunService.Heartbeat:Wait()
+									selfRelease = false
 								end
-								task.wait(0.2)
+								task.wait(0.12)
 							end
 						end)
 					elseif not n then
+						connections:Cancel("autodig_resume")
 						threads:Cancel("autodig")
 						VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, localPlayer, 1)
 					end
