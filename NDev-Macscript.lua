@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.4"
+	peekHeader.Text = "A U R E L I A  •  v3.2.5"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.4"
+		verBadge.Text = "v3.2.5"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -70721,6 +70721,20 @@ end
 				state.dupedLock = nil
 				state.scorchLock = nil
 				local n, O = pcall(function()
+					if not state.startupConvertChecked then
+						state.startupConvertChecked = true
+						local cap = localPlayer.CoreStats.Capacity.Value
+						local pol = localPlayer.CoreStats.Pollen.Value
+						local thresh = (cfg.convert and cfg.convert.convertHoneyAt) or 95
+						if cap > 0 and (pol / cap * 100) >= math.min(thresh, 98) then
+							logger.log("Startup: Full backpack detected (" .. math.floor(pol / cap * 100) .. "%), converting at hive first")
+							local prevConv = cfg.convert.convertHoney
+							cfg.convert.convertHoney = true
+							state.lastfullbag = os.clock() - 999
+							pcall(convertHoney)
+							cfg.convert.convertHoney = prevConv
+						end
+					end
 					if state.bluePlaybook then pcall(function() state.bluePlaybook:Evaluate(false) end) end
 					if not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive()) and (state.hiveProgression.treasureQueued or not state.amuletProgression:Step()) then state.hiveProgression:Step() end
 					if not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive()) and not (state.roboRepair and state.roboRepair:IsActive() and not state.roboRepair.puffNeeded) and puffChase.findOverride() then
@@ -70885,7 +70899,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.4"
+	local SCRIPT_VERSION = "v3.2.5"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
