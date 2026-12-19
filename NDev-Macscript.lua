@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.9"
+	peekHeader.Text = "A U R E L I A  •  v3.2.12"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.9"
+		verBadge.Text = "v3.2.12"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -3929,6 +3929,7 @@ end))
 					clone5.Visible = visible2
 				end
 
+				switchApi.Frame = clone5
 				table.insert(fieldClones, { text, clone, clone4 })
 				return switchApi
 			end
@@ -4925,11 +4926,180 @@ end))
 				folderApi.Toggle(not v76)
 			end)
 
+			folderApi.Frame = clone4
 			table.insert(fieldClones, { folderName, clone, clone4 })
 			return folderApi
 		end
 
 		return tabApi
+	end
+
+	ui.ApplyLockOverlay = function(targetFrame, compact, captionText)
+		if not targetFrame then return end
+		local old = targetFrame:FindFirstChild("AureliaLockOverlay")
+		if old then old:Destroy() end
+
+		local overlay = Instance.new("TextButton")
+		overlay.Name = "AureliaLockOverlay"
+		overlay.Text = ""
+		overlay.AutoButtonColor = false
+		overlay.BackgroundColor3 = Color3.fromRGB(8, 8, 11)
+		overlay.BackgroundTransparency = compact and 0.22 or 0.18
+		overlay.BorderSizePixel = 0
+		overlay.Size = UDim2.fromScale(1, 1)
+		overlay.ZIndex = 30
+		overlay.ClipsDescendants = true
+		overlay:SetAttribute("AtlasPreserveBeeColors", true)
+		overlay.Parent = targetFrame
+
+		local ovCorner = Instance.new("UICorner")
+		ovCorner.CornerRadius = UDim.new(0, compact and 8 or 10)
+		ovCorner.Parent = overlay
+
+		local ovStroke = Instance.new("UIStroke")
+		ovStroke.Color = Color3.fromRGB(214, 178, 110)
+		ovStroke.Thickness = 1
+		ovStroke.Transparency = 0.62
+		ovStroke.Parent = overlay
+
+		-- Build 2 crossed diagonal chains (4 chains radiating from center padlock to all 4 corners)
+		local chains = {}
+		for cIdx = 1, 2 do
+			local chainBar = Instance.new("Frame")
+			chainBar.Name = "Chain" .. cIdx
+			chainBar.AnchorPoint = Vector2.new(0.5, 0.5)
+			chainBar.Position = UDim2.fromScale(0.5, 0.5)
+			chainBar.Size = UDim2.new(0, 420, 0, compact and 5 or 7)
+			chainBar.BackgroundTransparency = 1
+			chainBar.BorderSizePixel = 0
+			chainBar.ZIndex = 31
+			chainBar.Parent = overlay
+
+			local list = Instance.new("UIListLayout")
+			list.FillDirection = Enum.FillDirection.Horizontal
+			list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			list.VerticalAlignment = Enum.VerticalAlignment.Center
+			list.Padding = UDim.new(0, compact and 2 or 3)
+			list.Parent = chainBar
+
+			local linkCount = compact and 38 or 42
+			for i = 1, linkCount do
+				local link = Instance.new("Frame")
+				local isRing = (i % 2 == 0)
+				link.Size = UDim2.fromOffset(compact and (isRing and 8 or 6) or (isRing and 11 or 8), compact and (isRing and 4 or 2) or (isRing and 6 or 3))
+				link.BackgroundColor3 = isRing and Color3.fromRGB(16, 15, 18) or Color3.fromRGB(214, 178, 110)
+				link.BackgroundTransparency = isRing and 0.15 or 0.12
+				link.BorderSizePixel = 0
+				link.ZIndex = 32
+				link:SetAttribute("AtlasPreserveBeeColors", true)
+				link.Parent = chainBar
+				local lc = Instance.new("UICorner")
+				lc.CornerRadius = UDim.new(1, 0)
+				lc.Parent = link
+				if isRing then
+					local ls = Instance.new("UIStroke")
+					ls.Color = Color3.fromRGB(224, 192, 128)
+					ls.Thickness = compact and 1.1 or 1.3
+					ls.Transparency = 0.2
+					ls.Parent = link
+				end
+			end
+
+			table.insert(chains, chainBar)
+		end
+
+		local function updateChainAngles()
+			local sz = overlay.AbsoluteSize
+			if sz.X > 4 and sz.Y > 4 then
+				local diag = math.sqrt(sz.X * sz.X + sz.Y * sz.Y) + 12
+				local angle = math.deg(math.atan2(sz.Y, sz.X))
+				chains[1].Size = UDim2.new(0, diag, 0, compact and 5 or 7)
+				chains[1].Rotation = angle
+				chains[2].Size = UDim2.new(0, diag, 0, compact and 5 or 7)
+				chains[2].Rotation = -angle
+			end
+		end
+		overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateChainAngles)
+		task.defer(updateChainAngles)
+
+		-- Central Obsidian & Champagne Gold Padlock Medallion
+		local medSize = compact and 22 or 38
+		local medallion = Instance.new("Frame")
+		medallion.Name = "PadlockMedallion"
+		medallion.AnchorPoint = Vector2.new(0.5, 0.5)
+		medallion.Position = compact and UDim2.fromScale(0.5, 0.5) or UDim2.new(0.5, 0, 0.5, -8)
+		medallion.Size = UDim2.fromOffset(medSize, medSize)
+		medallion.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+		medallion.BorderSizePixel = 0
+		medallion.ZIndex = 34
+		medallion:SetAttribute("AtlasPreserveBeeColors", true)
+		medallion.Parent = overlay
+		Instance.new("UICorner", medallion).CornerRadius = UDim.new(1, 0)
+		local medStroke = Instance.new("UIStroke", medallion)
+		medStroke.Color = Color3.fromRGB(232, 207, 160)
+		medStroke.Thickness = compact and 1.2 or 1.5
+		medStroke.Transparency = 0.2
+
+		-- Padlock shackle (top U-arch)
+		local shackle = Instance.new("Frame")
+		shackle.AnchorPoint = Vector2.new(0.5, 0)
+		shackle.Position = UDim2.new(0.5, 0, 0, compact and 3 or 6)
+		shackle.Size = UDim2.fromOffset(compact and 8 or 14, compact and 8 or 14)
+		shackle.BackgroundTransparency = 1
+		shackle.ZIndex = 35
+		shackle.Parent = medallion
+		Instance.new("UICorner", shackle).CornerRadius = UDim.new(1, 0)
+		local shStroke = Instance.new("UIStroke", shackle)
+		shStroke.Color = Color3.fromRGB(238, 214, 168)
+		shStroke.Thickness = compact and 1.6 or 2.2
+
+		-- Padlock body (Champagne Gold)
+		local body = Instance.new("Frame")
+		body.AnchorPoint = Vector2.new(0.5, 1)
+		body.Position = UDim2.new(0.5, 0, 1, compact and -3 or -6)
+		body.Size = UDim2.fromOffset(compact and 12 or 20, compact and 9 or 15)
+		body.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
+		body.BorderSizePixel = 0
+		body.ZIndex = 36
+		body:SetAttribute("AtlasPreserveBeeColors", true)
+		body.Parent = medallion
+		Instance.new("UICorner", body).CornerRadius = UDim.new(0, compact and 2 or 4)
+
+		-- Keyhole dot inside lock body
+		local keyhole = Instance.new("Frame")
+		keyhole.AnchorPoint = Vector2.new(0.5, 0.5)
+		keyhole.Position = UDim2.fromScale(0.5, 0.5)
+		keyhole.Size = UDim2.fromOffset(compact and 3 or 4, compact and 4 or 6)
+		keyhole.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+		keyhole.BorderSizePixel = 0
+		keyhole.ZIndex = 37
+		keyhole:SetAttribute("AtlasPreserveBeeColors", true)
+		keyhole.Parent = body
+		Instance.new("UICorner", keyhole).CornerRadius = UDim.new(1, 0)
+
+		if not compact then
+			local cap = Instance.new("TextLabel")
+			cap.AnchorPoint = Vector2.new(0.5, 0)
+			cap.Position = UDim2.new(0.5, 0, 0.5, 16)
+			cap.Size = UDim2.fromOffset(152, 18)
+			cap.BackgroundColor3 = Color3.fromRGB(10, 10, 14)
+			cap.BackgroundTransparency = 0.1
+			cap.BorderSizePixel = 0
+			cap.Font = Enum.Font.GothamSemibold
+			cap.TextSize = 10
+			cap.TextColor3 = Color3.fromRGB(232, 207, 160)
+			cap.Text = captionText or "LOCKED  •  COMING SOON"
+			cap.ZIndex = 35
+			cap:SetAttribute("AtlasPreserveBeeColors", true)
+			cap.Parent = overlay
+			Instance.new("UICorner", cap).CornerRadius = UDim.new(1, 0)
+			local capStroke = Instance.new("UIStroke", cap)
+			capStroke.Color = Color3.fromRGB(214, 178, 110)
+			capStroke.Thickness = 1
+			capStroke.Transparency = 0.6
+		end
+
+		return overlay
 	end
 
 	ui.Modal = function(text, entryNames, entryInfo)
@@ -8651,66 +8821,6 @@ do
 		error("return", 0)
 	end
 
-	local PathfindingService = getService("PathfindingService")
-
-	local function followNavMesh(destPos, maxSeconds, arriveRadius)
-		local root = getRootPart()
-		local hum = getHumanoid()
-		if not root or not hum or hum.Health <= 0 then return false end
-		local navPath = PathfindingService:CreatePath({
-			AgentRadius = 2.6,
-			AgentHeight = 5,
-			AgentCanJump = true,
-			AgentCanClimb = false,
-			WaypointSpacing = 6,
-		})
-		local ok = pcall(function()
-			navPath:ComputeAsync(root.Position, destPos)
-		end)
-		if not ok or navPath.Status ~= Enum.PathStatus.Success then
-			return false
-		end
-		local wps = navPath:GetWaypoints()
-		if #wps < 2 then return false end
-		if state and state.pathTracker then
-			pcall(function()
-				local pts = {}
-				for i = 2, #wps do table.insert(pts, wps[i].Position) end
-				state.pathTracker:SetTravelPath(pts)
-			end)
-		end
-		local deadline = os.clock() + (maxSeconds or 20)
-		local stopDist = arriveRadius or 6
-		for i = 2, #wps do
-			if state.break1 or state.stop or hum.Health <= 0 or os.clock() >= deadline then return false end
-			local wp = wps[i]
-			if wp.Action == Enum.PathWaypointAction.Jump then
-				hum.Jump = true
-			end
-			hum:MoveTo(wp.Position)
-			local lastP = root.Position
-			local wpStuck = 0
-			local wpLimit = os.clock() + math.max(1.5, (wp.Position - root.Position).Magnitude / math.max(12, hum.WalkSpeed) + 1.0)
-			while distanceTo(wp.Position, true) > 4.5 and os.clock() < wpLimit and os.clock() < deadline do
-				if state.break1 or state.stop or hum.Health <= 0 then return false end
-				if distanceTo(destPos, true) <= stopDist and math.abs(root.Position.Y - destPos.Y) <= 8 then
-					return true
-				end
-				local dt = RunService.Heartbeat:Wait()
-				if (root.Position - lastP).Magnitude < 0.08 then
-					wpStuck += dt
-					if wpStuck > 0.45 then
-						return false
-					end
-				else
-					wpStuck = 0
-				end
-				lastP = root.Position
-			end
-		end
-		return distanceTo(destPos, true) <= stopDist + 3 and math.abs(root.Position.Y - destPos.Y) <= 10
-	end
-
 	local function travelTo(to, stepLabel)
 		if getHumanoid().Health == 0 then
 			error("return", 0)
@@ -8720,23 +8830,6 @@ do
 		state.break1 = nil
 		local cannon = cfg.vars.cannon
 		local path = findPath(getRootPart().Position, to, cannon)
-
-		-- Use Roblox NavMesh 3D shortest path for pure-walk routes (no cannon/glider handlers)
-		local hasSpecialHandler = false
-		if path then
-			for _, wp in ipairs(path) do
-				if wp.Label ~= "" and wp.Label ~= "Jump" and wp.Label ~= "Jump1" then
-					hasSpecialHandler = true
-					break
-				end
-			end
-		end
-		if not hasSpecialHandler then
-			local maxDur = math.clamp(distanceTo(to, true) / math.max(14, getHumanoid().WalkSpeed) * 1.9 + 5, 6, 35)
-			if followNavMesh(to, maxDur, 6) then
-				return
-			end
-		end
 
 		if not path and distanceTo(localPlayer.SpawnPos.Value.Position, true) > 9 then
 			logger.warn("No path found", stepLabel and "(" .. stepLabel .. ")" or nil)
@@ -8815,37 +8908,19 @@ do
 
 			if distanceTo(waypoint.Position, true) > 4 then
 				getHumanoid():MoveTo(waypoint.Position)
-				local unstuckTried = false
 
 				while distanceTo(waypoint.Position, true) > 4 do
-					local dt = RunService.Heartbeat:Wait()
-					if not dt then
+					if not RunService.Heartbeat:Wait() then
 						break
 					end
 
 					if not (distanceTo(position2) < 0.1) then
 						stuckTime = 0
 					else
-						stuckTime += dt
-						if stuckTime > 0.35 then
-							if not unstuckTried then
-								unstuckTried = true
-								stuckTime = 0
-								if followNavMesh(waypoint.Position, 6, 4.5) then
-									break
-								end
-								local r = getRootPart()
-								local h = getHumanoid()
-								if r and h then
-									h.Jump = true
-									h:MoveTo(r.Position + r.CFrame.RightVector * 4.5)
-									task.wait(0.28)
-									h:MoveTo(waypoint.Position)
-								end
-							else
-								stopMovement()
-								return
-							end
+						stuckTime += RunService.Heartbeat:Wait()
+						if stuckTime > 0.15 then
+							stopMovement()
+							return
 						end
 					end
 
@@ -53678,7 +53753,7 @@ end
 			end
 
 			if not isOwned then
-				controls["Auto Honey Mask"].Set(false)
+				if controls["Auto Honey Mask"] then controls["Auto Honey Mask"].Set(false) end
 				controls["Auto RBC Mask"].Set(false)
 
 				if label == "Demon Mask" then
@@ -70053,7 +70128,7 @@ do
    end
 
    syncSwitch("Auto Kill King Beetle", beeCount >= 25, cfg.combat, "killkingbeetle")
-   syncSwitch("Auto Kill Tunnel Bear", lv9Plus >= 10 and beeCount >= 15, cfg.combat, "killtunnelbear")
+   cfg.combat.killtunnelbear = false
    syncSwitch("Auto Kill Vicious Bee", beeCount >= 25, cfg.combat, "killvicious")
    syncSwitch("Gifted Vicious Only", false, cfg.combat, "giftedvicious")
 
@@ -70068,7 +70143,7 @@ do
    end
    syncSwitch("Auto Kill Windy Bee", windyNeeded, cfg.combat, "killwindy")
 
-   syncSwitch("Auto Coconut Crab", lv12Plus >= 2 and beeCount >= 35, cfg.combat, "killcrab")
+   cfg.combat.killcrab = false
    syncSwitch("Auto Kill Mondo Chick", beeCount >= 25, cfg.combat, "killmondochick")
    syncSwitch("Collect Mondo Chick Loot", beeCount >= 25, cfg.combat, "lootmondo")
    local allLv15 = beeCount >= 50
@@ -70249,7 +70324,7 @@ do
     desiredMask = "Fire Mask"
    end
    syncOption("Default Mask", desiredMask, cfg.convert, "defaultMask")
-   syncSwitch("Auto Honey Mask", ownedAccessories["Honey Mask"] == true and ownedAccessories[desiredMask] == true, cfg.convert, "autoHoneyMask")
+   cfg.convert.autoHoneyMask = false
 
    -- Patterns & Facing (Blue)
    syncSwitch("Use Pattern", true, cfg.autofarm, "patternenabled")
@@ -71029,7 +71104,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.9"
+	local SCRIPT_VERSION = "v3.2.12"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71717,7 +71792,7 @@ do
 				end
 
 				controls["Instant Convert Type"] = convertFolder.AddDropdown("Instant Convert Type", instantConvertTypes, nil, nil, "convert", "instantType", { Multiple = true, Width = 250 })
-				controls["Auto Honey Mask"] = convertFolder.AddSwitch("Auto Honey Mask For Balloon", nil, "convert", "autoHoneyMask")
+				cfg.convert.autoHoneyMask = false
 				controls["Default Mask"] = convertFolder.AddDropdown("Default Mask", { "Demon Mask", "Diamond Mask", "Gummy Mask", "Bubble Mask", "Fire Mask" }, nil, nil, "convert", "defaultMask", { Width = 250 })
 
 				if state.beesmas then
@@ -72080,7 +72155,11 @@ do
 				end)
 
 				Bosses.AddSwitch("Wait For Baby Love", nil, "combat", "babylove")
+				cfg.combat.killtunnelbear = false
 				controls["Auto Kill Tunnel Bear"] = Bosses.AddSwitch("Auto Kill Tunnel Bear", nil, "combat", "killtunnelbear")
+				if controls["Auto Kill Tunnel Bear"] and controls["Auto Kill Tunnel Bear"].Frame then
+					ui.ApplyLockOverlay(controls["Auto Kill Tunnel Bear"].Frame, true)
+				end
 				controls["Auto Kill King Beetle"] = Bosses.AddSwitch("Auto Kill King Beetle", nil, "combat", "killkingbeetle")
 				Bosses.AddSwitch("Auto King Beetle Amulet", nil, "amulet", "kb")
 				Bosses.AddSwitch("Auto Keep Old", nil, "amulet", "kb2")
@@ -72111,9 +72190,14 @@ do
 				controls["Auto Donate Cloud Vials"] = windyFolder.AddSwitch("Auto Donate Cloud Vials", nil, "combat", "donatevials", { Tooltip = "Auto toys also needs to be enabled" })
 				windyFolder.AddSlider("Min Level", nil, 1, 25, "combat", "windymin", { Left = true })
 				windyFolder.AddSlider("Max Level", nil, 1, 25, "combat", "windymax", { Left = true })
+				cfg.combat.killcrab = false
 				controls["Auto Coconut Crab"] = crabFolder.AddSwitch("Auto Kill Coconut Crab", nil, "combat", "killcrab")
 				combat2.crabmethod = "Walk"
 				crabFolder.AddSwitch("Auto Oil", nil, "combat", "craboil")
+				crabFolder.Toggle(true)
+				if crabFolder.Frame then
+					ui.ApplyLockOverlay(crabFolder.Frame, false, "LOCKED  •  COMING SOON")
+				end
 				controls["Auto Kill Mondo Chick"] = mondoFolder.AddSwitch("Auto Kill Mondo Chick", nil, "combat", "killmondochick")
 				controls["Collect Mondo Chick Loot"] = mondoFolder.AddSwitch("Collect Mondo Chick Loot", nil, "combat", "lootmondo")
 				mondoFolder.AddSlider("Time To Kill Mondo Chick At (minutes)", nil, 1, 15, "combat", "mondochicktime", { Left = true })
@@ -74417,6 +74501,24 @@ Are you sure you want to enable it?]])
 						end
 					end
 				end, "antilag", "textures")
+
+				controls["Hide Puffshrooms"] = antiLagFolder.AddSwitch("Hide Puffshrooms", function(enabled)
+					local happenings = workspace:FindFirstChild("Happenings")
+					local puffFolder = happenings and happenings:FindFirstChild("Puffshrooms")
+					if not puffFolder then return end
+					for _, d in ipairs(puffFolder:GetDescendants()) do
+						pcall(applyFrogVisual, d, enabled)
+					end
+					if enabled then
+						if not connections:Get("hidepuffs") then
+							connections:Add("hidepuffs", puffFolder.DescendantAdded:Connect(function(d)
+								pcall(applyFrogVisual, d, true)
+							end))
+						end
+					else
+						connections:Cancel("hidepuffs")
+					end
+				end, "antilag", "puffshrooms")
 
 				antiLagFolder.Toggle(true, true)
 				cfg.detected.fastshowertween = false
