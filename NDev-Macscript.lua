@@ -3182,7 +3182,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.15"
+	peekHeader.Text = "A U R E L I A  •  v3.2.16"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3331,7 +3331,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.15"
+		verBadge.Text = "v3.2.16"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -71138,7 +71138,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.15"
+	local SCRIPT_VERSION = "v3.2.16"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -74425,49 +74425,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "balloons")
 
-				local function applyFlowerVisual(inst, hide)
-					if inst:IsA("BasePart") then
-						inst.LocalTransparencyModifier = hide and 1 or 0
-					elseif inst:IsA("Texture") or inst:IsA("Decal") then
-						inst.Transparency = hide and 1 or 0
-					elseif inst:IsA("SurfaceGui") or inst:IsA("BillboardGui") or inst:IsA("ParticleEmitter") then
-						inst.Enabled = not hide
-					end
-				end
-
-				local function sweepFlowers(folder, hide)
-					local list = folder:GetDescendants()
-					for i = 1, #list do
-						pcall(applyFlowerVisual, list[i], hide)
-						if i % 800 == 0 then
-							RunService.Heartbeat:Wait()
-							if hide and not cfg.antilag.flowers then return end
-						end
-					end
-				end
-
-				controls["Hide Flowers"] = antiLagFolder.AddSwitch("Hide Flowers", function(enabled)
-					local folder = workspace:FindFirstChild("Flowers")
-					if not folder then return end
-					threads:Cancel("hideflowers_sync")
-					if enabled then
-						if not connections:Get("hideflowers") then
-							connections:Add("hideflowers", folder.DescendantAdded:Connect(function(d)
-								pcall(applyFlowerVisual, d, true)
-							end))
-						end
-						threads:Add("hideflowers_sync", function()
-							while cfg.antilag.flowers do
-								local f = workspace:FindFirstChild("Flowers")
-								if f then sweepFlowers(f, true) end
-								task.wait(2.0)
-							end
-						end)
-					else
-						connections:Cancel("hideflowers")
-						task.spawn(sweepFlowers, folder, false)
-					end
-				end, "antilag", "flowers")
+				cfg.antilag.flowers = false
 
 				local function applyFrogVisual(inst, hide)
 					if inst:IsA("BasePart") then
