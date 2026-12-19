@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.8"
+	peekHeader.Text = "A U R E L I A  •  v3.2.9"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.8"
+		verBadge.Text = "v3.2.9"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -71029,7 +71029,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.8"
+	local SCRIPT_VERSION = "v3.2.9"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -74306,6 +74306,117 @@ Are you sure you want to enable it?]])
 						connections:Cancel("hideballoons")
 					end
 				end, "antilag", "balloons")
+
+				local function applyFlowerVisual(inst, hide)
+					if inst:IsA("BasePart") then
+						inst.LocalTransparencyModifier = hide and 1 or 0
+					elseif inst:IsA("Texture") or inst:IsA("Decal") then
+						inst.Transparency = hide and 1 or 0
+					end
+				end
+
+				controls["Hide Flowers"] = antiLagFolder.AddSwitch("Hide Flowers", function(enabled)
+					local folder = workspace:FindFirstChild("Flowers")
+					if not folder then return end
+					for _, d in ipairs(folder:GetDescendants()) do
+						pcall(applyFlowerVisual, d, enabled)
+					end
+					if enabled then
+						if not connections:Get("hideflowers") then
+							connections:Add("hideflowers", folder.DescendantAdded:Connect(function(d)
+								pcall(applyFlowerVisual, d, true)
+							end))
+						end
+					else
+						connections:Cancel("hideflowers")
+					end
+				end, "antilag", "flowers")
+
+				local function applyFrogVisual(inst, hide)
+					if inst:IsA("BasePart") then
+						inst.LocalTransparencyModifier = hide and 1 or 0
+					elseif inst:IsA("Decal") or inst:IsA("Texture") then
+						inst.Transparency = hide and 1 or 0
+					elseif inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail") or inst:IsA("BillboardGui") or inst:IsA("SurfaceGui") then
+						inst.Enabled = not hide
+					end
+				end
+
+				local function toggleFrogObj(obj, hide)
+					if not obj then return end
+					pcall(applyFrogVisual, obj, hide)
+					for _, d in ipairs(obj:GetDescendants()) do
+						pcall(applyFrogVisual, d, hide)
+					end
+				end
+
+				controls["Hide Frogs"] = antiLagFolder.AddSwitch("Hide Frogs", function(enabled)
+					local particlesFolder = workspace:FindFirstChild("Particles")
+					local frogsFolder = workspace:FindFirstChild("Frogs")
+					if particlesFolder then
+						for _, child in ipairs(particlesFolder:GetChildren()) do
+							if string.find(string.lower(child.Name), "frog", 1, true) then
+								toggleFrogObj(child, enabled)
+							end
+						end
+					end
+					if frogsFolder then
+						for _, child in ipairs(frogsFolder:GetChildren()) do
+							toggleFrogObj(child, enabled)
+						end
+					end
+					if enabled then
+						if particlesFolder and not connections:Get("hidefrogs_p") then
+							connections:Add("hidefrogs_p", particlesFolder.ChildAdded:Connect(function(child)
+								if string.find(string.lower(child.Name), "frog", 1, true) then
+									task.defer(function() toggleFrogObj(child, true) end)
+								end
+							end))
+						end
+						if frogsFolder and not connections:Get("hidefrogs_f") then
+							connections:Add("hidefrogs_f", frogsFolder.ChildAdded:Connect(function(child)
+								task.defer(function() toggleFrogObj(child, true) end)
+							end))
+						end
+					else
+						connections:Cancel("hidefrogs_p")
+						connections:Cancel("hidefrogs_f")
+					end
+				end, "antilag", "frogs")
+
+				local savedTextures = setmetatable({}, { __mode = "k" })
+				local savedMaterials = setmetatable({}, { __mode = "k" })
+				local function applyTextureVisual(inst, hide)
+					if inst:IsA("Decal") or inst:IsA("Texture") then
+						if inst.Texture == "rbxassetid://3581259086" then return end
+						if hide then
+							if savedTextures[inst] == nil then savedTextures[inst] = inst.Transparency end
+							inst.Transparency = 1
+						elseif savedTextures[inst] ~= nil then
+							inst.Transparency = savedTextures[inst]
+						end
+					elseif inst:IsA("BasePart") then
+						if hide then
+							if savedMaterials[inst] == nil then savedMaterials[inst] = inst.Material end
+							inst.Material = Enum.Material.SmoothPlastic
+						elseif savedMaterials[inst] ~= nil then
+							inst.Material = savedMaterials[inst]
+						end
+					end
+				end
+
+				controls["Hide Textures"] = antiLagFolder.AddSwitch("Hide Textures", function(enabled)
+					local targets = { workspace:FindFirstChild("Map"), workspace:FindFirstChild("Decorations"), workspace:FindFirstChild("Territories") }
+					for _, folder in ipairs(targets) do
+						if folder then
+							for _, d in ipairs(folder:GetDescendants()) do
+								if not (state.hive and d:IsDescendantOf(state.hive)) then
+									pcall(applyTextureVisual, d, enabled)
+								end
+							end
+						end
+					end
+				end, "antilag", "textures")
 
 				antiLagFolder.Toggle(true, true)
 				cfg.detected.fastshowertween = false
