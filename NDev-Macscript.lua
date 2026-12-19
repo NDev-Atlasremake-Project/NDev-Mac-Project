@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.6"
+	peekHeader.Text = "A U R E L I A  •  v3.2.7"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.6"
+		verBadge.Text = "v3.2.7"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -70898,7 +70898,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.6"
+	local SCRIPT_VERSION = "v3.2.7"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -74125,6 +74125,56 @@ Are you sure you want to enable it?]])
 						gameApi:Event("PlayerSettingsEvent", "PollenPopUps", false)
 					end
 				end, "antilag", "main")
+
+				local function applyParticleVisual(inst, hide)
+					if inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Fire") or inst:IsA("Smoke") or inst:IsA("Sparkles") then
+						inst.Enabled = not hide
+					elseif inst:IsA("BasePart") then
+						inst.LocalTransparencyModifier = hide and 1 or 0
+					end
+				end
+
+				controls["Hide Particles"] = antiLagFolder.AddSwitch("Hide Particles", function(enabled)
+					local folder = workspace:FindFirstChild("Particles")
+					if not folder then return end
+					for _, d in ipairs(folder:GetDescendants()) do
+						pcall(applyParticleVisual, d, enabled)
+					end
+					if enabled then
+						if not connections:Get("hideparticles") then
+							connections:Add("hideparticles", folder.DescendantAdded:Connect(function(d)
+								pcall(applyParticleVisual, d, true)
+							end))
+						end
+					else
+						connections:Cancel("hideparticles")
+					end
+				end, "antilag", "particles")
+
+				local function applyBalloonVisual(inst, hide)
+					if inst:IsA("BasePart") then
+						inst.LocalTransparencyModifier = hide and 1 or 0
+					elseif inst:IsA("BillboardGui") or inst:IsA("SurfaceGui") or inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail") then
+						inst.Enabled = not hide
+					end
+				end
+
+				controls["Hide Balloons"] = antiLagFolder.AddSwitch("Hide Balloons", function(enabled)
+					local folder = workspace:FindFirstChild("Balloons")
+					if not folder then return end
+					for _, d in ipairs(folder:GetDescendants()) do
+						pcall(applyBalloonVisual, d, enabled)
+					end
+					if enabled then
+						if not connections:Get("hideballoons") then
+							connections:Add("hideballoons", folder.DescendantAdded:Connect(function(d)
+								pcall(applyBalloonVisual, d, true)
+							end))
+						end
+					else
+						connections:Cancel("hideballoons")
+					end
+				end, "antilag", "balloons")
 
 				antiLagFolder.Toggle(true, true)
 				cfg.detected.fastshowertween = false
