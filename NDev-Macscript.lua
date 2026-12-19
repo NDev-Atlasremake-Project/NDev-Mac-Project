@@ -3160,7 +3160,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.7"
+	peekHeader.Text = "A U R E L I A  •  v3.2.8"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3304,7 +3304,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.7"
+		verBadge.Text = "v3.2.8"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -8651,6 +8651,66 @@ do
 		error("return", 0)
 	end
 
+	local PathfindingService = getService("PathfindingService")
+
+	local function followNavMesh(destPos, maxSeconds, arriveRadius)
+		local root = getRootPart()
+		local hum = getHumanoid()
+		if not root or not hum or hum.Health <= 0 then return false end
+		local navPath = PathfindingService:CreatePath({
+			AgentRadius = 2.6,
+			AgentHeight = 5,
+			AgentCanJump = true,
+			AgentCanClimb = false,
+			WaypointSpacing = 6,
+		})
+		local ok = pcall(function()
+			navPath:ComputeAsync(root.Position, destPos)
+		end)
+		if not ok or navPath.Status ~= Enum.PathStatus.Success then
+			return false
+		end
+		local wps = navPath:GetWaypoints()
+		if #wps < 2 then return false end
+		if state and state.pathTracker then
+			pcall(function()
+				local pts = {}
+				for i = 2, #wps do table.insert(pts, wps[i].Position) end
+				state.pathTracker:SetTravelPath(pts)
+			end)
+		end
+		local deadline = os.clock() + (maxSeconds or 20)
+		local stopDist = arriveRadius or 6
+		for i = 2, #wps do
+			if state.break1 or state.stop or hum.Health <= 0 or os.clock() >= deadline then return false end
+			local wp = wps[i]
+			if wp.Action == Enum.PathWaypointAction.Jump then
+				hum.Jump = true
+			end
+			hum:MoveTo(wp.Position)
+			local lastP = root.Position
+			local wpStuck = 0
+			local wpLimit = os.clock() + math.max(1.5, (wp.Position - root.Position).Magnitude / math.max(12, hum.WalkSpeed) + 1.0)
+			while distanceTo(wp.Position, true) > 4.5 and os.clock() < wpLimit and os.clock() < deadline do
+				if state.break1 or state.stop or hum.Health <= 0 then return false end
+				if distanceTo(destPos, true) <= stopDist and math.abs(root.Position.Y - destPos.Y) <= 8 then
+					return true
+				end
+				local dt = RunService.Heartbeat:Wait()
+				if (root.Position - lastP).Magnitude < 0.08 then
+					wpStuck += dt
+					if wpStuck > 0.45 then
+						return false
+					end
+				else
+					wpStuck = 0
+				end
+				lastP = root.Position
+			end
+		end
+		return distanceTo(destPos, true) <= stopDist + 3 and math.abs(root.Position.Y - destPos.Y) <= 10
+	end
+
 	local function travelTo(to, stepLabel)
 		if getHumanoid().Health == 0 then
 			error("return", 0)
@@ -8660,6 +8720,23 @@ do
 		state.break1 = nil
 		local cannon = cfg.vars.cannon
 		local path = findPath(getRootPart().Position, to, cannon)
+
+		-- Use Roblox NavMesh 3D shortest path for pure-walk routes (no cannon/glider handlers)
+		local hasSpecialHandler = false
+		if path then
+			for _, wp in ipairs(path) do
+				if wp.Label ~= "" and wp.Label ~= "Jump" and wp.Label ~= "Jump1" then
+					hasSpecialHandler = true
+					break
+				end
+			end
+		end
+		if not hasSpecialHandler then
+			local maxDur = math.clamp(distanceTo(to, true) / math.max(14, getHumanoid().WalkSpeed) * 1.9 + 5, 6, 35)
+			if followNavMesh(to, maxDur, 6) then
+				return
+			end
+		end
 
 		if not path and distanceTo(localPlayer.SpawnPos.Value.Position, true) > 9 then
 			logger.warn("No path found", stepLabel and "(" .. stepLabel .. ")" or nil)
@@ -8738,19 +8815,37 @@ do
 
 			if distanceTo(waypoint.Position, true) > 4 then
 				getHumanoid():MoveTo(waypoint.Position)
+				local unstuckTried = false
 
 				while distanceTo(waypoint.Position, true) > 4 do
-					if not RunService.Heartbeat:Wait() then
+					local dt = RunService.Heartbeat:Wait()
+					if not dt then
 						break
 					end
 
 					if not (distanceTo(position2) < 0.1) then
 						stuckTime = 0
 					else
-						stuckTime += RunService.Heartbeat:Wait()
-						if stuckTime > 0.15 then
-							stopMovement()
-							return
+						stuckTime += dt
+						if stuckTime > 0.35 then
+							if not unstuckTried then
+								unstuckTried = true
+								stuckTime = 0
+								if followNavMesh(waypoint.Position, 6, 4.5) then
+									break
+								end
+								local r = getRootPart()
+								local h = getHumanoid()
+								if r and h then
+									h.Jump = true
+									h:MoveTo(r.Position + r.CFrame.RightVector * 4.5)
+									task.wait(0.28)
+									h:MoveTo(waypoint.Position)
+								end
+							else
+								stopMovement()
+								return
+							end
 						end
 					end
 
@@ -8950,17 +9045,53 @@ do
 	end
 
 	handlers.DiamondGlider = function(waypoint)
-		task.wait(0.3)
+		local hum = getHumanoid()
+		local root = getRootPart()
+		if not hum or not root then return end
+		task.wait(0.25)
+		hum:MoveTo(waypoint)
 		input.prepareInput()
+		hum.Jump = true
 		input.pressKey(Enum.KeyCode.Space, true)
-		task.wait(0.3)
-		input.prepareInput()
-		input.pressKey(Enum.KeyCode.Space)
-		getHumanoid():MoveTo(waypoint)
-		task.wait(2.8)
-		input.prepareInput()
-		input.pressKey(Enum.KeyCode.Space)
-		getHumanoid():MoveTo(getRootPart().Position)
+		task.wait(0.22)
+
+		-- Confirm glider actually deployed even during low-FPS stutters
+		for _ = 1, 4 do
+			local char = localPlayer.Character
+			if char and (char:FindFirstChild("Glider") or char:FindFirstChild("SteeringVelocity", true)) then
+				break
+			end
+			hum:MoveTo(waypoint)
+			input.prepareInput()
+			input.pressKey(Enum.KeyCode.Space)
+			task.wait(0.14)
+		end
+
+		-- Continuously steer toward Diamond Mask ledge until actually over it (no blind 2.8s timer)
+		local glideStart = os.clock()
+		while os.clock() - glideStart < 5.5 do
+			hum = getHumanoid()
+			root = getRootPart()
+			if not hum or not root or hum.Health <= 0 or state.stop then break end
+			hum:MoveTo(waypoint)
+			if distanceTo(waypoint, true) <= 4.5 then
+				break
+			end
+			if root.Position.Y < waypoint.Y - 14 then
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+
+		-- Close glider cleanly right above target platform
+		local char = localPlayer.Character
+		if char and (char:FindFirstChild("Glider") or char:FindFirstChild("SteeringVelocity", true)) then
+			input.prepareInput()
+			input.pressKey(Enum.KeyCode.Space)
+		end
+		if getRootPart() then
+			getHumanoid():MoveTo(waypoint)
+		end
 		waitForLanding()
 	end
 
@@ -70898,7 +71029,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.7"
+	local SCRIPT_VERSION = "v3.2.8"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
