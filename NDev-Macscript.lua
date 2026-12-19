@@ -1591,6 +1591,7 @@ stopMovement = function()
 				state.tweennoclip = nil
 			end
 
+			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
 
 		if state.gyro then
@@ -8837,14 +8838,54 @@ do
 			error("return", 0)
 		end
 
-		if cfg.vars.tweenspeed > 40 then
-			cfg.vars.tweenspeed = 40
+		if type(cfg.vars.tweenspeed) ~= "number" or cfg.vars.tweenspeed > 6 then
+			cfg.vars.tweenspeed = 6
 		elseif cfg.vars.tweenspeed < 1 then
 			cfg.vars.tweenspeed = 1
 		end
 
 		stopMovement()
-		error("return", 0)
+		if state and state.pathTracker then
+			pcall(function()
+				state.pathTracker:SetTravelPath({ position2 })
+			end)
+		end
+		local maxVelocity = cfg.vars.tweenspeed * 10
+		local travelTime = distanceTo(position2) / maxVelocity
+		local AlignPosition = Instance.new("AlignPosition")
+		AlignPosition.Mode = Enum.PositionAlignmentMode.OneAttachment
+		AlignPosition.Attachment0 = rootPart.RootAttachment
+		AlignPosition.Responsiveness = gentle and 10 or 20
+		AlignPosition.MaxForce = math.huge
+		AlignPosition.MaxVelocity = maxVelocity
+		AlignPosition.Position = position2
+		AlignPosition.Parent = rootPart
+		local AlignOrientation = Instance.new("AlignOrientation")
+		AlignOrientation.Attachment0 = rootPart.RootAttachment
+		AlignOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		AlignOrientation.RigidityEnabled = true
+		AlignOrientation.CFrame = rootPart.CFrame
+		AlignOrientation.Parent = rootPart
+		humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+
+		state.tweennoclip = RunService.PreSimulation:Connect(function()
+			for _, part in ipairs(character:GetDescendants()) do
+				if part:IsA("BasePart") and part.CanCollide then
+					part.CanCollide = false
+				end
+			end
+		end)
+
+		local tweennoclip = state.tweennoclip
+		local now = os.clock()
+
+		while not (tweennoclip ~= state.tweennoclip or not (os.clock() - now < travelTime + 2) or not (os.clock() - now < 30) or not (not not (getHumanoid().Health > 0) and not not (distanceTo(position2) > 4))) do
+			RunService.Heartbeat:Wait()
+		end
+
+		if tweennoclip == state.tweennoclip then
+			stopMovement()
+		end
 	end
 
 	local function travelTo(to, stepLabel)
@@ -73924,9 +73965,80 @@ end
 				local Settings = config.AddFolder("Settings", true)
 				local cannonSwitch = nil
 				local jumpSwitch = nil
-				cfg.vars.movement = "Walk"
+				local tweenSpeedSlider = nil
 				cfg.vars.walkspeedenabled = false
 				cfg.vars.walkdynamic = false
+
+				if cfg.vars.movement ~= "Tween" and cfg.vars.movement ~= "Walk" then
+					cfg.vars.movement = "Walk"
+				end
+
+				if type(cfg.vars.tweenspeed) ~= "number" or cfg.vars.tweenspeed > 6 then
+					cfg.vars.tweenspeed = 6
+				elseif cfg.vars.tweenspeed < 1 then
+					cfg.vars.tweenspeed = 1
+				end
+
+				local Movement2 = Movement.AddDropdown("Movement", { "Tween", "Walk" }, nil, function(newMovement, oldMovement)
+					if cannonSwitch then
+						if oldMovement ~= newMovement and threads:Get("Autofarm") then
+							threads:Cancel("Autofarm")
+							stopMovement()
+
+							if not state.stop and not (not cfg.autofarm.enabled or threads:Get("Autofarm")) then
+								threads:Add("Autofarm", autofarmLoop)
+							end
+						end
+
+						local beeGate = workspace.Gates:FindFirstChild("15 Bee Gate")
+
+						if beeGate then
+							beeGate.Frame.CanCollide = false
+						end
+
+						local isWalk = newMovement == "Walk"
+						cannonSwitch.SetVisible(isWalk)
+						jumpSwitch.SetVisible(isWalk)
+						tweenSpeedSlider.SetVisible(not isWalk)
+						Movement.Refresh()
+
+						pcall(function()
+							UserSettings().GameSettings.TouchCameraMovementMode = 1
+						end)
+
+						if newMovement ~= "Tween" then
+							if not (oldMovement ~= "Tween" or newMovement ~= "Walk") then
+								pcall(function()
+									for _, part in ipairs(workspace.Decorations["Diamond Mask Hall"]:GetChildren()) do
+										if part:FindFirstChild("TouchInterest") then
+											part.CanTouch = true
+										end
+									end
+
+									workspace.RetroEvent.RetroChallengePortal.Trigger.CanTouch = true
+									workspace.Decorations["30BeeZone"].Pit.CanTouch = true
+								end)
+							end
+						else
+							pcall(function()
+								for _, part in ipairs(workspace.Decorations["Diamond Mask Hall"]:GetChildren()) do
+									if part:FindFirstChild("TouchInterest") then
+										part.CanTouch = false
+									end
+								end
+
+								workspace.RetroEvent.RetroChallengePortal.Trigger.CanTouch = false
+								workspace.Decorations["30BeeZone"].Pit.CanTouch = false
+							end)
+						end
+					end
+				end, "vars", "movement", { Width = 250 })
+
+				if cfg.vars.movement == "Tween" then
+					cfg.vars.cannon = false
+					cfg.vars.jumpshortcuts = false
+				end
+
 				cannonSwitch = Movement.AddSwitch("Use Red Cannon", function(n)
 					setCannonPaths(n)
 				end, "vars", "cannon")
@@ -73936,8 +74048,27 @@ end
 				end, "vars", "jumpshortcuts")
 
 				controls["Use Red Cannon"] = cannonSwitch
-				Movement.AddLabel("Walk-only safe mode active (Tween, Noclip & Speed removed)")
+
+				tweenSpeedSlider = Movement.AddSlider("Tween Speed", function(value)
+					if type(value) == "number" and value > 6 then
+						cfg.vars.tweenspeed = 6
+					elseif type(value) == "number" and value < 1 then
+						cfg.vars.tweenspeed = 1
+					end
+
+					if threads:Get("Autofarm") then
+						threads:Cancel("Autofarm")
+						stopMovement()
+
+						if not state.stop and cfg.autofarm.enabled and not threads:Get("Autofarm") then
+							threads:Add("Autofarm", autofarmLoop)
+						end
+					end
+				end, 1, 6, "vars", "tweenspeed", { Left = true })
+
+				Movement.AddLabel("Tween speed is capped at 6 for safety")
 				Movement.Toggle(true, true)
+				Movement2.Set(cfg.vars.movement)
 
 
 				Movement.Toggle(true)
