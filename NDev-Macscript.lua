@@ -2924,6 +2924,28 @@ end))
 				end
 
 				message = table.concat(args, " ")
+				if level == "Log" and state then
+					local low = string.lower(message)
+					if string.find(low, "converting", 1, true) then
+						state.activity = "Convert"
+					elseif string.find(low, "auto quest", 1, true) then
+						state.activity = "Quest"
+					elseif string.find(low, "killing", 1, true) or string.find(low, "defeating", 1, true) or string.find(low, "vicious", 1, true) or string.find(low, "mondo", 1, true) or string.find(low, "windy", 1, true) or string.find(low, "stump snail", 1, true) or string.find(low, "ant challenge", 1, true) or string.find(low, "king beetle", 1, true) or string.find(low, "stick bug", 1, true) then
+						state.activity = "Combat"
+					elseif string.find(low, "planter", 1, true) or string.find(low, "harvesting", 1, true) or string.find(low, "planting", 1, true) then
+						state.activity = "Planter"
+					elseif string.find(low, "puffshroom", 1, true) then
+						state.activity = "Puff"
+					elseif string.find(low, "sprout", 1, true) then
+						state.activity = "Sprout"
+					elseif string.find(low, "rbc", 1, true) or string.find(low, "robo bear", 1, true) then
+						state.activity = "RBC"
+					elseif string.find(low, "memory match", 1, true) or string.find(low, "booster", 1, true) or string.find(low, "dispenser", 1, true) or string.find(low, "wealth clock", 1, true) or string.find(low, "samovar", 1, true) or string.find(low, "stockings", 1, true) or string.find(low, "wreath", 1, true) or string.find(low, "candles", 1, true) or string.find(low, "lid art", 1, true) or string.find(low, "feast", 1, true) then
+						state.activity = "Toys"
+					elseif string.find(low, "equipping", 1, true) or string.find(low, "getting ", 1, true) then
+						state.activity = "Equip"
+					end
+				end
 			else
 				local formattedArgs = table.create(#args)
 
@@ -3160,7 +3182,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.12"
+	peekHeader.Text = "A U R E L I A  •  v3.2.15"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3210,10 +3232,15 @@ end))
 		pillDot.BackgroundColor3 = dotColor
 		pauseBtn.Text = state.stop and ">" or "||"
 		pauseBtn.BackgroundColor3 = state.stop and Color3.fromRGB(127, 29, 29) or Color3.fromRGB(16, 65, 52)
-		local intentTxt = (state.rbcCombat and state.rbcCombat.intent) or (running and "Farming" or "Idle")
+		local actTxt = state.stop and "Paused" or (running and (state.activity or "Farming") or "Idle")
+		local intentTxt = running and state.rbcCombat and state.rbcCombat.intent or nil
+		local detailTxt = actTxt
+		if intentTxt and intentTxt ~= "" and intentTxt ~= actTxt then
+			detailTxt = actTxt .. " · " .. tostring(intentTxt)
+		end
 		local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.5 and string.format(" (%.0fs)", state.pathTracker.currentDist) or ""
-		pillTitle.Text = "Aurelia  •  " .. tostring(intentTxt) .. studTxt
-		peekStats.Text = "Field: " .. tostring(currentFieldName or "None")
+		pillTitle.Text = "Aurelia  •  " .. detailTxt .. studTxt
+		peekStats.Text = "Field: " .. tostring(currentFieldName or "None") .. "  |  Task: " .. actTxt
 	end
 
 	function di:SetState(mode)
@@ -3234,7 +3261,7 @@ end))
 			island.Visible = true
 			pillView.Visible = true
 			peekView.Visible = false
-			TweenService:Create(island, ti, { Size = UDim2.fromOffset(296, 36), Position = UDim2.new(0.5, 0, 0, 46) }):Play()
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(344, 36), Position = UDim2.new(0.5, 0, 0, 46) }):Play()
 			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 18) }):Play()
 		elseif mode == "peek" then
 			diBackdrop.Visible = false
@@ -3304,7 +3331,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.12"
+		verBadge.Text = "v3.2.15"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -45095,7 +45122,14 @@ do
 	discord.GraphStart = function() end
 	discord.SendDashboard = function() end
 	discord.Items = function() end
-	reportStatus = function() end
+	reportStatus = function(statusCode)
+		if not state then return end
+		if statusCode == 1 then
+			state.activity = (cfg and cfg.rbc and cfg.rbc.enabled) and "RBC" or "Farming"
+		elseif statusCode == 2 then
+			state.activity = "Convert"
+		end
+	end
 
 	local function findEggTile(eggGui, eggImage)
 		for _, child in ipairs(eggGui.EggsBox.EggsFrame:GetChildren()) do
@@ -71104,7 +71138,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.12"
+	local SCRIPT_VERSION = "v3.2.15"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -74221,8 +74255,8 @@ end
 					end
 					local text = state.hive.Display.Gui.Frame.OwnerName.Text
 
-					if not enabled or text == "Atlas" then
-						if not enabled and text == "Atlas" then
+					if not enabled or text == "Aurelia" then
+						if not enabled and text == "Aurelia" then
 							for _, child in ipairs(workspace.Honeycombs:GetChildren()) do
 								local value = child.Owner.Value
 								child.Display.Gui.Frame.OwnerName.Text = value and value.Name or ""
@@ -74239,14 +74273,14 @@ end
 						end
 					else
 						for _, child in ipairs(workspace.Honeycombs:GetChildren()) do
-							child.Display.Gui.Frame.OwnerName.Text = "Atlas"
+							child.Display.Gui.Frame.OwnerName.Text = "Aurelia"
 						end
 
 						for _, child in ipairs(workspace.HivePlatforms:GetChildren()) do
 							local Circle = child:FindFirstChild("Circle")
 
 							if Circle then
-								Circle.SurfaceGui.TextLabel.Text = "Atlas"
+								Circle.SurfaceGui.TextLabel.Text = "Aurelia"
 							end
 						end
 					end
@@ -74291,7 +74325,7 @@ end
 public server.
 Are you sure you want to enable it?]])
 					end
-				end, "misc", "autorejoin2", { Tooltip = "You need to have atlas in your\nautoexec folder" })
+				end, "misc", "autorejoin2", { Tooltip = "You need to have Aurelia in your\nautoexec folder" })
 
 				Debug.Toggle(true)
 
@@ -74396,23 +74430,42 @@ Are you sure you want to enable it?]])
 						inst.LocalTransparencyModifier = hide and 1 or 0
 					elseif inst:IsA("Texture") or inst:IsA("Decal") then
 						inst.Transparency = hide and 1 or 0
+					elseif inst:IsA("SurfaceGui") or inst:IsA("BillboardGui") or inst:IsA("ParticleEmitter") then
+						inst.Enabled = not hide
+					end
+				end
+
+				local function sweepFlowers(folder, hide)
+					local list = folder:GetDescendants()
+					for i = 1, #list do
+						pcall(applyFlowerVisual, list[i], hide)
+						if i % 800 == 0 then
+							RunService.Heartbeat:Wait()
+							if hide and not cfg.antilag.flowers then return end
+						end
 					end
 				end
 
 				controls["Hide Flowers"] = antiLagFolder.AddSwitch("Hide Flowers", function(enabled)
 					local folder = workspace:FindFirstChild("Flowers")
 					if not folder then return end
-					for _, d in ipairs(folder:GetDescendants()) do
-						pcall(applyFlowerVisual, d, enabled)
-					end
+					threads:Cancel("hideflowers_sync")
 					if enabled then
 						if not connections:Get("hideflowers") then
 							connections:Add("hideflowers", folder.DescendantAdded:Connect(function(d)
 								pcall(applyFlowerVisual, d, true)
 							end))
 						end
+						threads:Add("hideflowers_sync", function()
+							while cfg.antilag.flowers do
+								local f = workspace:FindFirstChild("Flowers")
+								if f then sweepFlowers(f, true) end
+								task.wait(2.0)
+							end
+						end)
 					else
 						connections:Cancel("hideflowers")
+						task.spawn(sweepFlowers, folder, false)
 					end
 				end, "antilag", "flowers")
 
