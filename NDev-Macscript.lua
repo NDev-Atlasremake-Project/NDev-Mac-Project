@@ -3182,7 +3182,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.16"
+	peekHeader.Text = "A U R E L I A  •  v3.2.17"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3238,9 +3238,8 @@ end))
 		if intentTxt and intentTxt ~= "" and intentTxt ~= actTxt then
 			detailTxt = actTxt .. " · " .. tostring(intentTxt)
 		end
-		local studTxt = state.pathTracker and state.pathTracker.currentDist and state.pathTracker.currentDist > 0.5 and string.format(" (%.0fs)", state.pathTracker.currentDist) or ""
-		pillTitle.Text = "Aurelia  •  " .. detailTxt .. studTxt
-		peekStats.Text = "Field: " .. tostring(currentFieldName or "None") .. "  |  Task: " .. actTxt
+		pillTitle.Text = "Aurelia  •  " .. detailTxt
+		peekStats.Text = "Field: " .. tostring(currentFieldName or "None")
 	end
 
 	function di:SetState(mode)
@@ -3331,7 +3330,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.16"
+		verBadge.Text = "v3.2.17"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -71138,7 +71137,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.16"
+	local SCRIPT_VERSION = "v3.2.17"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
