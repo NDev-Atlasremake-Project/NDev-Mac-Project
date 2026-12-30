@@ -3261,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.18"
+	peekHeader.Text = "A U R E L I A  •  v3.3.21"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3326,6 +3326,48 @@ end))
 		peekStats.Text = "Field: " .. tostring(currentFieldName or "None")
 	end
 
+	local mainAutoScale = Instance.new("UIScale")
+	mainAutoScale.Name = "AureliaMainScale"
+	mainAutoScale.Scale = 1
+	mainAutoScale.Parent = ImageLabel
+
+	local islandAutoScale = Instance.new("UIScale")
+	islandAutoScale.Name = "AureliaIslandScale"
+	islandAutoScale.Scale = 1
+	islandAutoScale.Parent = island
+
+	local function computeMainScale(w, h)
+		local vp = ScreenGui.AbsoluteSize
+		if vp.X > 20 and vp.Y > 20 then
+			return math.clamp(math.min(1, (vp.X - 14) / math.max(1, w), (vp.Y - 14) / math.max(1, h)), 0.28, 1)
+		end
+		return 1
+	end
+
+	local function computeIslandScale(mode)
+		local vp = ScreenGui.AbsoluteSize
+		if vp.X > 20 and vp.Y > 20 then
+			local baseW = (mode == "peek") and 420 or 344
+			return math.clamp(math.min(1, (vp.X - 16) / baseW, (vp.Y - 16) / 96), 0.35, 1)
+		end
+		return 1
+	end
+
+	local function refreshViewportFit()
+		local w, h = vector22.X, vector22.Y
+		local s = computeMainScale(w, h)
+		mainAutoScale.Scale = s
+		islandAutoScale.Scale = computeIslandScale(di.mode)
+		local vp = ScreenGui.AbsoluteSize
+		local topY = (vp.Y > 20 and vp.Y < 260) and 8 or 46
+		if di.mode == "expanded" and ImageLabel.Visible then
+			ImageLabel.Position = UDim2.new(0.5, -math.floor(w * s * 0.5), 0.5, -math.floor(h * s * 0.5))
+		elseif di.mode == "pill" or di.mode == "peek" then
+			island.Position = UDim2.new(0.5, 0, 0, topY)
+		end
+	end
+	ScreenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshViewportFit)
+
 	function di:SetState(mode)
 		if state.modeGate then
 			island.Visible = false
@@ -3336,10 +3378,13 @@ end))
 		self.mode = mode
 		local ti = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		local tiFast = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local vp = ScreenGui.AbsoluteSize
+		local topY = (vp.Y > 20 and vp.Y < 260) and 8 or 46
+		islandAutoScale.Scale = computeIslandScale(mode)
 		if mode == "pill" then
 			diBackdrop.Visible = false
 			if ImageLabel.Visible then
-				local targetPos = UDim2.new(0.5, -148, 0, 46)
+				local targetPos = UDim2.new(0.5, -148, 0, topY)
 				local targetSize = UDim2.fromOffset(296, 36)
 				TweenService:Create(ImageLabel, tiFast, { Position = targetPos, Size = targetSize }):Play()
 				TweenService:Create(UICorner5, tiFast, { CornerRadius = UDim.new(0, 18) }):Play()
@@ -3350,7 +3395,7 @@ end))
 			island.Visible = true
 			pillView.Visible = true
 			peekView.Visible = false
-			TweenService:Create(island, ti, { Size = UDim2.fromOffset(344, 36), Position = UDim2.new(0.5, 0, 0, 46) }):Play()
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(344, 36), Position = UDim2.new(0.5, 0, 0, topY) }):Play()
 			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 18) }):Play()
 		elseif mode == "peek" then
 			diBackdrop.Visible = false
@@ -3358,23 +3403,24 @@ end))
 			island.Visible = true
 			pillView.Visible = false
 			peekView.Visible = true
-			TweenService:Create(island, ti, { Size = UDim2.fromOffset(420, 74), Position = UDim2.new(0.5, 0, 0, 46) }):Play()
+			TweenService:Create(island, ti, { Size = UDim2.fromOffset(420, 74), Position = UDim2.new(0.5, 0, 0, topY) }):Play()
 			TweenService:Create(islandCorner, ti, { CornerRadius = UDim.new(0, 22) }):Play()
 		else
 			island.Visible = false
 			diBackdrop.Visible = true
-			diBackdrop.BackgroundTransparency = 1
-			TweenService:Create(diBackdrop, tiFast, { BackgroundTransparency = 0.62 }):Play()
+			diBackdrop.BackgroundTransparency = 0.62
 			local w, h = vector22.X, vector22.Y
+			local s = computeMainScale(w, h)
+			mainAutoScale.Scale = s
 			if not ImageLabel.Visible then
-				ImageLabel.Position = UDim2.new(0.5, -148, 0, 46)
+				ImageLabel.Position = UDim2.new(0.5, -math.floor(296 * s * 0.5), 0, topY)
 				ImageLabel.Size = UDim2.fromOffset(296, 36)
 				UICorner5.CornerRadius = UDim.new(0, 18)
 				ImageLabel.Visible = true
 			end
 			ImageLabel.ClipsDescendants = true
 			TweenService:Create(ImageLabel, ti, {
-				Position = UDim2.new(0.5, -math.floor(w * 0.5), 0.5, -math.floor(h * 0.5)),
+				Position = UDim2.new(0.5, -math.floor(w * s * 0.5), 0.5, -math.floor(h * s * 0.5)),
 				Size = UDim2.fromOffset(w, h),
 			}):Play()
 			TweenService:Create(UICorner5, ti, { CornerRadius = UDim.new(0, 14) }):Play()
@@ -3425,7 +3471,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.18"
+		verBadge.Text = "v3.3.21"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5459,10 +5505,10 @@ end))
 			if t.crabSwitch and t.crabSwitch.Set then pcall(t.crabSwitch.Set, false) end
 			if t.crabFolder then
 				if t.crabFolder.Toggle then pcall(t.crabFolder.Toggle, true) end
-				if t.crabFolder.Frame then ui.ApplyLockOverlay(t.crabFolder.Frame, false, "PRO MODE REQUIRED") end
+				if t.crabFolder.Frame then ui.ApplyLockOverlay(t.crabFolder.Frame, false, "STILL IN DEVELOP") end
 			end
 		else
-			-- Pro Mode: unlock existing controls cleanly
+			-- Pro Mode: unlock existing controls cleanly (Coconut Crab stays locked: STILL IN DEVELOP)
 			if t.movementDropdown and t.movementDropdown.Frame then ui.RemoveLockOverlay(t.movementDropdown.Frame) end
 			if t.tweenSlider and t.tweenSlider.Frame then ui.RemoveLockOverlay(t.tweenSlider.Frame) end
 			if t.walkSpeedSwitch and t.walkSpeedSwitch.Frame then ui.RemoveLockOverlay(t.walkSpeedSwitch.Frame) end
@@ -5472,7 +5518,12 @@ end))
 			if t.movementFolder and t.movementFolder.Refresh then pcall(t.movementFolder.Refresh) end
 			if t.honeyMask and t.honeyMask.Frame then ui.RemoveLockOverlay(t.honeyMask.Frame) end
 			if t.tunnelBear and t.tunnelBear.Frame then ui.RemoveLockOverlay(t.tunnelBear.Frame) end
-			if t.crabFolder and t.crabFolder.Frame then ui.RemoveLockOverlay(t.crabFolder.Frame) end
+			if cfg and cfg.combat then cfg.combat.killcrab = false end
+			if t.crabSwitch and t.crabSwitch.Set then pcall(t.crabSwitch.Set, false) end
+			if t.crabFolder then
+				if t.crabFolder.Toggle then pcall(t.crabFolder.Toggle, true) end
+				if t.crabFolder.Frame then ui.ApplyLockOverlay(t.crabFolder.Frame, false, "STILL IN DEVELOP") end
+			end
 		end
 
 		if notifyUser then
@@ -5492,7 +5543,7 @@ end))
 		splash.Name = "AureliaModeSplash"
 		splash.Size = UDim2.fromScale(1, 1)
 		splash.BackgroundColor3 = Color3.fromRGB(5, 5, 7)
-		splash.BackgroundTransparency = 1
+		splash.BackgroundTransparency = 0.38
 		splash.BorderSizePixel = 0
 		splash.ZIndex = 190
 		splash:SetAttribute("AtlasPreserveBeeColors", true)
@@ -5501,10 +5552,10 @@ end))
 		local card = Instance.new("Frame")
 		card.Name = "ModeCard"
 		card.AnchorPoint = Vector2.new(0.5, 0.5)
-		card.Position = UDim2.new(0.5, 0, 0.5, 18)
+		card.Position = UDim2.new(0.5, 0, 0.5, 0)
 		card.Size = UDim2.fromOffset(468, 334)
 		card.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
-		card.BackgroundTransparency = 1
+		card.BackgroundTransparency = 0.02
 		card.BorderSizePixel = 0
 		card.ClipsDescendants = true
 		card.ZIndex = 200
@@ -5515,6 +5566,21 @@ end))
 		cardStroke.Color = Color3.fromRGB(214, 178, 110)
 		cardStroke.Thickness = 1.2
 		cardStroke.Transparency = 0.55
+
+		local cardScale = Instance.new("UIScale", card)
+		local function fitSplashCard()
+			local vp = ScreenGui.AbsoluteSize
+			if vp.X > 20 and vp.Y > 20 then
+				local bw = math.max(1, card.Size.X.Offset)
+				local bh = math.max(1, card.Size.Y.Offset)
+				cardScale.Scale = math.clamp(math.min(1, (vp.X - 16) / bw, (vp.Y - 16) / bh), 0.28, 1)
+			end
+		end
+		fitSplashCard()
+		local splashResizeConn = ScreenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSplashCard)
+		splash.Destroying:Connect(function()
+			if splashResizeConn then pcall(function() splashResizeConn:Disconnect() end) end
+		end)
 
 		local topAccent = Instance.new("Frame", card)
 		topAccent.Position = UDim2.new(0, 18, 0, 0)
@@ -5566,7 +5632,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.18"
+		verPill.Text = "v3.3.21"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -5855,7 +5921,7 @@ end))
 		end
 
 		buildChoiceCard("Nub", 0, 0, "Nub Mode", "STANDARD", "Normal Walk only (no Tween / Walk Speed).\nLocks Auto Honey Mask, Tunnel Bear & Coconut Crab.", false)
-		buildChoiceCard("Pro", 0.5, 8, "Pro Mode", "BANNABLE", "Unlocks Tween (max 8), Walk Speed, Auto Honey Mask, Tunnel Bear & Coconut Crab.\nWarning: Bannable risk.", true)
+		buildChoiceCard("Pro", 0.5, 8, "Pro Mode", "BANNABLE", "Unlocks Tween (max 8), Walk Speed, Auto Honey Mask & Tunnel Bear.\nWarning: Bannable risk.", true)
 
 		local tiIn = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		TweenService:Create(splash, tiIn, { BackgroundTransparency = 0.38 }):Play()
@@ -54800,6 +54866,21 @@ end
 		end
 
 		equipAccessory = function(label, skipRespawn)
+			if not label then return end
+			do
+				local ch = localPlayer.Character
+				if ch and ch:FindFirstChild(label) then
+					return
+				end
+				local okEq, eq = pcall(function() return gameApi:Cache("EquippedAccessories") end)
+				if okEq and type(eq) == "table" then
+					if eq.Hat == label then return end
+					for _, v in pairs(eq) do
+						if v == label then return end
+					end
+				end
+			end
+
 			local isOwned = nil
 
 			for _, ownedItem in ipairs(gameApi:Cache("Accessories")) do
@@ -72224,7 +72305,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.18"
+	local SCRIPT_VERSION = "v3.3.21"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72355,7 +72436,7 @@ do
 			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
 		}
 	end
-	cfg.vars.configVersion = "v3.3.18"
+	cfg.vars.configVersion = "v3.3.21"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
@@ -73381,6 +73462,9 @@ do
 				combat2.crabmethod = "Walk"
 				crabFolder.AddSwitch("Auto Oil", nil, "combat", "craboil")
 				crabFolder.Toggle(true)
+				cfg.combat.killcrab = false
+				controls["Auto Coconut Crab"].Set(false)
+				ui.ApplyLockOverlay(crabFolder.Frame, false, "STILL IN DEVELOP")
 				state.modeTargets = state.modeTargets or {}
 				state.modeTargets.crabSwitch = controls["Auto Coconut Crab"]
 				state.modeTargets.crabFolder = crabFolder
