@@ -3261,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.21"
+	peekHeader.Text = "A U R E L I A  •  v3.3.22"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3471,7 +3471,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.21"
+		verBadge.Text = "v3.3.22"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5578,8 +5578,10 @@ end))
 		end
 		fitSplashCard()
 		local splashResizeConn = ScreenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSplashCard)
-		splash.Destroying:Connect(function()
-			if splashResizeConn then pcall(function() splashResizeConn:Disconnect() end) end
+		pcall(function()
+			splash.Destroying:Connect(function()
+				if splashResizeConn then pcall(function() splashResizeConn:Disconnect() end) end
+			end)
 		end)
 
 		local topAccent = Instance.new("Frame", card)
@@ -5632,7 +5634,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.21"
+		verPill.Text = "v3.3.22"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -72305,7 +72307,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.21"
+	local SCRIPT_VERSION = "v3.3.22"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72436,7 +72438,7 @@ do
 			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
 		}
 	end
-	cfg.vars.configVersion = "v3.3.21"
+	cfg.vars.configVersion = "v3.3.22"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
@@ -75153,7 +75155,7 @@ end
 			end
 
 
-			do
+			local okCfgTab, errCfgTab = pcall(function()
 				local config = controls.config
 				local Movement = config.AddFolder("Movement")
 
@@ -75353,7 +75355,8 @@ end
 
 				configDropdown.SetValue(config2)
 
-				for _, configPath in ipairs(listfiles("ndev-macscript")) do
+				local okList, cfgFiles = pcall(listfiles, "ndev-macscript")
+				for _, configPath in ipairs((okList and type(cfgFiles) == "table") and cfgFiles or {}) do
 					local normalizedPath = string.gsub(configPath, "\\", "/")
 
 					if not (normalizedPath == "ndev-macscript/default.json" or normalizedPath == "ndev-macscript/default.json" or not string.match(normalizedPath, "%.json$")) then
@@ -75503,9 +75506,13 @@ end
 				end, nil, nil, { Clear = true, Size = 200 })
 
 				Settings.Toggle(true, true)
+			end)
+			if not okCfgTab then
+				warn("Aurelia Config Tab init error: " .. tostring(errCfgTab))
+				ui.Notify("Startup Warn", "Config tab: " .. string.sub(tostring(errCfgTab), 1, 90))
 			end
 
-			do
+			local okProgTab, errProgTab = pcall(function()
 do
  local p=state.hiveProgression
  local tab=controls.progression
@@ -75604,6 +75611,12 @@ do
  p:Observe()
  p:StartProgressionIdle()
 end
+			end)
+			if not okProgTab then
+				warn("Aurelia Progression Tab init error: " .. tostring(errProgTab))
+			end
+
+			local okDbgTab, errDbgTab = pcall(function()
 
 
 
@@ -76229,11 +76242,13 @@ Are you sure you want to enable it?]])
 					controls["Anti Lag"] = antiLagFolder.AddSwitch("Anti Lag", function(enabled)
 						if enabled then
 							if not connections:Get("antilag") then
-								settings().Rendering.QualityLevel = "Level01"
-								workspace.Terrain.WaterWaveSize = 0
-								workspace.Terrain.WaterWaveSpeed = 0
-								workspace.Terrain.WaterReflectance = 0
-								workspace.Terrain.WaterTransparency = 0
+								pcall(function() settings().Rendering.QualityLevel = "Level01" end)
+								pcall(function()
+									workspace.Terrain.WaterWaveSize = 0
+									workspace.Terrain.WaterWaveSpeed = 0
+									workspace.Terrain.WaterReflectance = 0
+									workspace.Terrain.WaterTransparency = 0
+								end)
 								Lighting.GlobalShadows = false
 								Lighting.FogEnd = math.huge
 								Lighting.FogStart = math.huge
@@ -76246,7 +76261,7 @@ Are you sure you want to enable it?]])
 									Lighting.Brightness = 0
 								end))
 
-								gameApi:Event("PlayerSettingsEvent", "PollenPopUps", false)
+								pcall(function() gameApi:Event("PlayerSettingsEvent", "PollenPopUps", false) end)
 							end
 						else
 							connections:Cancel("antilag")
@@ -76259,16 +76274,21 @@ Are you sure you want to enable it?]])
 				cfg.detected.fastcoconuttween = false
 				cfg.detected.fastraretween = false
 				cfg.detected.background = false
-				if ui.ShowStartupModeSelector then
-					ui.ShowStartupModeSelector(function()
-						if state.hiveProgression and state.hiveProgression.StartProgressionIdle then
-							state.hiveProgression:StartProgressionIdle()
-						end
-						if cfg and cfg.autofarm and cfg.autofarm.enabled and not threads:Get("Autofarm") then
-							threads:Add("Autofarm", autofarmLoop)
-						end
-					end)
-				end
+			end)
+			if not okDbgTab then
+				warn("Aurelia Debug/AntiLag init error: " .. tostring(errDbgTab))
+				ui.Notify("Startup Warn", "Debug tab: " .. string.sub(tostring(errDbgTab), 1, 90))
+			end
+
+			if ui.ShowStartupModeSelector then
+				ui.ShowStartupModeSelector(function()
+					if state.hiveProgression and state.hiveProgression.StartProgressionIdle then
+						pcall(function() state.hiveProgression:StartProgressionIdle() end)
+					end
+					if cfg and cfg.autofarm and cfg.autofarm.enabled and not threads:Get("Autofarm") then
+						threads:Add("Autofarm", autofarmLoop)
+					end
+				end)
 			end
 -- Flower index updater
 do
