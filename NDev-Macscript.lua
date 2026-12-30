@@ -1721,13 +1721,51 @@ end
 
 local mergeTable
 
-mergeTable = function(target, source)
-	if type(source)~="table" then return target end
-	for key,value in pairs(source) do
-		if type(value)=="table" then
-			if type(target[key])~="table" or next(value)==nil then target[key]={} end
-			mergeTable(target[key],value)
-		else target[key]=value end
+local function isFlatBoolMap(tbl)
+	if type(tbl) ~= "table" then return false end
+	local hasAny = false
+	for _, v in pairs(tbl) do
+		hasAny = true
+		if type(v) ~= "boolean" then return false end
+	end
+	return hasAny
+end
+
+mergeTable = function(target, source, depth)
+	if type(source) ~= "table" or type(target) ~= "table" then return target end
+	depth = depth or 1
+	for key, value in pairs(source) do
+		local cur = target[key]
+		if type(value) == "table" then
+			if type(cur) == "table" then
+				if next(value) == nil then
+					-- Preserve top-level sections & structured tables (e.g. cfg.beesmas saved as {} off-season);
+					-- only clear flat boolean whitelist/blacklist maps when user unchecked all items.
+					if depth >= 2 and isFlatBoolMap(cur) then
+						target[key] = {}
+					end
+				else
+					mergeTable(cur, value, depth + 1)
+				end
+			elseif cur == nil or cur == false then
+				-- Multi-select dropdowns default to false and become tables when saved
+				target[key] = {}
+				mergeTable(target[key], value, depth + 1)
+			end
+		else
+			if type(cur) == "table" then
+				-- Never overwrite a structured table default with a primitive from an old config
+			elseif type(cur) == "number" then
+				local num = tonumber(value)
+				if num ~= nil then target[key] = num end
+			elseif type(cur) == "boolean" then
+				if type(value) == "boolean" then target[key] = value end
+			elseif type(cur) == "string" then
+				if type(value) == "string" then target[key] = value end
+			else
+				target[key] = value
+			end
+		end
 	end
 	return target
 end
@@ -3186,7 +3224,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.7"
+	peekHeader.Text = "A U R E L I A  •  v3.3.9"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3350,7 +3388,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.7"
+		verBadge.Text = "v3.3.9"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5491,7 +5529,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.7"
+		verPill.Text = "v3.3.9"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -7181,6 +7219,7 @@ end))
 		quests = ui.AddTab("Quests", "rbxassetid://10709781824", true),
 		planters = ui.AddTab("Planters", "rbxassetid://10747362748", true),
 		toys = ui.AddTab("Toys", "rbxassetid://10747361919", true),
+		beesmas = ui.AddTab("Beesmas", "rbxassetid://10747361919", true),
 		rbc = ui.AddTab("RBC", "http://www.roblox.com/asset/?id=113324128574355", true),
 		config = ui.AddTab("Config", "rbxassetid://10734950309", true),
 		progression = ui.AddTab("Progression", "rbxassetid://10709782845", true),
@@ -7190,6 +7229,7 @@ end))
 	}
 
 	controls.progression.SetVisible(false)
+	controls.beesmas.SetVisible(state.beesmas)
 
 	currentField = nil
 	position = nil
@@ -71841,7 +71881,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.7"
+	local SCRIPT_VERSION = "v3.3.9"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71938,7 +71978,24 @@ do
 	if type(filename)~="string" or filename:find("[/\\:]") or not filename:match("%.json$") then filename=defaultAccFile end
 	state.config=filename:gsub("%.json$","")
 	local loaded=configStore:Read("ndev-macscript/"..filename)
-	if loaded then mergeTable(cfg,loaded) end
+	if loaded then
+		local okMerge, errMerge = pcall(mergeTable, cfg, loaded, 1)
+		if not okMerge then
+			warn("Aurelia: old config merge fallback: " .. tostring(errMerge))
+		end
+	end
+	-- Auto-migrate & sanitize config schema so old configs always upgrade cleanly
+	if type(cfg.vars) ~= "table" then cfg.vars = {} end
+	if cfg.vars.appmode ~= "Nub" and cfg.vars.appmode ~= "Pro" then cfg.vars.appmode = "Nub" end
+	if type(cfg.vars.autoloadmode) ~= "boolean" then cfg.vars.autoloadmode = false end
+	if cfg.vars.movement ~= "Walk" and cfg.vars.movement ~= "Tween" then cfg.vars.movement = "Walk" end
+	if type(cfg.vars.walkspeed) ~= "number" then cfg.vars.walkspeed = 45 end
+	if type(cfg.vars.walkspeed2) ~= "number" then cfg.vars.walkspeed2 = 1.5 end
+	if type(cfg.vars.tweenspeed) ~= "number" then cfg.vars.tweenspeed = 4 end
+	if type(cfg.antilag) ~= "table" then cfg.antilag = {} end
+	if type(cfg.beesmas) ~= "table" then cfg.beesmas = {} end
+	if type(cfg.beesmas.snowflakeAt) ~= "number" then cfg.beesmas.snowflakeAt = 95 end
+	cfg.vars.configVersion = "v3.3.9"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
@@ -72525,11 +72582,6 @@ do
 				controls["Coconut Convert"] = convertFolder.AddSwitch("Use Coconut To Convert", nil, "convert", "coconut")
 				convertFolder.AddSlider("Use Coconut At Percentage", nil, 1, 100, "convert", "coconutAt")
 
-				if state.beesmas then
-					convertFolder.AddSwitch("Use Snowflake To Convert", nil, "beesmas", "snowflake")
-					convertFolder.AddSlider("Use Snowflake At Percentage", nil, 1, 100, "beesmas", "snowflakeAt")
-				end
-
 				controls["Instant Convert"] = convertFolder.AddSwitch("Instant Convert", nil, "convert", "instantToggle")
 				local instantConvertTypes = { "Honey Wreath", "Micro Converter", "Ticket Converters", "Whirligig" }
 
@@ -72547,18 +72599,10 @@ do
 				state.modeTargets.honeyMask = controls["Auto Honey Mask"]
 				controls["Default Mask"] = convertFolder.AddDropdown("Default Mask", { "Demon Mask", "Diamond Mask", "Gummy Mask", "Bubble Mask", "Fire Mask" }, nil, nil, "convert", "defaultMask", { Width = 250 })
 
-				if state.beesmas then
-					convertFolder.AddSwitch("Auto Honey Mask For Honey Wreath", nil, "beesmas", "honeymaskforwreath")
-				end
-
 				convertFolder.AddSwitch("Collect Festive Blessing", nil, "convert", "festivegift")
 				convertFolder.AddSwitch("Convert Only When In Field", nil, "convert", "convertField")
 				controls["Convert Balloon Bag Full"] = convertFolder.AddSwitch("Convert Balloon When Bag Full", nil, "convert", "alwaysConvertBalloon")
 				controls["Convert Balloon 6x Bloat"] = convertFolder.AddSwitch("Convert Balloon When Bag Full + 6x Bubble Bloat", nil, "convert", "convert6xBubbleBloat")
-
-				if state.beesmas then
-					convertFolder.AddSwitch("Maintain Cool Breeze When Converting", nil, "beesmas", "coolbreeze")
-				end
 
 				controls["Use Enzymes Balloon"] = convertFolder.AddSwitch("Use Enzymes For Converting Balloon", nil, "convert", "useEnzymesBalloon")
 				controls["Reset When Converting"] = convertFolder.AddSwitch("Reset When Converting", nil, "convert", "resetWhenConverting")
@@ -72977,24 +73021,6 @@ do
 				stickBugFolder.AddSwitch("Auto Stick Bug Amulet", nil, "amulet", "sb")
 				stickBugFolder.AddSwitch("Auto Keep Old", nil, "amulet", "sb2")
 				stickBugFolder.AddAmuletModal("Stick Bug Amulet", "sb")
-
-				if state.beesmas then
-					local Beesmas = combat.AddFolder("Beesmas", true)
-					controls["Auto Snowbear"] = Beesmas.AddSwitch("Auto Snowbear", nil, "beesmas", "snowbear")
-
-					controls["Auto Robo Party"] = Beesmas.AddSwitch("Auto Robo Party", function(n)
-						watchRbcMobs(n)
-					end, "beesmas", "roboparty")
-
-					Beesmas.AddSwitch("Auto Spawn Robo Party", nil, "beesmas", "partyspawn")
-
-					Beesmas.AddDropdown("Mobs To Kill", {
-						"Party Cogmower",
-						"Party Cogturret",
-						"Party Mechsquito",
-						"Party Mega Mechsquito",
-					}, nil, nil, "beesmas", "partymobsbl2", { Multiple = true, Blacklist = true })
-				end
 			end
 
 			do
@@ -73429,8 +73455,6 @@ do
 
 			do
 				local Toys = toys.AddFolder("Toys")
-				local Beesmas = state.beesmas and toys.AddFolder("Beesmas", true)
-				local beesmas = state.beesmas and toys.AddFolder("Gummy Beacon", true)
 				local Miscellaneous = toys.AddFolder("Miscellaneous", true)
 				local Boosters = toys.AddFolder("Boosters")
 				local Dispensers = toys.AddFolder("Dispensers")
@@ -73467,29 +73491,6 @@ do
 
 				Toys.Toggle(true)
 
-				if Beesmas then
-					for _, beesmasToy in ipairs({
-						{ "Auto Beesmas Feast", "beesmasfeast" },
-						{ "Auto Candles", "candles" },
-						{ "Auto Gingerbread House", "gingerbreadhouse" },
-						{ "Auto Onett's Lid Art", "onettlidart" },
-						{ "Auto Samovar", "samovar" },
-						{ "Auto Stockings", "stockings" },
-						{ "Auto Snow Machine", "snowmachine" },
-					}) do
-						controls[beesmasToy[1]] = Beesmas.AddSwitch(beesmasToy[1], nil, "beesmas", beesmasToy[2])
-					end
-
-					Beesmas.Toggle(true, true)
-
-					beesmas.AddSwitch("Auto Gummy Beacon", function(n)
-						watchAlerts(n)
-					end, "beesmas", "gummybeacon")
-
-					controls["Auto Gummy Beacon"] = beesmas.AddSwitch("Auto Activate", nil, "beesmas", "gummybeacon2")
-					beesmas.AddDropdown("Allowed Fields", availableFields, true, nil, "beesmas", "gummybeacon3", { Field = true, Multiple = true, Blacklist = true })
-				end
-
 				for _, miscToy in ipairs({
 					{ "Auto Honeystorm", "honeystorm" },
 					{ "Auto Wealth Clock", "wealthclock" },
@@ -73499,9 +73500,7 @@ do
 					controls[miscToy[1]] = Miscellaneous.AddSwitch(miscToy[1], nil, "toys", miscToy[2], miscToy[1] == "Auto Meteor Shower" and { Cannon = true } or nil)
 				end
 
-				if not state.beesmas then
-					Miscellaneous.Toggle(true, true)
-				end
+				Miscellaneous.Toggle(true, true)
 
 				controls["Auto Boosters"] = Boosters.AddSwitch("Auto Boosters", function(n)
 					watchAlerts(n)
@@ -73558,8 +73557,52 @@ do
 				memoryMatchFolder.AddSwitch("Auto Night Memory Match", nil, "memorymatch", "night")
 				memoryMatchFolder.AddSwitch("Auto Extreme Memory Match", nil, "memorymatch", "extreme")
 
-				if state.beesmas then
-					controls["Auto Winter Memory Match"] = memoryMatchFolder.AddSwitch("Auto Winter Memory Match", nil, "beesmas", "wintermm")
+				if state.beesmas and controls.beesmas then
+					local beesmasTab = controls.beesmas
+					local beesmasToysFolder = beesmasTab.AddFolder("Beesmas Toys")
+					local beesmasCombatFolder = beesmasTab.AddFolder("Beesmas Combat", true)
+					local beesmasBeaconFolder = beesmasTab.AddFolder("Gummy Beacon")
+					local beesmasConvertFolder = beesmasTab.AddFolder("Beesmas Convert", true)
+
+					for _, beesmasToy in ipairs({
+						{ "Auto Beesmas Feast", "beesmasfeast" },
+						{ "Auto Candles", "candles" },
+						{ "Auto Gingerbread House", "gingerbreadhouse" },
+						{ "Auto Onett's Lid Art", "onettlidart" },
+						{ "Auto Samovar", "samovar" },
+						{ "Auto Stockings", "stockings" },
+						{ "Auto Snow Machine", "snowmachine" },
+					}) do
+						controls[beesmasToy[1]] = beesmasToysFolder.AddSwitch(beesmasToy[1], nil, "beesmas", beesmasToy[2])
+					end
+					controls["Auto Winter Memory Match"] = beesmasToysFolder.AddSwitch("Auto Winter Memory Match", nil, "beesmas", "wintermm")
+					beesmasToysFolder.Toggle(true, true)
+
+					beesmasBeaconFolder.AddSwitch("Auto Gummy Beacon", function(n)
+						watchAlerts(n)
+					end, "beesmas", "gummybeacon")
+					controls["Auto Gummy Beacon"] = beesmasBeaconFolder.AddSwitch("Auto Activate", nil, "beesmas", "gummybeacon2")
+					beesmasBeaconFolder.AddDropdown("Allowed Fields", availableFields, true, nil, "beesmas", "gummybeacon3", { Field = true, Multiple = true, Blacklist = true })
+					beesmasBeaconFolder.Toggle(true, true)
+
+					controls["Auto Snowbear"] = beesmasCombatFolder.AddSwitch("Auto Snowbear", nil, "beesmas", "snowbear")
+					controls["Auto Robo Party"] = beesmasCombatFolder.AddSwitch("Auto Robo Party", function(n)
+						watchRbcMobs(n)
+					end, "beesmas", "roboparty")
+					beesmasCombatFolder.AddSwitch("Auto Spawn Robo Party", nil, "beesmas", "partyspawn")
+					beesmasCombatFolder.AddDropdown("Mobs To Kill", {
+						"Party Cogmower",
+						"Party Cogturret",
+						"Party Mechsquito",
+						"Party Mega Mechsquito",
+					}, nil, nil, "beesmas", "partymobsbl2", { Multiple = true, Blacklist = true })
+					beesmasCombatFolder.Toggle(true, true)
+
+					beesmasConvertFolder.AddSwitch("Use Snowflake To Convert", nil, "beesmas", "snowflake")
+					beesmasConvertFolder.AddSlider("Use Snowflake At Percentage", nil, 1, 100, "beesmas", "snowflakeAt")
+					beesmasConvertFolder.AddSwitch("Auto Honey Mask For Honey Wreath", nil, "beesmas", "honeymaskforwreath")
+					beesmasConvertFolder.AddSwitch("Maintain Cool Breeze When Converting", nil, "beesmas", "coolbreeze")
+					beesmasConvertFolder.Toggle(true, true)
 				end
 
 				controls["Auto Wind Shrine"] = windShrineFolder.AddSwitch("Auto Wind Shrine", nil, "toys", "windshrine")
