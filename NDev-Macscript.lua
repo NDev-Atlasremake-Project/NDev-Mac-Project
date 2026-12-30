@@ -2132,6 +2132,7 @@ do
 	ImageLabel.ClipsDescendants = true
 	ImageLabel.Position = UDim2.new(0, 5, 0, 100)
 	ImageLabel.Size = UDim2.new(0, vector22.X, 0, vector22.Y)
+	ImageLabel.Visible = false
 	ImageLabel.Parent = ScreenGui
 	mobileToggleButton = ImageLabel
 
@@ -3183,7 +3184,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.2.18"
+	peekHeader.Text = "A U R E L I A  •  v3.3.1"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3331,11 +3332,86 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.2.18"
+		verBadge.Text = "v3.3.1"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
 		local vbs = Instance.new("UIStroke"); vbs.Color = Color3.fromRGB(214, 178, 110); vbs.Thickness = 1; vbs.Transparency = 0.72; vbs.Parent = verBadge
+
+		local hdrModeBtn = Instance.new("TextButton")
+		hdrModeBtn.Name = "HeaderModeBtn"
+		hdrModeBtn.Size = UDim2.fromOffset(106, 26)
+		hdrModeBtn.Position = UDim2.new(1, -418, 0.5, -13)
+		hdrModeBtn.BackgroundColor3 = Color3.fromRGB(20, 19, 22)
+		hdrModeBtn.TextColor3 = Color3.fromRGB(232, 207, 160)
+		hdrModeBtn.Font = Enum.Font.GothamSemibold
+		hdrModeBtn.TextSize = 11
+		hdrModeBtn.Text = "Mode: Nub  ▾"
+		hdrModeBtn.AutoButtonColor = false
+		hdrModeBtn.ZIndex = 20
+		hdrModeBtn:SetAttribute("AtlasPreserveBeeColors", true)
+		hdrModeBtn.Parent = clone
+		local hmdc = Instance.new("UICorner"); hmdc.CornerRadius = UDim.new(1, 0); hmdc.Parent = hdrModeBtn
+		local hmds = Instance.new("UIStroke"); hmds.Color = Color3.fromRGB(214, 178, 110); hmds.Thickness = 1; hmds.Transparency = 0.65; hmds.Parent = hdrModeBtn
+
+		local hdrModeMenu = Instance.new("Frame")
+		hdrModeMenu.Name = "HeaderModeMenu"
+		hdrModeMenu.Position = UDim2.new(1, -418, 0, 44)
+		hdrModeMenu.Size = UDim2.fromOffset(132, 68)
+		hdrModeMenu.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+		hdrModeMenu.BorderSizePixel = 0
+		hdrModeMenu.Visible = false
+		hdrModeMenu.ZIndex = 95
+		hdrModeMenu:SetAttribute("AtlasPreserveBeeColors", true)
+		hdrModeMenu.Parent = ImageLabel
+		local hmmc = Instance.new("UICorner"); hmmc.CornerRadius = UDim.new(0, 10); hmmc.Parent = hdrModeMenu
+		local hmms = Instance.new("UIStroke"); hmms.Color = Color3.fromRGB(214, 178, 110); hmms.Thickness = 1; hmms.Transparency = 0.55; hmms.Parent = hdrModeMenu
+		local hmmPad = Instance.new("UIPadding", hdrModeMenu)
+		hmmPad.PaddingTop = UDim.new(0, 4); hmmPad.PaddingBottom = UDim.new(0, 4)
+		hmmPad.PaddingLeft = UDim.new(0, 5); hmmPad.PaddingRight = UDim.new(0, 5)
+		local hmmList = Instance.new("UIListLayout", hdrModeMenu)
+		hmmList.Padding = UDim.new(0, 4)
+
+		local function makeModeOpt(modeKey, labelTxt)
+			local b = Instance.new("TextButton")
+			b.Size = UDim2.new(1, 0, 0, 28)
+			b.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+			b.TextColor3 = Color3.fromRGB(238, 230, 218)
+			b.Font = Enum.Font.GothamMedium
+			b.TextSize = 11.5
+			b.Text = labelTxt
+			b.AutoButtonColor = false
+			b.BorderSizePixel = 0
+			b.ZIndex = 96
+			b:SetAttribute("AtlasPreserveBeeColors", true)
+			b.Parent = hdrModeMenu
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
+			b.MouseEnter:Connect(function()
+				b.BackgroundColor3 = Color3.fromRGB(48, 39, 25)
+				b.TextColor3 = Color3.fromRGB(245, 227, 190)
+			end)
+			b.MouseLeave:Connect(function()
+				b.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+				b.TextColor3 = Color3.fromRGB(238, 230, 218)
+			end)
+			b.MouseButton1Click:Connect(function()
+				hdrModeMenu.Visible = false
+				if ui.ApplyAppMode then
+					ui.ApplyAppMode(modeKey, true)
+				end
+			end)
+			return b
+		end
+		makeModeOpt("Nub", "Nub Mode (Safe)")
+		makeModeOpt("Pro", "Pro Mode (Full)")
+
+		hdrModeBtn.MouseButton1Click:Connect(function()
+			hdrModeMenu.Visible = not hdrModeMenu.Visible
+		end)
+
+		ui._hdrModeBtn = hdrModeBtn
+		ui._hdrModeStroke = hmds
+		ui._hdrModeMenu = hdrModeMenu
 
 		local hdrLiveBtn = Instance.new("TextButton")
 		hdrLiveBtn.Size = UDim2.fromOffset(66, 26)
@@ -3489,8 +3565,8 @@ end))
 	Frame10.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
 	Frame10.BackgroundTransparency = 0
 	Frame10.BorderSizePixel = 0
-	Frame10.Position = UDim2.new(1, -326, 0, 11)
-	Frame10.Size = UDim2.fromOffset(156, 26)
+	Frame10.Position = UDim2.new(1, -304, 0, 11)
+	Frame10.Size = UDim2.fromOffset(138, 26)
 	Frame10.ZIndex = 12
 	Frame10:SetAttribute("AtlasPreserveBeeColors", true)
 	Frame10.Parent = ImageLabel
@@ -4497,6 +4573,7 @@ end))
 					end
 				end)
 
+				dropdownApi.Frame = clone5
 				dropdowns[dropdownApi] = true
 				table.insert(fieldClones, { dropdownTitle, clone, clone4 })
 				return dropdownApi
@@ -4584,6 +4661,7 @@ end))
 					end
 				end
 
+				sliderApi.Frame = clone5
 				return sliderApi
 			end
 
@@ -5127,6 +5205,392 @@ end))
 		end
 
 		return overlay
+	end
+
+	ui.RemoveLockOverlay = function(targetFrame)
+		if not targetFrame then return end
+		local old = targetFrame:FindFirstChild("AureliaLockOverlay")
+		if old then old:Destroy() end
+	end
+
+	ui.ApplyAppMode = function(modeName, notifyUser)
+		modeName = (modeName == "Pro") and "Pro" or "Nub"
+		state.appMode = modeName
+		if cfg and cfg.vars then
+			cfg.vars.appmode = modeName
+		end
+
+		if ui._hdrModeBtn then
+			ui._hdrModeBtn.Text = "Mode: " .. modeName .. "  ▾"
+			if modeName == "Pro" then
+				ui._hdrModeBtn.BackgroundColor3 = Color3.fromRGB(54, 43, 24)
+				ui._hdrModeBtn.TextColor3 = Color3.fromRGB(245, 227, 190)
+				if ui._hdrModeStroke then ui._hdrModeStroke.Transparency = 0.35 end
+			else
+				ui._hdrModeBtn.BackgroundColor3 = Color3.fromRGB(20, 19, 22)
+				ui._hdrModeBtn.TextColor3 = Color3.fromRGB(210, 204, 194)
+				if ui._hdrModeStroke then ui._hdrModeStroke.Transparency = 0.72 end
+			end
+		end
+
+		local t = state.modeTargets or {}
+		local isPro = (modeName == "Pro")
+
+		if not isPro then
+			-- Nub Mode: lock movement to normal Walk and lock Honey Mask, Tunnel Bear, Coconut Crab
+			if cfg and cfg.vars and cfg.vars.movement ~= "Walk" then
+				cfg.vars.movement = "Walk"
+				if t.movementDropdown and t.movementDropdown.Set then
+					pcall(t.movementDropdown.Set, "Walk")
+				end
+			end
+			if t.movementDropdown and t.movementDropdown.Frame then
+				ui.ApplyLockOverlay(t.movementDropdown.Frame, true)
+			end
+			if t.tweenSlider and t.tweenSlider.Frame then
+				ui.ApplyLockOverlay(t.tweenSlider.Frame, true)
+			end
+			if cfg and cfg.convert then cfg.convert.autoHoneyMask = false end
+			if t.honeyMask then
+				if t.honeyMask.Set then pcall(t.honeyMask.Set, false) end
+				if t.honeyMask.Frame then ui.ApplyLockOverlay(t.honeyMask.Frame, true) end
+			end
+			if cfg and cfg.combat then cfg.combat.killtunnelbear = false end
+			if t.tunnelBear then
+				if t.tunnelBear.Set then pcall(t.tunnelBear.Set, false) end
+				if t.tunnelBear.Frame then ui.ApplyLockOverlay(t.tunnelBear.Frame, true) end
+			end
+			if cfg and cfg.combat then cfg.combat.killcrab = false end
+			if t.crabSwitch and t.crabSwitch.Set then pcall(t.crabSwitch.Set, false) end
+			if t.crabFolder then
+				if t.crabFolder.Toggle then pcall(t.crabFolder.Toggle, true) end
+				if t.crabFolder.Frame then ui.ApplyLockOverlay(t.crabFolder.Frame, false, "PRO MODE REQUIRED") end
+			end
+		else
+			-- Pro Mode: unlock existing controls cleanly
+			if t.movementDropdown and t.movementDropdown.Frame then ui.RemoveLockOverlay(t.movementDropdown.Frame) end
+			if t.tweenSlider and t.tweenSlider.Frame then ui.RemoveLockOverlay(t.tweenSlider.Frame) end
+			if t.honeyMask and t.honeyMask.Frame then ui.RemoveLockOverlay(t.honeyMask.Frame) end
+			if t.tunnelBear and t.tunnelBear.Frame then ui.RemoveLockOverlay(t.tunnelBear.Frame) end
+			if t.crabFolder and t.crabFolder.Frame then ui.RemoveLockOverlay(t.crabFolder.Frame) end
+		end
+
+		if notifyUser then
+			ui.Notify("Aurelia Mode", isPro and "Switched to Pro Mode — Modules unlocked" or "Switched to Nub Mode — Standard Walk only")
+		end
+	end
+
+	ui.ShowStartupModeSelector = function()
+		ImageLabel.Visible = false
+		island.Visible = false
+		diBackdrop.Visible = false
+
+		local oldSplash = ScreenGui:FindFirstChild("AureliaModeSplash")
+		if oldSplash then oldSplash:Destroy() end
+
+		local splash = Instance.new("Frame")
+		splash.Name = "AureliaModeSplash"
+		splash.Size = UDim2.fromScale(1, 1)
+		splash.BackgroundColor3 = Color3.fromRGB(5, 5, 7)
+		splash.BackgroundTransparency = 1
+		splash.BorderSizePixel = 0
+		splash.ZIndex = 190
+		splash:SetAttribute("AtlasPreserveBeeColors", true)
+		splash.Parent = ScreenGui
+
+		local card = Instance.new("Frame")
+		card.Name = "ModeCard"
+		card.AnchorPoint = Vector2.new(0.5, 0.5)
+		card.Position = UDim2.new(0.5, 0, 0.5, 18)
+		card.Size = UDim2.fromOffset(468, 286)
+		card.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
+		card.BackgroundTransparency = 1
+		card.BorderSizePixel = 0
+		card.ClipsDescendants = true
+		card.ZIndex = 200
+		card:SetAttribute("AtlasPreserveBeeColors", true)
+		card.Parent = splash
+		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 16)
+		local cardStroke = Instance.new("UIStroke", card)
+		cardStroke.Color = Color3.fromRGB(214, 178, 110)
+		cardStroke.Thickness = 1.2
+		cardStroke.Transparency = 0.55
+
+		local topAccent = Instance.new("Frame", card)
+		topAccent.Size = UDim2.new(1, 0, 0, 2)
+		topAccent.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
+		topAccent.BackgroundTransparency = 0.35
+		topAccent.BorderSizePixel = 0
+		topAccent.ZIndex = 201
+		topAccent:SetAttribute("AtlasPreserveBeeColors", true)
+
+		local logo = Instance.new("TextLabel", card)
+		logo.Size = UDim2.fromOffset(30, 30)
+		logo.Position = UDim2.new(0, 22, 0, 18)
+		logo.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
+		logo.Font = Enum.Font.GothamBold
+		logo.Text = "A"
+		logo.TextSize = 15
+		logo.TextColor3 = Color3.fromRGB(10, 10, 12)
+		logo.ZIndex = 202
+		logo:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", logo).CornerRadius = UDim.new(1, 0)
+
+		local brand = Instance.new("TextLabel", card)
+		brand.BackgroundTransparency = 1
+		brand.Position = UDim2.new(0, 62, 0, 16)
+		brand.Size = UDim2.fromOffset(220, 20)
+		brand.Font = Enum.Font.GothamSemibold
+		brand.Text = "A U R E L I A"
+		brand.TextSize = 14
+		brand.TextColor3 = Color3.fromRGB(242, 232, 213)
+		brand.TextXAlignment = Enum.TextXAlignment.Left
+		brand.ZIndex = 202
+
+		local sub = Instance.new("TextLabel", card)
+		sub.BackgroundTransparency = 1
+		sub.Position = UDim2.new(0, 62, 0, 36)
+		sub.Size = UDim2.fromOffset(300, 16)
+		sub.Font = Enum.Font.GothamMedium
+		sub.Text = "Select startup profile to initialize"
+		sub.TextSize = 11
+		sub.TextColor3 = Color3.fromRGB(142, 138, 130)
+		sub.TextXAlignment = Enum.TextXAlignment.Left
+		sub.ZIndex = 202
+
+		local verPill = Instance.new("TextLabel", card)
+		verPill.Position = UDim2.new(1, -78, 0, 22)
+		verPill.Size = UDim2.fromOffset(56, 20)
+		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
+		verPill.BackgroundTransparency = 0.88
+		verPill.Font = Enum.Font.Code
+		verPill.Text = "v3.3.1"
+		verPill.TextSize = 10.5
+		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
+		verPill.ZIndex = 202
+		verPill:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", verPill).CornerRadius = UDim.new(1, 0)
+		local vps = Instance.new("UIStroke", verPill)
+		vps.Color = Color3.fromRGB(214, 178, 110); vps.Thickness = 1; vps.Transparency = 0.7
+
+		local pickerWrap = Instance.new("Frame", card)
+		pickerWrap.BackgroundTransparency = 1
+		pickerWrap.Position = UDim2.new(0, 22, 0, 68)
+		pickerWrap.Size = UDim2.new(1, -44, 0, 172)
+		pickerWrap.ZIndex = 202
+
+		local chosen = false
+		local loadingWrap = Instance.new("Frame", card)
+		loadingWrap.BackgroundTransparency = 1
+		loadingWrap.Position = UDim2.new(0, 24, 0, 68)
+		loadingWrap.Size = UDim2.new(1, -48, 0, 74)
+		loadingWrap.Visible = false
+		loadingWrap.ZIndex = 203
+
+		local loadTitle = Instance.new("TextLabel", loadingWrap)
+		loadTitle.BackgroundTransparency = 1
+		loadTitle.Size = UDim2.new(1, 0, 0, 20)
+		loadTitle.Font = Enum.Font.GothamSemibold
+		loadTitle.TextSize = 12.5
+		loadTitle.TextColor3 = Color3.fromRGB(238, 214, 168)
+		loadTitle.TextXAlignment = Enum.TextXAlignment.Left
+		loadTitle.Text = "LOADING PROFILE..."
+		loadTitle.ZIndex = 204
+
+		local loadStep = Instance.new("TextLabel", loadingWrap)
+		loadStep.BackgroundTransparency = 1
+		loadStep.Position = UDim2.new(0, 0, 0, 22)
+		loadStep.Size = UDim2.new(1, -44, 0, 16)
+		loadStep.Font = Enum.Font.GothamMedium
+		loadStep.TextSize = 11
+		loadStep.TextColor3 = Color3.fromRGB(150, 145, 138)
+		loadStep.TextXAlignment = Enum.TextXAlignment.Left
+		loadStep.Text = "Initializing interface..."
+		loadStep.ZIndex = 204
+
+		local loadPct = Instance.new("TextLabel", loadingWrap)
+		loadPct.BackgroundTransparency = 1
+		loadPct.Position = UDim2.new(1, -44, 0, 22)
+		loadPct.Size = UDim2.fromOffset(44, 16)
+		loadPct.Font = Enum.Font.Code
+		loadPct.TextSize = 11
+		loadPct.TextColor3 = Color3.fromRGB(214, 178, 110)
+		loadPct.TextXAlignment = Enum.TextXAlignment.Right
+		loadPct.Text = "0%"
+		loadPct.ZIndex = 204
+
+		local barTrack = Instance.new("Frame", loadingWrap)
+		barTrack.Position = UDim2.new(0, 0, 0, 48)
+		barTrack.Size = UDim2.new(1, 0, 0, 6)
+		barTrack.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+		barTrack.BorderSizePixel = 0
+		barTrack.ClipsDescendants = true
+		barTrack.ZIndex = 204
+		barTrack:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", barTrack).CornerRadius = UDim.new(1, 0)
+
+		local barFill = Instance.new("Frame", barTrack)
+		barFill.Size = UDim2.new(0, 0, 1, 0)
+		barFill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
+		barFill.BorderSizePixel = 0
+		barFill.ZIndex = 205
+		barFill:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", barFill).CornerRadius = UDim.new(1, 0)
+
+		local loadWarn = Instance.new("TextLabel", loadingWrap)
+		loadWarn.Position = UDim2.new(0, 0, 0, 64)
+		loadWarn.Size = UDim2.new(1, 0, 0, 24)
+		loadWarn.BackgroundColor3 = Color3.fromRGB(127, 29, 29)
+		loadWarn.BackgroundTransparency = 0.65
+		loadWarn.BorderSizePixel = 0
+		loadWarn.Font = Enum.Font.GothamSemibold
+		loadWarn.TextSize = 10.5
+		loadWarn.TextColor3 = Color3.fromRGB(254, 202, 202)
+		loadWarn.Text = "WARNING: Pro Mode is BANNABLE — use at your own risk"
+		loadWarn.Visible = false
+		loadWarn.ZIndex = 205
+		loadWarn:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", loadWarn).CornerRadius = UDim.new(0, 7)
+		local lws = Instance.new("UIStroke", loadWarn)
+		lws.Color = Color3.fromRGB(248, 113, 113); lws.Thickness = 1; lws.Transparency = 0.55
+
+		local hint = Instance.new("TextLabel", card)
+		hint.BackgroundTransparency = 1
+		hint.Position = UDim2.new(0, 22, 1, -30)
+		hint.Size = UDim2.new(1, -44, 0, 18)
+		hint.Font = Enum.Font.GothamMedium
+		hint.TextSize = 10.5
+		hint.TextColor3 = Color3.fromRGB(122, 118, 112)
+		hint.Text = "Tip: Switch between Nub & Pro anytime from the top title bar"
+		hint.ZIndex = 202
+
+		local function launchWithMode(modeKey)
+			if chosen then return end
+			chosen = true
+			pickerWrap.Visible = false
+			hint.Visible = false
+			sub.Text = modeKey == "Pro" and "Pro Profile  •  Bannable Risk" or "Nub Profile  •  Standard Walk"
+			loadingWrap.Size = UDim2.new(1, -48, 0, modeKey == "Pro" and 94 or 74)
+			loadWarn.Visible = (modeKey == "Pro")
+			loadingWrap.Visible = true
+			loadTitle.Text = "LOADING " .. string.upper(modeKey) .. " MODE"
+
+			local tiMorph = TweenInfo.new(0.36, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+			TweenService:Create(card, tiMorph, { Size = UDim2.fromOffset(410, modeKey == "Pro" and 182 or 156) }):Play()
+
+			task.spawn(function()
+				local stages = {
+					{ 0.28, "28%", "Loading Obsidian interface...", 0.26 },
+					{ 0.64, "64%", "Applying " .. modeKey .. " Mode modules...", 0.30 },
+					{ 0.92, "92%", "Synchronizing controls...", 0.24 },
+					{ 1.00, "100%", "Ready", 0.20 },
+				}
+				ui.ApplyAppMode(modeKey, false)
+				for _, st in ipairs(stages) do
+					loadStep.Text = st[3]
+					loadPct.Text = st[2]
+					TweenService:Create(barFill, TweenInfo.new(st[4], Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Size = UDim2.new(st[1], 0, 1, 0),
+					}):Play()
+					task.wait(st[4] + 0.05)
+				end
+				TweenService:Create(card, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+					BackgroundTransparency = 1,
+					Position = UDim2.new(0.5, 0, 0.5, -14),
+				}):Play()
+				TweenService:Create(splash, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					BackgroundTransparency = 1,
+				}):Play()
+				task.wait(0.26)
+				splash:Destroy()
+				di:SetState("expanded")
+			end)
+		end
+
+		local function buildChoiceCard(modeKey, xScale, xOff, titleTxt, badgeTxt, descTxt, isAccent)
+			local btn = Instance.new("TextButton", pickerWrap)
+			btn.Position = UDim2.new(xScale, xOff, 0, 0)
+			btn.Size = UDim2.new(0.5, -8, 1, 0)
+			btn.BackgroundColor3 = isAccent and Color3.fromRGB(22, 19, 15) or Color3.fromRGB(16, 16, 20)
+			btn.Text = ""
+			btn.AutoButtonColor = false
+			btn.BorderSizePixel = 0
+			btn.ZIndex = 203
+			btn:SetAttribute("AtlasPreserveBeeColors", true)
+			Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+			local st = Instance.new("UIStroke", btn)
+			st.Color = isAccent and Color3.fromRGB(214, 178, 110) or Color3.fromRGB(145, 140, 132)
+			st.Thickness = 1.1
+			st.Transparency = isAccent and 0.45 or 0.72
+
+			local bPill = Instance.new("TextLabel", btn)
+			bPill.Position = UDim2.new(0, 14, 0, 14)
+			bPill.Size = UDim2.fromOffset(88, 18)
+			bPill.BackgroundColor3 = isAccent and Color3.fromRGB(214, 178, 110) or Color3.fromRGB(36, 36, 44)
+			bPill.BackgroundTransparency = isAccent and 0.82 or 0
+			bPill.Font = Enum.Font.GothamBold
+			bPill.TextSize = 9.5
+			bPill.TextColor3 = isAccent and Color3.fromRGB(238, 214, 168) or Color3.fromRGB(184, 180, 172)
+			bPill.Text = badgeTxt
+			bPill.ZIndex = 204
+			bPill:SetAttribute("AtlasPreserveBeeColors", true)
+			Instance.new("UICorner", bPill).CornerRadius = UDim.new(1, 0)
+
+			local tLbl = Instance.new("TextLabel", btn)
+			tLbl.BackgroundTransparency = 1
+			tLbl.Position = UDim2.new(0, 14, 0, 40)
+			tLbl.Size = UDim2.new(1, -28, 0, 22)
+			tLbl.Font = Enum.Font.GothamBold
+			tLbl.TextSize = 15
+			tLbl.TextColor3 = isAccent and Color3.fromRGB(245, 227, 190) or Color3.fromRGB(236, 232, 224)
+			tLbl.TextXAlignment = Enum.TextXAlignment.Left
+			tLbl.Text = titleTxt
+			tLbl.ZIndex = 204
+
+			local dLbl = Instance.new("TextLabel", btn)
+			dLbl.BackgroundTransparency = 1
+			dLbl.Position = UDim2.new(0, 14, 0, 66)
+			dLbl.Size = UDim2.new(1, -28, 0, 66)
+			dLbl.Font = Enum.Font.GothamMedium
+			dLbl.TextSize = 11
+			dLbl.TextColor3 = Color3.fromRGB(152, 148, 140)
+			dLbl.TextXAlignment = Enum.TextXAlignment.Left
+			dLbl.TextYAlignment = Enum.TextYAlignment.Top
+			dLbl.TextWrapped = true
+			dLbl.Text = descTxt
+			dLbl.ZIndex = 204
+
+			local goLbl = Instance.new("TextLabel", btn)
+			goLbl.Position = UDim2.new(0, 14, 1, -30)
+			goLbl.Size = UDim2.new(1, -28, 0, 20)
+			goLbl.BackgroundColor3 = isAccent and Color3.fromRGB(204, 166, 98) or Color3.fromRGB(28, 28, 36)
+			goLbl.Font = Enum.Font.GothamSemibold
+			goLbl.TextSize = 11
+			goLbl.TextColor3 = isAccent and Color3.fromRGB(10, 10, 12) or Color3.fromRGB(220, 215, 206)
+			goLbl.Text = "Select " .. modeKey .. " Mode"
+			goLbl.ZIndex = 204
+			goLbl:SetAttribute("AtlasPreserveBeeColors", true)
+			Instance.new("UICorner", goLbl).CornerRadius = UDim.new(1, 0)
+
+			btn.MouseEnter:Connect(function()
+				TweenService:Create(st, TweenInfo.new(0.15), { Transparency = 0.1 }):Play()
+				TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundColor3 = isAccent and Color3.fromRGB(32, 26, 18) or Color3.fromRGB(22, 22, 28) }):Play()
+			end)
+			btn.MouseLeave:Connect(function()
+				TweenService:Create(st, TweenInfo.new(0.15), { Transparency = isAccent and 0.45 or 0.72 }):Play()
+				TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundColor3 = isAccent and Color3.fromRGB(22, 19, 15) or Color3.fromRGB(16, 16, 20) }):Play()
+			end)
+			btn.MouseButton1Click:Connect(function()
+				launchWithMode(modeKey)
+			end)
+		end
+
+		buildChoiceCard("Nub", 0, 0, "Nub Mode", "STANDARD", "Normal Walk movement only.\nLocks Auto Honey Mask, Tunnel Bear & Coconut Crab.", false)
+		buildChoiceCard("Pro", 0.5, 8, "Pro Mode", "BANNABLE", "Unlocks Auto Honey Mask, Tunnel Bear, Coconut Crab & Movement.\nWarning: Bannable risk.", true)
+
+		local tiIn = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		TweenService:Create(splash, tiIn, { BackgroundTransparency = 0.38 }):Play()
+		TweenService:Create(card, tiIn, { BackgroundTransparency = 0.02, Position = UDim2.new(0.5, 0, 0.5, 0) }):Play()
 	end
 
 	ui.Modal = function(text, entryNames, entryInfo)
@@ -71178,7 +71642,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.2.18"
+	local SCRIPT_VERSION = "v3.3.1"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71867,6 +72331,8 @@ do
 
 				controls["Instant Convert Type"] = convertFolder.AddDropdown("Instant Convert Type", instantConvertTypes, nil, nil, "convert", "instantType", { Multiple = true, Width = 250 })
 				controls["Auto Honey Mask"] = convertFolder.AddSwitch("Auto Honey Mask For Balloon", nil, "convert", "autoHoneyMask")
+				state.modeTargets = state.modeTargets or {}
+				state.modeTargets.honeyMask = controls["Auto Honey Mask"]
 				controls["Default Mask"] = convertFolder.AddDropdown("Default Mask", { "Demon Mask", "Diamond Mask", "Gummy Mask", "Bubble Mask", "Fire Mask" }, nil, nil, "convert", "defaultMask", { Width = 250 })
 
 				if state.beesmas then
@@ -72229,11 +72695,9 @@ do
 				end)
 
 				Bosses.AddSwitch("Wait For Baby Love", nil, "combat", "babylove")
-				cfg.combat.killtunnelbear = false
 				controls["Auto Kill Tunnel Bear"] = Bosses.AddSwitch("Auto Kill Tunnel Bear", nil, "combat", "killtunnelbear")
-				if controls["Auto Kill Tunnel Bear"] and controls["Auto Kill Tunnel Bear"].Frame then
-					ui.ApplyLockOverlay(controls["Auto Kill Tunnel Bear"].Frame, true)
-				end
+				state.modeTargets = state.modeTargets or {}
+				state.modeTargets.tunnelBear = controls["Auto Kill Tunnel Bear"]
 				controls["Auto Kill King Beetle"] = Bosses.AddSwitch("Auto Kill King Beetle", nil, "combat", "killkingbeetle")
 				Bosses.AddSwitch("Auto King Beetle Amulet", nil, "amulet", "kb")
 				Bosses.AddSwitch("Auto Keep Old", nil, "amulet", "kb2")
@@ -72264,14 +72728,13 @@ do
 				controls["Auto Donate Cloud Vials"] = windyFolder.AddSwitch("Auto Donate Cloud Vials", nil, "combat", "donatevials", { Tooltip = "Auto toys also needs to be enabled" })
 				windyFolder.AddSlider("Min Level", nil, 1, 25, "combat", "windymin", { Left = true })
 				windyFolder.AddSlider("Max Level", nil, 1, 25, "combat", "windymax", { Left = true })
-				cfg.combat.killcrab = false
 				controls["Auto Coconut Crab"] = crabFolder.AddSwitch("Auto Kill Coconut Crab", nil, "combat", "killcrab")
 				combat2.crabmethod = "Walk"
 				crabFolder.AddSwitch("Auto Oil", nil, "combat", "craboil")
 				crabFolder.Toggle(true)
-				if crabFolder.Frame then
-					ui.ApplyLockOverlay(crabFolder.Frame, false, "LOCKED  •  COMING SOON")
-				end
+				state.modeTargets = state.modeTargets or {}
+				state.modeTargets.crabSwitch = controls["Auto Coconut Crab"]
+				state.modeTargets.crabFolder = crabFolder
 				controls["Auto Kill Mondo Chick"] = mondoFolder.AddSwitch("Auto Kill Mondo Chick", nil, "combat", "killmondochick")
 				controls["Collect Mondo Chick Loot"] = mondoFolder.AddSwitch("Collect Mondo Chick Loot", nil, "combat", "lootmondo")
 				mondoFolder.AddSlider("Time To Kill Mondo Chick At (minutes)", nil, 1, 15, "combat", "mondochicktime", { Left = true })
@@ -74069,6 +74532,10 @@ end
 				Movement.AddLabel("Tween speed is capped at 6 for safety")
 				Movement.Toggle(true, true)
 				Movement2.Set(cfg.vars.movement)
+				state.modeTargets = state.modeTargets or {}
+				state.modeTargets.movementDropdown = Movement2
+				state.modeTargets.tweenSlider = tweenSpeedSlider
+				state.modeTargets.movementFolder = Movement
 
 
 				Movement.Toggle(true)
@@ -74666,6 +75133,9 @@ Are you sure you want to enable it?]])
 				cfg.detected.fastcoconuttween = false
 				cfg.detected.fastraretween = false
 				cfg.detected.background = false
+				if ui.ShowStartupModeSelector then
+					ui.ShowStartupModeSelector()
+				end
 			end
 -- Flower index updater
 do
