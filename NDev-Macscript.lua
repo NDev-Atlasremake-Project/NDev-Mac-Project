@@ -3184,7 +3184,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.1"
+	peekHeader.Text = "A U R E L I A  •  v3.3.3"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3332,7 +3332,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.1"
+		verBadge.Text = "v3.3.3"
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -3357,7 +3357,7 @@ end))
 		local hdrModeMenu = Instance.new("Frame")
 		hdrModeMenu.Name = "HeaderModeMenu"
 		hdrModeMenu.Position = UDim2.new(1, -418, 0, 44)
-		hdrModeMenu.Size = UDim2.fromOffset(132, 68)
+		hdrModeMenu.Size = UDim2.fromOffset(146, 100)
 		hdrModeMenu.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
 		hdrModeMenu.BorderSizePixel = 0
 		hdrModeMenu.Visible = false
@@ -3405,7 +3405,38 @@ end))
 		makeModeOpt("Nub", "Nub Mode (Safe)")
 		makeModeOpt("Pro", "Pro Mode (Full)")
 
+		local autoLoadMenuBtn = Instance.new("TextButton")
+		autoLoadMenuBtn.Size = UDim2.new(1, 0, 0, 26)
+		autoLoadMenuBtn.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+		autoLoadMenuBtn.TextColor3 = Color3.fromRGB(180, 175, 166)
+		autoLoadMenuBtn.Font = Enum.Font.GothamMedium
+		autoLoadMenuBtn.TextSize = 10.5
+		autoLoadMenuBtn.Text = "Auto Load: OFF"
+		autoLoadMenuBtn.AutoButtonColor = false
+		autoLoadMenuBtn.BorderSizePixel = 0
+		autoLoadMenuBtn.ZIndex = 96
+		autoLoadMenuBtn:SetAttribute("AtlasPreserveBeeColors", true)
+		autoLoadMenuBtn.Parent = hdrModeMenu
+		Instance.new("UICorner", autoLoadMenuBtn).CornerRadius = UDim.new(0, 7)
+
+		local function refreshAutoLoadBtn()
+			local on = cfg and cfg.vars and cfg.vars.autoloadmode == true
+			autoLoadMenuBtn.Text = on and "Auto Load: ON  ✓" or "Auto Load: OFF"
+			autoLoadMenuBtn.TextColor3 = on and Color3.fromRGB(238, 214, 168) or Color3.fromRGB(152, 148, 140)
+			autoLoadMenuBtn.BackgroundColor3 = on and Color3.fromRGB(44, 36, 22) or Color3.fromRGB(18, 18, 24)
+		end
+		autoLoadMenuBtn.MouseButton1Click:Connect(function()
+			if cfg and cfg.vars then
+				cfg.vars.autoloadmode = not (cfg.vars.autoloadmode == true)
+				saveConfig()
+				refreshAutoLoadBtn()
+				ui.Notify("Aurelia Mode", cfg.vars.autoloadmode and ("Auto Load enabled (" .. tostring(state.appMode or "Nub") .. " Mode)") or "Auto Load disabled")
+			end
+		end)
+		ui._refreshAutoLoadBtn = refreshAutoLoadBtn
+
 		hdrModeBtn.MouseButton1Click:Connect(function()
+			refreshAutoLoadBtn()
 			hdrModeMenu.Visible = not hdrModeMenu.Visible
 		end)
 
@@ -5218,7 +5249,9 @@ end))
 		state.appMode = modeName
 		if cfg and cfg.vars then
 			cfg.vars.appmode = modeName
+			pcall(saveConfig)
 		end
+		if ui._refreshAutoLoadBtn then pcall(ui._refreshAutoLoadBtn) end
 
 		if ui._hdrModeBtn then
 			ui._hdrModeBtn.Text = "Mode: " .. modeName .. "  ▾"
@@ -5321,7 +5354,7 @@ end))
 		card.Name = "ModeCard"
 		card.AnchorPoint = Vector2.new(0.5, 0.5)
 		card.Position = UDim2.new(0.5, 0, 0.5, 18)
-		card.Size = UDim2.fromOffset(468, 286)
+		card.Size = UDim2.fromOffset(468, 320)
 		card.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
 		card.BackgroundTransparency = 1
 		card.BorderSizePixel = 0
@@ -5383,7 +5416,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.1"
+		verPill.Text = "v3.3.3"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -5473,9 +5506,72 @@ end))
 		local lws = Instance.new("UIStroke", loadWarn)
 		lws.Color = Color3.fromRGB(248, 113, 113); lws.Thickness = 1; lws.Transparency = 0.55
 
+		local autoLoadRow = Instance.new("TextButton", card)
+		autoLoadRow.Position = UDim2.new(0, 22, 0, 250)
+		autoLoadRow.Size = UDim2.new(1, -44, 0, 28)
+		autoLoadRow.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+		autoLoadRow.AutoButtonColor = false
+		autoLoadRow.Text = ""
+		autoLoadRow.BorderSizePixel = 0
+		autoLoadRow.ZIndex = 203
+		autoLoadRow:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", autoLoadRow).CornerRadius = UDim.new(0, 8)
+		local alStroke = Instance.new("UIStroke", autoLoadRow)
+		alStroke.Color = Color3.fromRGB(214, 178, 110); alStroke.Thickness = 1; alStroke.Transparency = 0.80
+
+		local alLabel = Instance.new("TextLabel", autoLoadRow)
+		alLabel.BackgroundTransparency = 1
+		alLabel.Position = UDim2.new(0, 12, 0, 0)
+		alLabel.Size = UDim2.new(1, -60, 1, 0)
+		alLabel.Font = Enum.Font.GothamMedium
+		alLabel.TextSize = 11.5
+		alLabel.TextColor3 = Color3.fromRGB(214, 208, 198)
+		alLabel.TextXAlignment = Enum.TextXAlignment.Left
+		alLabel.Text = "Auto Load Mode When Execute"
+		alLabel.ZIndex = 204
+
+		local alTrack = Instance.new("Frame", autoLoadRow)
+		alTrack.Position = UDim2.new(1, -46, 0.5, -9)
+		alTrack.Size = UDim2.fromOffset(36, 18)
+		alTrack.BackgroundColor3 = Color3.fromRGB(34, 33, 39)
+		alTrack.BorderSizePixel = 0
+		alTrack.ZIndex = 204
+		alTrack:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", alTrack).CornerRadius = UDim.new(1, 0)
+		local alTrackSt = Instance.new("UIStroke", alTrack)
+		alTrackSt.Color = Color3.fromRGB(88, 84, 78); alTrackSt.Thickness = 1; alTrackSt.Transparency = 0.45
+
+		local alKnob = Instance.new("Frame", alTrack)
+		alKnob.Position = UDim2.new(0, 2, 0.5, -7)
+		alKnob.Size = UDim2.fromOffset(14, 14)
+		alKnob.BackgroundColor3 = Color3.fromRGB(142, 138, 130)
+		alKnob.BorderSizePixel = 0
+		alKnob.ZIndex = 205
+		alKnob:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", alKnob).CornerRadius = UDim.new(1, 0)
+
+		local autoLoadOn = (cfg and cfg.vars and cfg.vars.autoloadmode == true) or false
+		local function paintAutoLoad(on)
+			alTrack.BackgroundColor3 = on and Color3.fromRGB(67, 54, 33) or Color3.fromRGB(34, 33, 39)
+			alTrackSt.Color = on and Color3.fromRGB(214, 178, 110) or Color3.fromRGB(88, 84, 78)
+			alKnob.Position = on and UDim2.new(0, 20, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+			alKnob.BackgroundColor3 = on and Color3.fromRGB(245, 227, 190) or Color3.fromRGB(142, 138, 130)
+			alLabel.TextColor3 = on and Color3.fromRGB(240, 232, 220) or Color3.fromRGB(168, 163, 156)
+		end
+		paintAutoLoad(autoLoadOn)
+		autoLoadRow.MouseButton1Click:Connect(function()
+			autoLoadOn = not autoLoadOn
+			if cfg and cfg.vars then
+				cfg.vars.autoloadmode = autoLoadOn
+				pcall(saveConfig)
+			end
+			paintAutoLoad(autoLoadOn)
+			if ui._refreshAutoLoadBtn then pcall(ui._refreshAutoLoadBtn) end
+		end)
+
 		local hint = Instance.new("TextLabel", card)
 		hint.BackgroundTransparency = 1
-		hint.Position = UDim2.new(0, 22, 1, -30)
+		hint.Position = UDim2.new(0, 22, 1, -28)
 		hint.Size = UDim2.new(1, -44, 0, 18)
 		hint.Font = Enum.Font.GothamMedium
 		hint.TextSize = 10.5
@@ -5487,6 +5583,7 @@ end))
 			if chosen then return end
 			chosen = true
 			pickerWrap.Visible = false
+			autoLoadRow.Visible = false
 			hint.Visible = false
 			sub.Text = modeKey == "Pro" and "Pro Profile  •  Bannable Risk" or "Nub Profile  •  Standard Walk"
 			loadingWrap.Size = UDim2.new(1, -48, 0, modeKey == "Pro" and 94 or 74)
@@ -5610,6 +5707,11 @@ end))
 		local tiIn = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		TweenService:Create(splash, tiIn, { BackgroundTransparency = 0.38 }):Play()
 		TweenService:Create(card, tiIn, { BackgroundTransparency = 0.02, Position = UDim2.new(0.5, 0, 0.5, 0) }):Play()
+
+		-- If Auto Load Mode When Execute is already enabled, jump straight into loading the saved mode
+		if autoLoadOn and cfg and cfg.vars and (cfg.vars.appmode == "Nub" or cfg.vars.appmode == "Pro") then
+			launchWithMode(cfg.vars.appmode)
+		end
 	end
 
 	ui.Modal = function(text, entryNames, entryInfo)
@@ -71661,7 +71763,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.1"
+	local SCRIPT_VERSION = "v3.3.3"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71742,13 +71844,23 @@ writefile("ndev-macscript/default.json", HttpService:JSONEncode(cfg))
 do
 	local requested=_G.NDevMacscriptRequestedConfig
 	_G.NDevMacscriptRequestedConfig=nil
+	local safeUser = tostring(localPlayer.Name):gsub("[^%w_%-]", "_")
+	local defaultAccFile = safeUser .. ".json"
 	local ok,pointer=pcall(readfile,"ndev-macscript-"..localPlayer.Name..".json")
-	local filename=requested or (ok and pointer) or "Preset 1.json"
-	if type(filename)~="string" or filename:find("[/\\:]") or not filename:match("%.json$") then filename="Preset 1.json" end
+	local filename = nil
+	if type(requested) == "string" and requested ~= "" then
+		filename = requested
+	elseif ok and type(pointer) == "string" and pointer ~= "" then
+		filename = pointer
+	elseif isfile("ndev-macscript/" .. defaultAccFile) then
+		filename = defaultAccFile
+	else
+		filename = defaultAccFile
+	end
+	if type(filename)~="string" or filename:find("[/\\:]") or not filename:match("%.json$") then filename=defaultAccFile end
 	state.config=filename:gsub("%.json$","")
 	local loaded=configStore:Read("ndev-macscript/"..filename)
 	if loaded then mergeTable(cfg,loaded) end
-
 end
 
 if isfile("ndev-macscript-cache-" .. localPlayer.Name .. ".json") then
