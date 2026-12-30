@@ -3261,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.16"
+	peekHeader.Text = "A U R E L I A  •  v3.3.17"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3425,7 +3425,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.16"
+		verBadge.Text = "v3.3.17"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5566,7 +5566,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.16"
+		verPill.Text = "v3.3.17"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -54221,8 +54221,7 @@ do
 	end
 	local lobSystem = {
 		ignored = setmetatable({}, { __mode = "k" }),
-		lastY = setmetatable({}, { __mode = "k" }),
-		falling = setmetatable({}, { __mode = "k" }),
+		meta = setmetatable({}, { __mode = "k" }),
 	}
 	state.lobs = lobSystem
 	lobSystem.normalIdMap = {
@@ -54320,42 +54319,58 @@ do
 		local now = os.clock()
 		local rootPos = root.Position
 
-		-- Update vertical motion (rising vs falling) for every tracked Ball
+		-- Track spawn position/time & horizontal velocity to predict landing point
 		for ball in pairs(tracked.lobs) do
 			if not ball or not ball.Parent or not ball:IsA("BasePart") then
 				tracked.lobs[ball] = nil
 			else
-				local curY = ball.Position.Y
-				local prevY = self.lastY[ball]
-				if prevY ~= nil then
-					if curY < prevY - 0.03 then
-						self.falling[ball] = true
-					elseif curY > prevY + 0.08 then
-						self.falling[ball] = false
+				local m = self.meta[ball]
+				local pos = ball.Position
+				if not m then
+					self.meta[ball] = { t0 = now, p0 = pos, vx = 0, vz = 0 }
+				else
+					local dt = now - m.t0
+					if dt >= 0.08 then
+						m.vx = (pos.X - m.p0.X) / dt
+						m.vz = (pos.Z - m.p0.Z) / dt
 					end
 				end
-				self.lastY[ball] = curY
 			end
+		end
+
+		local function getPredictedGoal(ball)
+			local pos = ball.Position
+			local relY = pos.Y - rootPos.Y
+			local direct = Vector3.new(pos.X, rootPos.Y, pos.Z)
+			local m = self.meta[ball]
+			if m and relY > 2.5 then
+				local rem = math.clamp(1.75 - (now - m.t0), 0, 1.35)
+				if rem > 0.05 and (m.vx ~= 0 or m.vz ~= 0) then
+					local pred = Vector3.new(pos.X + m.vx * rem, rootPos.Y, pos.Z + m.vz * rem)
+					if getFieldAt(pred) == currentField then
+						return pred
+					end
+				end
+			end
+			return direct
 		end
 
 		local function isValidBall(ball)
 			if not ball or not ball.Parent or not ball:IsA("BasePart") then return false, nil end
 			if self.ignored[ball] and now < self.ignored[ball] then return false, nil end
-			if ball.Transparency >= 0.99 then
+			-- Live data shows Trans == 0.00 during entire flight and jumps to >= 0.15 the instant it lands/is collected
+			if ball.Transparency > 0.05 then
 				self.ignored[ball] = now + 6.0
 				return false, nil
 			end
 			local pos = ball.Position
 			local relY = pos.Y - rootPos.Y
-			-- Skip Lobs still launching high upward; start heading early when falling (<= 26 studs) or low (<= 10 studs)
-			if relY < -6 or relY > 26 then return false, nil end
-			local isFalling = (self.falling[ball] == true)
-			if not isFalling and relY > 10 then return false, nil end
-			if getFieldAt(pos) ~= currentField then return false, nil end
+			if relY < -6 or relY > 28 then return false, nil end
+			local goal = getPredictedGoal(ball)
+			if getFieldAt(goal) ~= currentField and getFieldAt(pos) ~= currentField then return false, nil end
 			if not self:IsAllowed(ball) then return false, nil end
-			local point = Vector3.new(pos.X, rootPos.Y, pos.Z)
-			if options and options.avoid and isPathClear(point, options.avoid) then return false, nil end
-			return true, (point - rootPos).Magnitude
+			if options and options.avoid and isPathClear(goal, options.avoid) then return false, nil end
+			return true, (goal - rootPos).Magnitude
 		end
 
 		-- Check if currently committed Lob is still valid and not timed out
@@ -54364,10 +54379,9 @@ do
 			local okCur, curDist = isValidBall(self.activeBall)
 			if okCur and now < (self.activeDeadline or 0) then
 				local curRelY = self.activeBall.Position.Y - rootPos.Y
-				if curDist <= 4.5 and curRelY <= 4.5 then
+				if curDist <= 4.5 and curRelY <= 3.5 then
 					self.atSpotSince = self.atSpotSince or now
 					if now - self.atSpotSince >= 0.06 then
-						-- Touched & collected on the ground; immediately move on without waiting for fade-out effect
 						self.ignored[self.activeBall] = now + 6.0
 						self.activeBall = nil
 						self.atSpotSince = nil
@@ -54404,7 +54418,7 @@ do
 			local _, lName = self:Classify(bestBall)
 			self.activeBall = bestBall
 			self.activeName = lName
-			self.activeDeadline = now + 3.2
+			self.activeDeadline = now + 2.4
 			self.atSpotSince = nil
 			self.lastMoveGoal = nil
 			chosenBall, chosenName, chosenDist = bestBall, lName, bestDist
@@ -54412,7 +54426,7 @@ do
 
 		if not chosenBall then return false end
 
-		local goal = Vector3.new(chosenBall.Position.X, rootPos.Y, chosenBall.Position.Z)
+		local goal = getPredictedGoal(chosenBall)
 		state.rbcCombat.intent = "Lob (" .. tostring(chosenName) .. ")"
 		state.rbcCombat.intentTime = now
 
@@ -72130,7 +72144,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.16"
+	local SCRIPT_VERSION = "v3.3.17"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72261,7 +72275,7 @@ do
 			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
 		}
 	end
-	cfg.vars.configVersion = "v3.3.16"
+	cfg.vars.configVersion = "v3.3.17"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
