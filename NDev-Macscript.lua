@@ -3261,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.17"
+	peekHeader.Text = "A U R E L I A  •  v3.3.18"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3425,7 +3425,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.17"
+		verBadge.Text = "v3.3.18"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5566,7 +5566,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.17"
+		verPill.Text = "v3.3.18"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -54774,7 +54774,24 @@ end
 									currentCamera.CFrame = CFrame.lookAt(currentCamera.CFrame.Position, Vector3.new(position2.X, currentCamera.CFrame.Position.Y - 30, position2.Z))
 								end
 							else
-								-- BodyGyro removed for natural walking
+								local rootPart = getRootPart()
+								if rootPart then
+									local gyro = state.gyro
+									if not gyro or not gyro.Parent or gyro.Parent ~= rootPart then
+										if gyro then pcall(function() gyro:Destroy() end) end
+										gyro = Instance.new("BodyGyro")
+										state.gyro = gyro
+										gyro.D = 0
+										gyro.P = 5000
+										gyro.Parent = rootPart
+									end
+									if not faceTarget then
+										gyro.MaxTorque = Vector3.new(0, 0, 0)
+									else
+										gyro.MaxTorque = Vector3.new(0, math.huge, 0)
+										gyro.CFrame = CFrame.new(rootPart.Position, faceTarget.v.Position)
+									end
+								end
 							end
 						end
 					end
@@ -64942,7 +64959,28 @@ do
 																						input.pressKey(Enum.KeyCode.LeftShift)
 																					end
 																				else
-																					task.wait(0.2)
+																					state.stopface = true
+																					state.questgyro = true
+																					local rp = getRootPart()
+																					if rp then
+																						local g = state.gyro
+																						if not g or not g.Parent or g.Parent ~= rp then
+																							if g then pcall(function() g:Destroy() end) end
+																							g = Instance.new("BodyGyro")
+																							state.gyro = g
+																							g.D = 0
+																							g.P = 5000
+																							g.Parent = rp
+																						end
+																						g.MaxTorque = Vector3.new(0, math.huge, 0)
+																						g.CFrame = CFrame.new(rp.Position, position2)
+																						task.wait(0.5)
+																						pcall(function() g:Destroy() end)
+																						state.gyro = nil
+																					else
+																						task.wait(0.2)
+																					end
+																					state.stopface = nil
 																					state.questgyro = nil
 																				end
 
@@ -65156,7 +65194,28 @@ do
 																				input.pressKey(Enum.KeyCode.LeftShift)
 																			end
 																		else
-																			task.wait(0.2)
+																			state.stopface = true
+																			state.questgyro = true
+																			local rp = getRootPart()
+																			if rp then
+																				local g = state.gyro
+																				if not g or not g.Parent or g.Parent ~= rp then
+																					if g then pcall(function() g:Destroy() end) end
+																					g = Instance.new("BodyGyro")
+																					state.gyro = g
+																					g.D = 0
+																					g.P = 5000
+																					g.Parent = rp
+																				end
+																				g.MaxTorque = Vector3.new(0, math.huge, 0)
+																				g.CFrame = CFrame.new(rp.Position, position2)
+																				task.wait(0.5)
+																				pcall(function() g:Destroy() end)
+																				state.gyro = nil
+																			else
+																				task.wait(0.2)
+																			end
+																			state.stopface = nil
 																			state.questgyro = nil
 																		end
 
@@ -65360,7 +65419,28 @@ do
 																			input.pressKey(Enum.KeyCode.LeftShift)
 																		end
 																	else
-																		task.wait(0.2)
+																		state.stopface = true
+																		state.questgyro = true
+																		local rp = getRootPart()
+																		if rp then
+																			local g = state.gyro
+																			if not g or not g.Parent or g.Parent ~= rp then
+																				if g then pcall(function() g:Destroy() end) end
+																				g = Instance.new("BodyGyro")
+																				state.gyro = g
+																				g.D = 0
+																				g.P = 5000
+																				g.Parent = rp
+																			end
+																			g.MaxTorque = Vector3.new(0, math.huge, 0)
+																			g.CFrame = CFrame.new(rp.Position, position2)
+																			task.wait(0.5)
+																			pcall(function() g:Destroy() end)
+																			state.gyro = nil
+																		else
+																			task.wait(0.2)
+																		end
+																		state.stopface = nil
 																		state.questgyro = nil
 																	end
 
@@ -72144,7 +72224,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.17"
+	local SCRIPT_VERSION = "v3.3.18"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72275,7 +72355,7 @@ do
 			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
 		}
 	end
-	cfg.vars.configVersion = "v3.3.17"
+	cfg.vars.configVersion = "v3.3.18"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
@@ -73091,8 +73171,15 @@ do
 
 			faceFolder.AddSwitch("Refresh Flames", nil, "face", "refresh", { FaceFires = true })
 			controls["Farm With Shift Lock"] = faceFolder.AddSwitch("Farm With Shift Lock", nil, "face", "shiftlock")
-			cfg.face.method = "Shift Lock"
-			controls["Face Method"] = faceFolder.AddDropdown("Face Method", { "Shift Lock" }, nil, nil, "face", "method")
+			if cfg.face.method ~= "Shift Lock" and cfg.face.method ~= "BodyGyro" then
+				cfg.face.method = "Shift Lock"
+			end
+			controls["Face Method"] = faceFolder.AddDropdown("Face Method", { "Shift Lock", "BodyGyro" }, nil, function(newMethod)
+				if newMethod ~= "BodyGyro" and state.gyro then
+					pcall(function() state.gyro:Destroy() end)
+					state.gyro = nil
+				end
+			end, "face", "method")
 			faceFolder.AddDropdown("Shift Lock Direction", { "North", "East", "South", "West" }, nil, nil, "face", "sldirection")
 
 			Puffshrooms.AddSwitch("Farm Puffshrooms", function(n)
