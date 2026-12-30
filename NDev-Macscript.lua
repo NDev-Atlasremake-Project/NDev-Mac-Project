@@ -328,6 +328,8 @@ local cfg = {
 		bees = false,
 		flowers = false,
 		balloons = false,
+		frogs = false,
+		puffshrooms = false,
 		textures = false,
 		decorations = false,
 		norender = false,
@@ -3184,7 +3186,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.5"
+	peekHeader.Text = "A U R E L I A  •  v3.3.7"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3348,7 +3350,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.5"
+		verBadge.Text = "v3.3.7"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5489,7 +5491,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.5"
+		verPill.Text = "v3.3.7"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -71839,7 +71841,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.5"
+	local SCRIPT_VERSION = "v3.3.7"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -75209,207 +75211,525 @@ Are you sure you want to enable it?]])
 
 				Debug.Toggle(true)
 
-				controls["Disable 3D Rendering"] = antiLagFolder.AddSwitch("Disable 3D Rendering", function(n)
-					RunService:Set3dRenderingEnabled(not n)
-
-					if n then
-						local n = Instance.new("Frame")
-						n.Size = UDim2.new(1, 0, 1, 0)
-						n.BackgroundColor3 = Color3.new(0, 0, 0)
-						n.BorderSizePixel = 0
-						n.ZIndex = 0
-						n.Parent = ScreenGui
-					else
-						local n = ScreenGui:FindFirstChild("Frame")
-
-						if n then
-							n:Destroy()
-						end
-					end
-				end, "antilag", "norender")
-
-				controls["Hide BSS UI"] = antiLagFolder.AddSwitch("Hide BSS UI", function(n)
-					localPlayer.PlayerGui.ScreenGui.Enabled = not n
-				end, "antilag", "bssui")
-
-				controls["Anti Lag"] = antiLagFolder.AddSwitch("Anti Lag", function(enabled)
-					if not (not enabled or connections:Get("antilag")) then
-						settings().Rendering.QualityLevel = "Level01"
-						workspace.Terrain.WaterWaveSize = 0
-						workspace.Terrain.WaterWaveSpeed = 0
-						workspace.Terrain.WaterReflectance = 0
-						workspace.Terrain.WaterTransparency = 0
-						Lighting.GlobalShadows = false
-						Lighting.FogEnd = math.huge
-						Lighting.FogStart = math.huge
-						Lighting.Brightness = 0
-
-						connections:Add("antilag", Lighting.Changed:Connect(function()
-							Lighting.GlobalShadows = false
-							Lighting.FogEnd = math.huge
-							Lighting.FogStart = math.huge
-							Lighting.Brightness = 0
-						end))
-
-						gameApi:Event("PlayerSettingsEvent", "PollenPopUps", false)
-					end
-				end, "antilag", "main")
-
-				local function applyParticleVisual(inst, hide)
-					if inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Fire") or inst:IsA("Smoke") or inst:IsA("Sparkles") then
-						inst.Enabled = not hide
-					elseif inst:IsA("BasePart") then
-						inst.LocalTransparencyModifier = hide and 1 or 0
-					end
-				end
-
-				controls["Hide Particles"] = antiLagFolder.AddSwitch("Hide Particles", function(enabled)
-					local folder = workspace:FindFirstChild("Particles")
-					if not folder then return end
-					for _, d in ipairs(folder:GetDescendants()) do
-						pcall(applyParticleVisual, d, enabled)
-					end
-					if enabled then
-						if not connections:Get("hideparticles") then
-							connections:Add("hideparticles", folder.DescendantAdded:Connect(function(d)
-								pcall(applyParticleVisual, d, true)
-							end))
-						end
-					else
-						connections:Cancel("hideparticles")
-					end
-				end, "antilag", "particles")
-
-				local function applyBalloonVisual(inst, hide)
-					if inst:IsA("BasePart") then
-						inst.LocalTransparencyModifier = hide and 1 or 0
-					elseif inst:IsA("BillboardGui") or inst:IsA("SurfaceGui") or inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail") then
-						inst.Enabled = not hide
-					end
-				end
-
-				controls["Hide Balloons"] = antiLagFolder.AddSwitch("Hide Balloons", function(enabled)
-					local folder = workspace:FindFirstChild("Balloons")
-					if not folder then return end
-					for _, d in ipairs(folder:GetDescendants()) do
-						pcall(applyBalloonVisual, d, enabled)
-					end
-					if enabled then
-						if not connections:Get("hideballoons") then
-							connections:Add("hideballoons", folder.DescendantAdded:Connect(function(d)
-								pcall(applyBalloonVisual, d, true)
-							end))
-						end
-					else
-						connections:Cancel("hideballoons")
-					end
-				end, "antilag", "balloons")
-
-				cfg.antilag.flowers = false
-
-				local function applyFrogVisual(inst, hide)
-					if inst:IsA("BasePart") then
-						inst.LocalTransparencyModifier = hide and 1 or 0
-					elseif inst:IsA("Decal") or inst:IsA("Texture") then
-						inst.Transparency = hide and 1 or 0
-					elseif inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail") or inst:IsA("BillboardGui") or inst:IsA("SurfaceGui") then
-						inst.Enabled = not hide
-					end
-				end
-
-				local function toggleFrogObj(obj, hide)
-					if not obj then return end
-					pcall(applyFrogVisual, obj, hide)
-					for _, d in ipairs(obj:GetDescendants()) do
-						pcall(applyFrogVisual, d, hide)
-					end
-				end
-
-				controls["Hide Frogs"] = antiLagFolder.AddSwitch("Hide Frogs", function(enabled)
-					local particlesFolder = workspace:FindFirstChild("Particles")
-					local frogsFolder = workspace:FindFirstChild("Frogs")
-					if particlesFolder then
-						for _, child in ipairs(particlesFolder:GetChildren()) do
-							if string.find(string.lower(child.Name), "frog", 1, true) then
-								toggleFrogObj(child, enabled)
+				do
+					local function applyVisualStrip(inst, hide)
+						if inst:IsA("BasePart") then
+							inst.LocalTransparencyModifier = hide and 1 or 0
+						elseif inst:IsA("Decal") or inst:IsA("Texture") then
+							inst.Transparency = hide and 1 or 0
+						elseif inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Fire") or inst:IsA("Smoke") or inst:IsA("Sparkles") or inst:IsA("PointLight") or inst:IsA("SpotLight") or inst:IsA("SurfaceLight") then
+							if hide then
+								pcall(function() inst:Destroy() end)
+							else
+								inst.Enabled = true
 							end
+						elseif inst:IsA("BillboardGui") or inst:IsA("SurfaceGui") then
+							inst.Enabled = not hide
 						end
 					end
-					if frogsFolder then
-						for _, child in ipairs(frogsFolder:GetChildren()) do
-							toggleFrogObj(child, enabled)
-						end
-					end
-					if enabled then
-						if particlesFolder and not connections:Get("hidefrogs_p") then
-							connections:Add("hidefrogs_p", particlesFolder.ChildAdded:Connect(function(child)
-								if string.find(string.lower(child.Name), "frog", 1, true) then
-									task.defer(function() toggleFrogObj(child, true) end)
-								end
-							end))
-						end
-						if frogsFolder and not connections:Get("hidefrogs_f") then
-							connections:Add("hidefrogs_f", frogsFolder.ChildAdded:Connect(function(child)
-								task.defer(function() toggleFrogObj(child, true) end)
-							end))
-						end
-					else
-						connections:Cancel("hidefrogs_p")
-						connections:Cancel("hidefrogs_f")
-					end
-				end, "antilag", "frogs")
 
-				local savedTextures = setmetatable({}, { __mode = "k" })
-				local savedMaterials = setmetatable({}, { __mode = "k" })
-				local function applyTextureVisual(inst, hide)
-					if inst:IsA("Decal") or inst:IsA("Texture") then
-						if inst.Texture == "rbxassetid://3581259086" then return end
-						if hide then
-							if savedTextures[inst] == nil then savedTextures[inst] = inst.Transparency end
-							inst.Transparency = 1
-						elseif savedTextures[inst] ~= nil then
-							inst.Transparency = savedTextures[inst]
-						end
-					elseif inst:IsA("BasePart") then
-						if hide then
-							if savedMaterials[inst] == nil then savedMaterials[inst] = inst.Material end
-							inst.Material = Enum.Material.SmoothPlastic
-						elseif savedMaterials[inst] ~= nil then
-							inst.Material = savedMaterials[inst]
+					local function toggleObjStrip(obj, hide)
+						if not obj then return end
+						pcall(applyVisualStrip, obj, hide)
+						for _, d in ipairs(obj:GetDescendants()) do
+							pcall(applyVisualStrip, d, hide)
 						end
 					end
-				end
 
-				controls["Hide Textures"] = antiLagFolder.AddSwitch("Hide Textures", function(enabled)
-					local targets = { workspace:FindFirstChild("Map"), workspace:FindFirstChild("Decorations"), workspace:FindFirstChild("Territories") }
-					for _, folder in ipairs(targets) do
-						if folder then
+					local trackedParticleNames = {
+						WarningDisk = true,
+						AreaRing = true,
+						Bubble = true,
+						Crosshair = true,
+						DustBunnyInstance = true,
+						["Guiding Star"] = true,
+						Grenade = true,
+						Triangle = true,
+						Spinner = true,
+						StickBugTotem = true,
+						PollenHealthBar = true,
+						Gust = true,
+						TornadoInstance = true,
+						PetalPart = true,
+					}
+
+					-- 1. Hide Tokens (keeps Part & FrontDecal.Texture intact for token farming; strips emitters & hides visually)
+					controls["Hide Tokens"] = antiLagFolder.AddSwitch("Hide Tokens", function(enabled)
+						local folders = {}
+						local c1 = workspace:FindFirstChild("Collectibles")
+						local c2 = workspace.CurrentCamera and workspace.CurrentCamera:FindFirstChild("Collectibles")
+						if c1 then table.insert(folders, c1) end
+						if c2 then table.insert(folders, c2) end
+						for _, folder in ipairs(folders) do
 							for _, d in ipairs(folder:GetDescendants()) do
-								if not (state.hive and d:IsDescendantOf(state.hive)) then
-									pcall(applyTextureVisual, d, enabled)
+								pcall(applyVisualStrip, d, enabled)
+							end
+						end
+						if enabled then
+							if c1 and not connections:Get("hidetokens") then
+								connections:Add("hidetokens", c1.DescendantAdded:Connect(function(d)
+									pcall(applyVisualStrip, d, true)
+								end))
+							end
+							if c2 and not connections:Get("hidetokens_cam") then
+								connections:Add("hidetokens_cam", c2.DescendantAdded:Connect(function(d)
+									pcall(applyVisualStrip, d, true)
+								end))
+							end
+						else
+							connections:Cancel("hidetokens")
+							connections:Cancel("hidetokens_cam")
+						end
+					end, "antilag", "tokens")
+
+					-- 2. Destroy Particles (destroys all non-tracked particles; visually hides & strips emitters on tracked ones)
+					local function handleParticleChild(child, enabled)
+						if not child or not child.Parent then return end
+						local cname = child.Name
+						if cname == "Crosshair" or cname == "AreaRing" then return end
+						if not trackedParticleNames[cname] then
+							if enabled then
+								pcall(function() child:Destroy() end)
+							end
+						else
+							toggleObjStrip(child, enabled)
+						end
+					end
+
+					controls["Destroy Particles"] = antiLagFolder.AddSwitch("Destroy Particles", function(enabled)
+						local folder = workspace:FindFirstChild("Particles")
+						if not folder then return end
+						for _, child in ipairs(folder:GetChildren()) do
+							handleParticleChild(child, enabled)
+						end
+						if enabled then
+							if not connections:Get("hideparticles") then
+								connections:Add("hideparticles", folder.ChildAdded:Connect(function(child)
+									RunService.Heartbeat:Wait()
+									if cfg.antilag.particles then
+										handleParticleChild(child, true)
+									end
+								end))
+							end
+						else
+							connections:Cancel("hideparticles")
+						end
+					end, "antilag", "particles")
+					controls["Hide Particles"] = controls["Destroy Particles"]
+
+					-- 3. Hide Precise Targets (keeps Crosshair Part intact for tracked.precise; strips emitters & hides visually)
+					controls["Hide Precise Targets"] = antiLagFolder.AddSwitch("Hide Precise Targets", function(enabled)
+						local folder = workspace:FindFirstChild("Particles")
+						if not folder then return end
+						for _, child in ipairs(folder:GetChildren()) do
+							if child.Name == "Crosshair" then
+								toggleObjStrip(child, enabled)
+							end
+						end
+						if enabled then
+							if not connections:Get("hideprecise") then
+								connections:Add("hideprecise", folder.ChildAdded:Connect(function(child)
+									if child.Name == "Crosshair" then
+										task.defer(function() toggleObjStrip(child, true) end)
+									end
+								end))
+							end
+						else
+							connections:Cancel("hideprecise")
+						end
+					end, "antilag", "precise")
+
+					-- 4. Hide Duped Tokens (keeps Part & FrontDecal.Texture intact for watchDupedTokens; strips emitters & hides visually)
+					controls["Hide Duped Tokens"] = antiLagFolder.AddSwitch("Hide Duped Tokens", function(enabled)
+						local folder = workspace.Camera and workspace.Camera:FindFirstChild("DupedTokens")
+						if not folder then return end
+						for _, d in ipairs(folder:GetDescendants()) do
+							pcall(applyVisualStrip, d, enabled)
+						end
+						if enabled then
+							if not connections:Get("hidedupedtokens") then
+								connections:Add("hidedupedtokens", folder.DescendantAdded:Connect(function(d)
+									pcall(applyVisualStrip, d, true)
+								end))
+							end
+						else
+							connections:Cancel("hidedupedtokens")
+						end
+					end, "antilag", "dupedtokens")
+
+					-- 5. Hide Marks (keeps Stations & AreaRing intact for watchStations/tracked.marks; strips emitters & hides visually)
+					controls["Hide Marks"] = antiLagFolder.AddSwitch("Hide Marks", function(enabled)
+						local stationsFolder = workspace:FindFirstChild("Stations")
+						local particlesFolder = workspace:FindFirstChild("Particles")
+						if stationsFolder then
+							for _, d in ipairs(stationsFolder:GetDescendants()) do
+								pcall(applyVisualStrip, d, enabled)
+							end
+						end
+						if particlesFolder then
+							for _, child in ipairs(particlesFolder:GetChildren()) do
+								if child.Name == "AreaRing" then
+									toggleObjStrip(child, enabled)
 								end
 							end
 						end
-					end
-				end, "antilag", "textures")
-
-				controls["Hide Puffshrooms"] = antiLagFolder.AddSwitch("Hide Puffshrooms", function(enabled)
-					local happenings = workspace:FindFirstChild("Happenings")
-					local puffFolder = happenings and happenings:FindFirstChild("Puffshrooms")
-					if not puffFolder then return end
-					for _, d in ipairs(puffFolder:GetDescendants()) do
-						pcall(applyFrogVisual, d, enabled)
-					end
-					if enabled then
-						if not connections:Get("hidepuffs") then
-							connections:Add("hidepuffs", puffFolder.DescendantAdded:Connect(function(d)
-								pcall(applyFrogVisual, d, true)
-							end))
+						if enabled then
+							if stationsFolder and not connections:Get("hidemarks") then
+								connections:Add("hidemarks", stationsFolder.DescendantAdded:Connect(function(d)
+									pcall(applyVisualStrip, d, true)
+								end))
+							end
+							if particlesFolder and not connections:Get("hidemarks_p") then
+								connections:Add("hidemarks_p", particlesFolder.ChildAdded:Connect(function(child)
+									if child.Name == "AreaRing" then
+										task.defer(function() toggleObjStrip(child, true) end)
+									end
+								end))
+							end
+						else
+							connections:Cancel("hidemarks")
+							connections:Cancel("hidemarks_p")
 						end
-					else
-						connections:Cancel("hidepuffs")
+					end, "antilag", "stations")
+
+					-- 6. Destroy Bees (real :Destroy() on workspace.Bees children + live ChildAdded destroy)
+					controls["Destroy Bees"] = antiLagFolder.AddSwitch("Destroy Bees", function(enabled)
+						local folder = workspace:FindFirstChild("Bees")
+						if enabled then
+							if folder then
+								for _, child in ipairs(folder:GetChildren()) do
+									pcall(function() child:Destroy() end)
+								end
+								if not connections:Get("bees") then
+									connections:Add("bees", folder.ChildAdded:Connect(function(child)
+										RunService.Heartbeat:Wait()
+										if cfg.antilag.bees and child and child.Parent then
+											pcall(function() child:Destroy() end)
+										end
+									end))
+								end
+							end
+						else
+							connections:Cancel("bees")
+						end
+					end, "antilag", "bees")
+					controls["Hide Bees"] = controls["Destroy Bees"]
+
+					-- 7. Destroy Flowers (real :Destroy() on workspace.Flowers & workspace.Goo)
+					controls["Destroy Flowers"] = antiLagFolder.AddSwitch("Destroy Flowers", function(enabled)
+						if enabled then
+							local flowers = workspace:FindFirstChild("Flowers")
+							if flowers then pcall(function() flowers:Destroy() end) end
+							local goo = workspace:FindFirstChild("Goo")
+							if goo then pcall(function() goo:Destroy() end) end
+						end
+					end, "antilag", "flowers")
+					controls["Hide Flowers"] = controls["Destroy Flowers"]
+
+					-- 8. Destroy Balloons (real :Destroy() on FieldBalloons; keeps HiveBalloons intact for hive convert/honey mask)
+					controls["Destroy Balloons"] = antiLagFolder.AddSwitch("Destroy Balloons", function(enabled)
+						if enabled then
+							local balloons = workspace:FindFirstChild("Balloons")
+							local fb = balloons and balloons:FindFirstChild("FieldBalloons")
+							if fb then pcall(function() fb:Destroy() end) end
+							if tracked then tracked.balloons = {} end
+						end
+					end, "antilag", "balloons")
+					controls["Hide Balloons"] = controls["Destroy Balloons"]
+
+					-- 9. Destroy Frogs (real :Destroy() on workspace.Frogs + *frog* in Particles)
+					controls["Destroy Frogs"] = antiLagFolder.AddSwitch("Destroy Frogs", function(enabled)
+						local frogsFolder = workspace:FindFirstChild("Frogs")
+						local particlesFolder = workspace:FindFirstChild("Particles")
+						if enabled then
+							if frogsFolder then
+								for _, child in ipairs(frogsFolder:GetChildren()) do
+									pcall(function() child:Destroy() end)
+								end
+								if not connections:Get("hidefrogs_f") then
+									connections:Add("hidefrogs_f", frogsFolder.ChildAdded:Connect(function(child)
+										RunService.Heartbeat:Wait()
+										if cfg.antilag.frogs and child and child.Parent then
+											pcall(function() child:Destroy() end)
+										end
+									end))
+								end
+							end
+							if particlesFolder then
+								for _, child in ipairs(particlesFolder:GetChildren()) do
+									if string.find(string.lower(child.Name), "frog", 1, true) then
+										pcall(function() child:Destroy() end)
+									end
+								end
+								if not connections:Get("hidefrogs_p") then
+									connections:Add("hidefrogs_p", particlesFolder.ChildAdded:Connect(function(child)
+										if string.find(string.lower(child.Name), "frog", 1, true) then
+											RunService.Heartbeat:Wait()
+											if cfg.antilag.frogs and child and child.Parent then
+												pcall(function() child:Destroy() end)
+											end
+										end
+									end))
+								end
+							end
+						else
+							connections:Cancel("hidefrogs_f")
+							connections:Cancel("hidefrogs_p")
+						end
+					end, "antilag", "frogs")
+					controls["Hide Frogs"] = controls["Destroy Frogs"]
+
+					-- 10. Destroy Puffshrooms (real :Destroy() on Happenings.Puffshrooms children + live ChildAdded destroy)
+					controls["Destroy Puffshrooms"] = antiLagFolder.AddSwitch("Destroy Puffshrooms", function(enabled)
+						local happenings = workspace:FindFirstChild("Happenings")
+						local puffFolder = happenings and happenings:FindFirstChild("Puffshrooms")
+						if enabled then
+							if puffFolder then
+								for _, child in ipairs(puffFolder:GetChildren()) do
+									pcall(function() child:Destroy() end)
+								end
+								if tracked then tracked.puffshrooms = {} end
+								if not connections:Get("hidepuffs") then
+									connections:Add("hidepuffs", puffFolder.ChildAdded:Connect(function(child)
+										RunService.Heartbeat:Wait()
+										if cfg.antilag.puffshrooms and child and child.Parent then
+											pcall(function() child:Destroy() end)
+											if tracked and tracked.puffshrooms then tracked.puffshrooms[child] = nil end
+										end
+									end))
+								end
+							end
+						else
+							connections:Cancel("hidepuffs")
+						end
+					end, "antilag", "puffshrooms")
+					controls["Hide Puffshrooms"] = controls["Destroy Puffshrooms"]
+
+					-- 11. Destroy Textures (real :Destroy() on non-essential Decals/Textures/ParticleEmitters + Plastic materials)
+					controls["Destroy Textures"] = antiLagFolder.AddSwitch("Destroy Textures", function(enabled)
+						if not enabled then return end
+						task.spawn(function()
+							local toys = workspace:FindFirstChild("Toys")
+							local printerModel = toys and toys:FindFirstChild("Sticker Printer") and toys["Sticker Printer"]:FindFirstChild("StickerPrinterModel")
+							local stackModel = toys and toys:FindFirstChild("Sticker Stack") and toys["Sticker Stack"]:FindFirstChild("StackModel")
+							local collectibles = workspace:FindFirstChild("Collectibles")
+							local particles = workspace:FindFirstChild("Particles")
+							local stations = workspace:FindFirstChild("Stations")
+							local duped = workspace.Camera and workspace.Camera:FindFirstChild("DupedTokens")
+
+							local list = workspace:GetDescendants()
+							for i = 1, #list do
+								local p = list[i]
+								if p and p.Parent then
+									local cn = p.ClassName
+									if cn == "BasePart" or cn == "Part" or cn == "WedgePart" or cn == "TrussPart" or cn == "UnionOperation" or cn == "SpawnLocation" then
+										pcall(function()
+											if p.CollisionGroup == "BoostBallBarrier" then
+												p:Destroy()
+											else
+												p.Material = Enum.Material.Plastic
+												p.Reflectance = 0
+											end
+										end)
+									elseif (cn == "Decal" or cn == "Texture")
+										and p.Texture ~= "rbxassetid://3581259086"
+										and (not printerModel or not p:IsDescendantOf(printerModel))
+										and (not stackModel or not p:IsDescendantOf(stackModel))
+										and (not state.hive or not p:IsDescendantOf(state.hive))
+										and (not collectibles or not p:IsDescendantOf(collectibles))
+										and (not particles or not p:IsDescendantOf(particles))
+										and (not stations or not p:IsDescendantOf(stations))
+										and (not duped or not p:IsDescendantOf(duped)) then
+										pcall(function() p:Destroy() end)
+									elseif cn == "ParticleEmitter"
+										and p.Name ~= "PuffshroomSpores"
+										and (not particles or not p:IsDescendantOf(particles)) then
+										pcall(function() p:Destroy() end)
+									end
+								end
+								if i % 1000 == 0 then
+									RunService.Heartbeat:Wait()
+								end
+							end
+						end)
+					end, "antilag", "textures")
+					controls["Hide Textures"] = controls["Destroy Textures"]
+
+					-- 12. Destroy Decorations (real :Destroy() on decorative map folders & models; preserves NPCs, walls & paths)
+					local decoTopNames = {
+						"Amulets", "Shell Amulets", "Stickbug Amulets", "BallArrowFolder", "BoostBalls",
+						"Campsite", "ClassicMinigame", "Cubs", "Faces", "FieldDecos", "Frame", "Frogs", "Goo",
+						"Paths", "Leaderboards", "Territories", "TheGamesEvent", "TheGames_WideBanners",
+						"Bee Bear Hive", "Honey", "Lion",
+					}
+					local decoSubNames = {
+						"35ZoneCave", "BubbleWandChimney", "TreatBooth", "Coconut Field", "Pepper Patch",
+						"Pine Tree", "SpiderCave", "Petal Shop", "JumpGames", "PEggMaze",
+					}
+
+					controls["Destroy Decorations"] = antiLagFolder.AddSwitch("Destroy Decorations", function(enabled)
+						if not enabled then return end
+						task.spawn(function()
+							for _, name in ipairs(decoTopNames) do
+								local obj = workspace:FindFirstChild(name)
+								if obj then pcall(function() obj:Destroy() end) end
+							end
+
+							local mapFolder = workspace:FindFirstChild("Map")
+							if mapFolder then
+								local fences = mapFolder:FindFirstChild("Fences")
+								if fences then pcall(function() fences:Destroy() end) end
+							end
+
+							local hiveDeco = workspace:FindFirstChild("HiveDeco")
+							if hiveDeco then
+								local hm = hiveDeco:FindFirstChild("HiveModels")
+								if hm then pcall(function() hm:Destroy() end) end
+								local sc = hiveDeco:FindFirstChild("StickerCanvases")
+								if sc then pcall(function() sc:Destroy() end) end
+							end
+
+							local hivePlatforms = workspace:FindFirstChild("HivePlatforms")
+							if hivePlatforms then
+								for _, plat in ipairs(hivePlatforms:GetChildren()) do
+									for _, child in ipairs(plat:GetChildren()) do
+										if child.Name ~= "Platform" and child.Name ~= "Hive" and child.Name ~= "PlayerRef" and child.Name ~= "Circle" then
+											pcall(function() child:Destroy() end)
+										end
+									end
+								end
+							end
+
+							local decoFolder = workspace:FindFirstChild("Decorations")
+							if decoFolder then
+								local misc = decoFolder:FindFirstChild("Misc")
+								if misc then
+									for _, y in ipairs(misc:GetChildren()) do
+										if string.find(y.Name, "Blue Flower") or y.Name == "Bamboo" or y.Name == "Bush" or y.Name == "Mushroom" then
+											pcall(function() y:Destroy() end)
+										end
+									end
+								end
+								for _, name in ipairs(decoSubNames) do
+									local obj = decoFolder:FindFirstChild(name)
+									if obj then pcall(function() obj:Destroy() end) end
+								end
+								for _, child in ipairs(decoFolder:GetChildren()) do
+									if string.find(child.Name, "Dandelion") or string.find(child.Name, "Clover") or string.find(child.Name, "Rose") or string.find(child.Name, "Sign") or string.find(child.Name, "Glider") or child.Name == "ShopWord" then
+										pcall(function() child:Destroy() end)
+									end
+								end
+							end
+
+							for _, child in ipairs(workspace:GetChildren()) do
+								if child.ClassName == "Part" then
+									pcall(function()
+										if child.CollisionGroup == "BoostBallBarrier" then
+											child:Destroy()
+										end
+									end)
+								end
+							end
+						end)
+					end, "antilag", "decorations")
+					controls["Hide Decorations"] = controls["Destroy Decorations"]
+
+					-- 13. Destroy Other Players (real Character:Destroy() for other players + live PlayerAdded/CharacterAdded)
+					local otherPlayerConns = {}
+					local function clearOtherPlayerConns()
+						for p, c in pairs(otherPlayerConns) do
+							pcall(function() c:Disconnect() end)
+							otherPlayerConns[p] = nil
+						end
 					end
-				end, "antilag", "puffshrooms")
+
+					local function destroyOtherPlayer(plr)
+						if not plr or plr == localPlayer then return end
+						if plr.Character then
+							pcall(function() plr.Character:Destroy() end)
+						end
+						if not otherPlayerConns[plr] then
+							otherPlayerConns[plr] = plr.CharacterAdded:Connect(function(char)
+								if cfg.antilag.players and char then
+									RunService.Heartbeat:Wait()
+									pcall(function() char:Destroy() end)
+								end
+							end)
+						end
+					end
+
+					controls["Destroy Other Players"] = antiLagFolder.AddSwitch("Destroy Other Players", function(enabled)
+						local Players = getService("Players")
+						if enabled then
+							for _, plr in ipairs(Players:GetPlayers()) do
+								destroyOtherPlayer(plr)
+							end
+							if not connections:Get("antilagplayers") then
+								connections:Add("antilagplayers", Players.PlayerAdded:Connect(function(plr)
+									if cfg.antilag.players then
+										destroyOtherPlayer(plr)
+									end
+								end))
+							end
+						else
+							connections:Cancel("antilagplayers")
+							clearOtherPlayerConns()
+						end
+					end, "antilag", "players")
+					controls["Hide Other Players"] = controls["Destroy Other Players"]
+
+					-- 14. Disable 3D Rendering
+					controls["Disable 3D Rendering"] = antiLagFolder.AddSwitch("Disable 3D Rendering", function(n)
+						RunService:Set3dRenderingEnabled(not n)
+						local existing = ScreenGui:FindFirstChild("AureliaBlackScreen")
+						if n then
+							if not existing then
+								local cover = Instance.new("Frame")
+								cover.Name = "AureliaBlackScreen"
+								cover.Size = UDim2.new(1, 0, 1, 0)
+								cover.BackgroundColor3 = Color3.new(0, 0, 0)
+								cover.BorderSizePixel = 0
+								cover.ZIndex = 0
+								cover.Parent = ScreenGui
+							end
+						elseif existing then
+							existing:Destroy()
+						end
+					end, "antilag", "norender")
+
+					-- 15. Hide BSS UI
+					controls["Hide BSS UI"] = antiLagFolder.AddSwitch("Hide BSS UI", function(n)
+						localPlayer.PlayerGui.ScreenGui.Enabled = not n
+					end, "antilag", "bssui")
+
+					-- 16. Anti Lag (Rendering quality, water, lighting, pollen popups)
+					controls["Anti Lag"] = antiLagFolder.AddSwitch("Anti Lag", function(enabled)
+						if enabled then
+							if not connections:Get("antilag") then
+								settings().Rendering.QualityLevel = "Level01"
+								workspace.Terrain.WaterWaveSize = 0
+								workspace.Terrain.WaterWaveSpeed = 0
+								workspace.Terrain.WaterReflectance = 0
+								workspace.Terrain.WaterTransparency = 0
+								Lighting.GlobalShadows = false
+								Lighting.FogEnd = math.huge
+								Lighting.FogStart = math.huge
+								Lighting.Brightness = 0
+
+								connections:Add("antilag", Lighting.Changed:Connect(function()
+									Lighting.GlobalShadows = false
+									Lighting.FogEnd = math.huge
+									Lighting.FogStart = math.huge
+									Lighting.Brightness = 0
+								end))
+
+								gameApi:Event("PlayerSettingsEvent", "PollenPopUps", false)
+							end
+						else
+							connections:Cancel("antilag")
+						end
+					end, "antilag", "main")
+				end
 
 				antiLagFolder.Toggle(true, true)
 				cfg.detected.fastshowertween = false
