@@ -5237,7 +5237,7 @@ end))
 		local isPro = (modeName == "Pro")
 
 		if not isPro then
-			-- Nub Mode: lock movement to normal Walk and lock Honey Mask, Tunnel Bear, Coconut Crab
+			-- Nub Mode: lock movement to normal Walk, disable Walk Speed, and lock Honey Mask, Tunnel Bear, Coconut Crab
 			if cfg and cfg.vars and cfg.vars.movement ~= "Walk" then
 				cfg.vars.movement = "Walk"
 				if t.movementDropdown and t.movementDropdown.Set then
@@ -5249,6 +5249,21 @@ end))
 			end
 			if t.tweenSlider and t.tweenSlider.Frame then
 				ui.ApplyLockOverlay(t.tweenSlider.Frame, true)
+			end
+			if cfg and cfg.vars then cfg.vars.walkspeedenabled = false end
+			pcall(function() threads:Cancel("walkspeed") end)
+			if t.walkSpeedSwitch then
+				if t.walkSpeedSwitch.Set then pcall(t.walkSpeedSwitch.Set, false) end
+				if t.walkSpeedSwitch.Frame then ui.ApplyLockOverlay(t.walkSpeedSwitch.Frame, true) end
+			end
+			if t.dynamicWalkSpeedSwitch and t.dynamicWalkSpeedSwitch.Frame then
+				ui.ApplyLockOverlay(t.dynamicWalkSpeedSwitch.Frame, true)
+			end
+			if t.walkSpeedSlider and t.walkSpeedSlider.Frame then
+				ui.ApplyLockOverlay(t.walkSpeedSlider.Frame, true)
+			end
+			if t.walkSpeedMultiplierSlider and t.walkSpeedMultiplierSlider.Frame then
+				ui.ApplyLockOverlay(t.walkSpeedMultiplierSlider.Frame, true)
 			end
 			if cfg and cfg.convert then cfg.convert.autoHoneyMask = false end
 			if t.honeyMask then
@@ -5270,13 +5285,17 @@ end))
 			-- Pro Mode: unlock existing controls cleanly
 			if t.movementDropdown and t.movementDropdown.Frame then ui.RemoveLockOverlay(t.movementDropdown.Frame) end
 			if t.tweenSlider and t.tweenSlider.Frame then ui.RemoveLockOverlay(t.tweenSlider.Frame) end
+			if t.walkSpeedSwitch and t.walkSpeedSwitch.Frame then ui.RemoveLockOverlay(t.walkSpeedSwitch.Frame) end
+			if t.dynamicWalkSpeedSwitch and t.dynamicWalkSpeedSwitch.Frame then ui.RemoveLockOverlay(t.dynamicWalkSpeedSwitch.Frame) end
+			if t.walkSpeedSlider and t.walkSpeedSlider.Frame then ui.RemoveLockOverlay(t.walkSpeedSlider.Frame) end
+			if t.walkSpeedMultiplierSlider and t.walkSpeedMultiplierSlider.Frame then ui.RemoveLockOverlay(t.walkSpeedMultiplierSlider.Frame) end
 			if t.honeyMask and t.honeyMask.Frame then ui.RemoveLockOverlay(t.honeyMask.Frame) end
 			if t.tunnelBear and t.tunnelBear.Frame then ui.RemoveLockOverlay(t.tunnelBear.Frame) end
 			if t.crabFolder and t.crabFolder.Frame then ui.RemoveLockOverlay(t.crabFolder.Frame) end
 		end
 
 		if notifyUser then
-			ui.Notify("Aurelia Mode", isPro and "Switched to Pro Mode — Modules unlocked" or "Switched to Nub Mode — Standard Walk only")
+			ui.Notify("Aurelia Mode", isPro and "Switched to Pro Mode — Tween (max 8), Walk Speed & modules unlocked" or "Switched to Nub Mode — Standard Walk only")
 		end
 	end
 
@@ -5585,8 +5604,8 @@ end))
 			end)
 		end
 
-		buildChoiceCard("Nub", 0, 0, "Nub Mode", "STANDARD", "Normal Walk movement only.\nLocks Auto Honey Mask, Tunnel Bear & Coconut Crab.", false)
-		buildChoiceCard("Pro", 0.5, 8, "Pro Mode", "BANNABLE", "Unlocks Auto Honey Mask, Tunnel Bear, Coconut Crab & Movement.\nWarning: Bannable risk.", true)
+		buildChoiceCard("Nub", 0, 0, "Nub Mode", "STANDARD", "Normal Walk only (no Tween / Walk Speed).\nLocks Auto Honey Mask, Tunnel Bear & Coconut Crab.", false)
+		buildChoiceCard("Pro", 0.5, 8, "Pro Mode", "BANNABLE", "Unlocks Tween (max 8), Walk Speed, Auto Honey Mask, Tunnel Bear & Coconut Crab.\nWarning: Bannable risk.", true)
 
 		local tiIn = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		TweenService:Create(splash, tiIn, { BackgroundTransparency = 0.38 }):Play()
@@ -9302,8 +9321,8 @@ do
 			error("return", 0)
 		end
 
-		if type(cfg.vars.tweenspeed) ~= "number" or cfg.vars.tweenspeed > 6 then
-			cfg.vars.tweenspeed = 6
+		if type(cfg.vars.tweenspeed) ~= "number" or cfg.vars.tweenspeed > 8 then
+			cfg.vars.tweenspeed = 8
 		elseif cfg.vars.tweenspeed < 1 then
 			cfg.vars.tweenspeed = 1
 		end
@@ -74429,15 +74448,27 @@ end
 				local cannonSwitch = nil
 				local jumpSwitch = nil
 				local tweenSpeedSlider = nil
-				cfg.vars.walkspeedenabled = false
-				cfg.vars.walkdynamic = false
+				local walkSpeedSlider = nil
+				local multiplierSlider = nil
 
 				if cfg.vars.movement ~= "Tween" and cfg.vars.movement ~= "Walk" then
 					cfg.vars.movement = "Walk"
 				end
 
-				if type(cfg.vars.tweenspeed) ~= "number" or cfg.vars.tweenspeed > 6 then
-					cfg.vars.tweenspeed = 6
+				if type(cfg.vars.walkspeed) ~= "number" or cfg.vars.walkspeed > 90 then
+					cfg.vars.walkspeed = 90
+				elseif cfg.vars.walkspeed < 30 then
+					cfg.vars.walkspeed = 30
+				end
+
+				if type(cfg.vars.walkspeed2) ~= "number" or cfg.vars.walkspeed2 > 2 then
+					cfg.vars.walkspeed2 = 2
+				elseif cfg.vars.walkspeed2 < 1 then
+					cfg.vars.walkspeed2 = 1
+				end
+
+				if type(cfg.vars.tweenspeed) ~= "number" or cfg.vars.tweenspeed > 8 then
+					cfg.vars.tweenspeed = 8
 				elseif cfg.vars.tweenspeed < 1 then
 					cfg.vars.tweenspeed = 1
 				end
@@ -74512,9 +74543,64 @@ end
 
 				controls["Use Red Cannon"] = cannonSwitch
 
+				local walkSpeedSwitch = Movement.AddSwitch("Enable Walk Speed", function(enabled)
+					if not enabled then
+						threads:Cancel("walkspeed")
+					else
+						threads:Add("walkspeed", function()
+							while task.wait(0.1) do
+								if state.appMode ~= "Pro" then
+									continue
+								end
+
+								local hum = getHumanoid()
+								if not hum then
+									continue
+								end
+
+								if not cfg.vars.walkdynamic then
+									local walkspeed = cfg.vars.walkspeed
+
+									if hum.WalkSpeed < walkspeed then
+										hum.WalkSpeed = walkspeed
+										continue
+									end
+								end
+
+								if cfg.vars.walkdynamic then
+									local modifiers = gameApi:Cache({ "ModifierCaches", "Value" })
+
+									if not (not modifiers or not modifiers.PlayerMovespeed or not modifiers.PlayerMovespeed._) then
+										local walkSpeed = modifiers.PlayerMovespeed._ * cfg.vars.walkspeed2
+
+										if cfg.vars.walkspeed < walkSpeed then
+											walkSpeed = cfg.vars.walkspeed
+										end
+
+										if hum.WalkSpeed < walkSpeed then
+											hum.WalkSpeed = walkSpeed
+										end
+									end
+								end
+							end
+						end)
+					end
+				end, "vars", "walkspeedenabled")
+
+				local dynamicSpeedSwitch = Movement.AddSwitch("Dynamic Walk Speed", function(n)
+					if walkSpeedSlider then
+						walkSpeedSlider.SetTitle(n and "Maximum Walk Speed" or "Walk Speed")
+						multiplierSlider.SetVisible(n)
+						Movement.Refresh()
+					end
+				end, "vars", "walkdynamic")
+
+				walkSpeedSlider = Movement.AddSlider("Walk Speed", nil, 30, 90, "vars", "walkspeed", { Left = true })
+				multiplierSlider = Movement.AddSlider("Walk Speed Multiplier", nil, 1, 2, "vars", "walkspeed2", { Left = true, Decimal = true })
+
 				tweenSpeedSlider = Movement.AddSlider("Tween Speed", function(value)
-					if type(value) == "number" and value > 6 then
-						cfg.vars.tweenspeed = 6
+					if type(value) == "number" and value > 8 then
+						cfg.vars.tweenspeed = 8
 					elseif type(value) == "number" and value < 1 then
 						cfg.vars.tweenspeed = 1
 					end
@@ -74527,14 +74613,19 @@ end
 							threads:Add("Autofarm", autofarmLoop)
 						end
 					end
-				end, 1, 6, "vars", "tweenspeed", { Left = true })
+				end, 1, 8, "vars", "tweenspeed", { Left = true })
 
-				Movement.AddLabel("Tween speed is capped at 6 for safety")
+				Movement.AddLabel("Walk speeds above 70 are risky • Tween speed capped at 8")
 				Movement.Toggle(true, true)
+				dynamicSpeedSwitch.Set(cfg.vars.walkdynamic)
 				Movement2.Set(cfg.vars.movement)
 				state.modeTargets = state.modeTargets or {}
 				state.modeTargets.movementDropdown = Movement2
 				state.modeTargets.tweenSlider = tweenSpeedSlider
+				state.modeTargets.walkSpeedSwitch = walkSpeedSwitch
+				state.modeTargets.dynamicWalkSpeedSwitch = dynamicSpeedSwitch
+				state.modeTargets.walkSpeedSlider = walkSpeedSlider
+				state.modeTargets.walkSpeedMultiplierSlider = multiplierSlider
 				state.modeTargets.movementFolder = Movement
 
 
