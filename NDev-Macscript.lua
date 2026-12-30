@@ -244,6 +244,43 @@ local cfg = {
 		farmfireflies = false,
 		farmfires = false,
 		farmfuzzbombs = false,
+		farmlobs = false,
+		normallobs = {
+			["Buzz Bomb"] = true,
+			["Buzz Bomb+"] = true,
+			["Blue Bomb"] = true,
+			["Blue Bomb+"] = true,
+			["Red Bomb"] = true,
+			["White Boost"] = true,
+			["Red Boost"] = true,
+			Focus = true,
+			["Honey Gift"] = true,
+			Rage = true,
+			Inferno = true,
+			Inspire = true,
+			Snowflake = true,
+		},
+		speciallobs = {
+			["Blue Boost"] = true,
+			["Token Link"] = true,
+			Haste = true,
+			["Baby Love"] = true,
+			Melody = true,
+			["Inflate Balloon"] = true,
+			["Surprise Party"] = true,
+			["Fuzz Bombs"] = true,
+			["Pollen Haze"] = true,
+			["Target Practice"] = true,
+			["Flame Fuel"] = true,
+			["Summon Frog"] = true,
+			Triangulate = true,
+			["Pollen Mark"] = true,
+			["Honey Mark"] = true,
+			["Mark Surge"] = true,
+			["Festive Gift"] = true,
+			Tornado = true,
+			["Other Copy / Special Lob"] = true,
+		},
 		farmleaves = false,
 		farmmarks = false,
 		farmmeteorshowers = false,
@@ -3224,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.9"
+	peekHeader.Text = "A U R E L I A  •  v3.3.11"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3388,7 +3425,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.9"
+		verBadge.Text = "v3.3.11"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5529,7 +5566,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.9"
+		verPill.Text = "v3.3.11"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -7604,6 +7641,7 @@ end))
 		avoid = {},
 		balloons = {},
 		blooms = {},
+		lobs = {},
 		bubbles = {},
 		clouds = {},
 		cococrab = {},
@@ -7982,6 +8020,8 @@ end))
 			tracked.avoid[n] = 22
 		elseif L == "PetalPart" and (cfg.autofarm.farmblooms or cfg.autofarm.farmpetals or cfg.autoquest.blooms) then
 			tracked.petals[n] = true
+		elseif L == "Ball" and cfg.autofarm.farmlobs then
+			tracked.lobs[n] = true
 		end
 	end))
 
@@ -8015,6 +8055,8 @@ end))
 			tracked.precise[n] = nil
 		elseif H == "DustBunnyInstance" then
 			tracked.fuzzbombs[n] = nil
+		elseif H == "Ball" then
+			tracked.lobs[n] = nil
 		elseif H == "Guiding Star" then
 			tracked.guiding[n] = nil
 		elseif H == "Grenade" then
@@ -54177,6 +54219,121 @@ do
 		end
 		return false
 	end
+	local lobSystem = {}
+	state.lobs = lobSystem
+	lobSystem.normalIdMap = {
+		["1471881961"] = "Buzz Bomb",
+		["1471882277"] = "Blue Bomb",
+		["1839454544"] = "Blue Bomb",
+		["1471882621"] = "Red Bomb",
+		["1442859163"] = "Red Boost",
+		["1629649299"] = "Focus",
+		["1671281844"] = "Focus",
+		["1472135114"] = "Honey Gift",
+		["1952683491"] = "Honey Gift",
+		["2028574353"] = "Honey Gift",
+		["1442700745"] = "Rage",
+		["4519549299"] = "Inferno",
+		["2000457501"] = "Inspire",
+		["1472425802"] = "Inspire",
+		["6087969886"] = "Snowflake",
+	}
+	lobSystem.specialIdMap = {
+		["1442863423"] = "Blue Boost",
+		["1629547638"] = "Token Link",
+		["65867881"]   = "Haste",
+		["1472256444"] = "Baby Love",
+		["253828517"]  = "Melody",
+		["177997841"]  = "Melody",
+		["8083436978"] = "Inflate Balloon",
+		["8083943936"] = "Surprise Party",
+		["4889322534"] = "Fuzz Bombs",
+		["4889470194"] = "Pollen Haze",
+		["8173559749"] = "Target Practice",
+		["4528208186"] = "Flame Fuel",
+		["4528414666"] = "Summon Frog",
+		["4519523935"] = "Triangulate",
+		["2499540966"] = "Pollen Mark",
+		["2499514197"] = "Honey Mark",
+		["4528379338"] = "Mark Surge",
+		["1874564120"] = "Festive Gift",
+		["3582519526"] = "Tornado",
+	}
+
+	function lobSystem:Classify(ball)
+		if not ball or not ball.Parent then return "special", "Other Copy / Special Lob" end
+		local decal = ball:FindFirstChild("FrontDecal") or ball:FindFirstChild("BackDecal")
+		local id = decal and string.match(tostring(decal.Texture or ""), "%d+")
+		local col = ball:IsA("BasePart") and ball.Color or nil
+		-- Distinguish shared Bomb / Bomb+ icons by Ball tint (Blue vs Red vs Buzz)
+		if id == "1442725244" or id == "1442764904" then
+			local isPlus = (id == "1442764904")
+			if col and col.B > col.R + 0.15 then
+				return "normal", isPlus and "Blue Bomb+" or "Blue Bomb"
+			elseif col and col.R > col.B + 0.15 and col.G < 0.45 then
+				return "normal", "Red Bomb"
+			else
+				return "normal", isPlus and "Buzz Bomb+" or "Buzz Bomb"
+			end
+		end
+		-- Distinguish White Boost vs Blue Boost if Boost icon is white-tinted
+		if id == "1442863423" and col and col.R > 0.8 and col.G > 0.8 and col.B > 0.8 then
+			return "normal", "White Boost"
+		end
+		if id and self.normalIdMap[id] then
+			return "normal", self.normalIdMap[id]
+		end
+		if id and self.specialIdMap[id] then
+			return "special", self.specialIdMap[id]
+		end
+		return "special", "Other Copy / Special Lob"
+	end
+
+	function lobSystem:IsAllowed(ball)
+		local cat, name = self:Classify(ball)
+		if cat == "normal" then
+			local tbl = cfg and cfg.autofarm and cfg.autofarm.normallobs
+			return type(tbl) ~= "table" or tbl[name] == true
+		else
+			local tbl = cfg and cfg.autofarm and cfg.autofarm.speciallobs
+			return type(tbl) ~= "table" or tbl[name] == true
+		end
+	end
+
+	function lobSystem:Step(options)
+		if not (cfg and cfg.autofarm and cfg.autofarm.farmlobs) then return false end
+		if not currentField or (options and options.loot) then return false end
+		local root = getRootPart()
+		local hum = getHumanoid()
+		if not root or not hum then return false end
+
+		local bestBall, bestName, bestDist
+		for ball in pairs(tracked.lobs) do
+			if not ball or not ball.Parent or not ball:IsA("BasePart") then
+				tracked.lobs[ball] = nil
+			else
+				local pos = ball.Position
+				if math.abs(pos.Y - root.Position.Y) < 35 and getFieldAt(pos) == currentField and self:IsAllowed(ball) then
+					local point = Vector3.new(pos.X, root.Position.Y, pos.Z)
+					if (not options or not options.avoid or not isPathClear(point, options.avoid)) then
+						local d = (point - root.Position).Magnitude
+						if not bestDist or d < bestDist then
+							local _, lName = self:Classify(ball)
+							bestBall, bestName, bestDist = ball, lName, d
+						end
+					end
+				end
+			end
+		end
+
+		if not bestBall then return false end
+		local goal = Vector3.new(bestBall.Position.X, root.Position.Y, bestBall.Position.Z)
+		state.rbcCombat.intent = "Lob (" .. tostring(bestName) .. ")"
+		state.rbcCombat.intentTime = os.clock()
+		hum:MoveTo(goal)
+		if options and options.rbc then state.rbcCombat:DrawPath(root.Position, goal) end
+		return true
+	end
 end
 
 		farmStep = function(options)
@@ -54192,6 +54349,7 @@ end
 			if state.rbcCombat:Retreat(options) then return end
 			options.smileyprep = state.smiley:Find(options)
 			if options.smileyprep and state.smiley:Step(options, options.smileyprep) then return end
+			if state.lobs and state.lobs:Step(options) then return end
 			if options.rbc then
 				if state.rbcCombat:Step(options) then return end
 			elseif state.rbcCombat.driving or state.rbcCombat.visuals then
@@ -71881,7 +72039,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.9"
+	local SCRIPT_VERSION = "v3.3.11"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71995,7 +72153,24 @@ do
 	if type(cfg.antilag) ~= "table" then cfg.antilag = {} end
 	if type(cfg.beesmas) ~= "table" then cfg.beesmas = {} end
 	if type(cfg.beesmas.snowflakeAt) ~= "number" then cfg.beesmas.snowflakeAt = 95 end
-	cfg.vars.configVersion = "v3.3.9"
+	if type(cfg.autofarm) ~= "table" then cfg.autofarm = {} end
+	if type(cfg.autofarm.normallobs) ~= "table" then
+		cfg.autofarm.normallobs = {
+			["Buzz Bomb"] = true, ["Buzz Bomb+"] = true, ["Blue Bomb"] = true, ["Blue Bomb+"] = true,
+			["Red Bomb"] = true, ["White Boost"] = true, ["Red Boost"] = true, Focus = true,
+			["Honey Gift"] = true, Rage = true, Inferno = true, Inspire = true, Snowflake = true,
+		}
+	end
+	if type(cfg.autofarm.speciallobs) ~= "table" then
+		cfg.autofarm.speciallobs = {
+			["Blue Boost"] = true, ["Token Link"] = true, Haste = true, ["Baby Love"] = true,
+			Melody = true, ["Inflate Balloon"] = true, ["Surprise Party"] = true, ["Fuzz Bombs"] = true,
+			["Pollen Haze"] = true, ["Target Practice"] = true, ["Flame Fuel"] = true, ["Summon Frog"] = true,
+			Triangulate = true, ["Pollen Mark"] = true, ["Honey Mark"] = true, ["Mark Surge"] = true,
+			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
+		}
+	end
+	cfg.vars.configVersion = "v3.3.11"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
@@ -72404,6 +72579,32 @@ do
 				end, "autofarm", "farmfireflies")
 
 				controls["Farm Fuzz Bombs"] = farmFolder.AddSwitch("Farm Fuzz Bombs", nil, "autofarm", "farmfuzzbombs")
+				controls["Farm Lobs"] = farmFolder.AddSwitch("Farm Lobs", function(enabled)
+					if enabled then
+						local pFolder = workspace:FindFirstChild("Particles")
+						if pFolder then
+							for _, child in ipairs(pFolder:GetChildren()) do
+								if child.Name == "Ball" then
+									tracked.lobs[child] = true
+								end
+							end
+						end
+					else
+						table.clear(tracked.lobs)
+					end
+				end, "autofarm", "farmlobs")
+				farmFolder.AddDropdown("Normal Lobs", {
+					"Buzz Bomb", "Buzz Bomb+", "Blue Bomb", "Blue Bomb+",
+					"Red Bomb", "White Boost", "Red Boost", "Focus",
+					"Honey Gift", "Rage", "Inferno", "Inspire", "Snowflake",
+				}, nil, nil, "autofarm", "normallobs", { Multiple = true })
+				farmFolder.AddDropdown("Special Lobs (Copy)", {
+					"Blue Boost", "Token Link", "Haste", "Baby Love",
+					"Melody", "Inflate Balloon", "Surprise Party", "Fuzz Bombs",
+					"Pollen Haze", "Target Practice", "Flame Fuel", "Summon Frog",
+					"Triangulate", "Pollen Mark", "Honey Mark", "Mark Surge",
+					"Festive Gift", "Tornado", "Other Copy / Special Lob",
+				}, nil, nil, "autofarm", "speciallobs", { Multiple = true })
 
 				farmFolder.AddSwitch("Farm Leaves", function(n)
 					watchFlowers(n)
@@ -75294,6 +75495,9 @@ Are you sure you want to enable it?]])
 						Gust = true,
 						TornadoInstance = true,
 						PetalPart = true,
+						Ball = true,
+						LobSparkles = true,
+						ShadowDisc = true,
 					}
 
 					-- 1. Hide Tokens (keeps Part & FrontDecal.Texture intact for token farming; strips emitters & hides visually)
