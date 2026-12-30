@@ -3261,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.13"
+	peekHeader.Text = "A U R E L I A  •  v3.3.15"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3425,7 +3425,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.13"
+		verBadge.Text = "v3.3.15"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5566,7 +5566,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.13"
+		verPill.Text = "v3.3.15"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -54338,15 +54338,30 @@ do
 			end
 		end
 
+		local function isBallCollectedVisual(ball)
+			if ball.Transparency > 0.1 then return true end
+			local sx = ball.Size.X
+			if sx < 0.8 or sx > 1.8 then return true end
+			if not (cfg and cfg.antilag and cfg.antilag.particles) then
+				local decal = ball:FindFirstChild("FrontDecal") or ball:FindFirstChild("BackDecal")
+				if decal and decal.Transparency > 0.1 then return true end
+			end
+			return false
+		end
+
 		local function isValidBall(ball)
 			if not ball or not ball.Parent or not ball:IsA("BasePart") then return false, nil end
 			if self.ignored[ball] and now < self.ignored[ball] then return false, nil end
+			if isBallCollectedVisual(ball) then
+				self.ignored[ball] = now + 6.0
+				return false, nil
+			end
 			local pos = ball.Position
 			local relY = pos.Y - rootPos.Y
-			-- Skip Lobs still launching upward or too high; only catch when falling/about to land or already low
-			if relY < -6 or relY > 14 then return false, nil end
+			-- Skip Lobs still launching high upward; start heading early when falling (<= 26 studs) or low (<= 10 studs)
+			if relY < -6 or relY > 26 then return false, nil end
 			local isFalling = (self.falling[ball] == true)
-			if not isFalling and relY > 5.5 then return false, nil end
+			if not isFalling and relY > 10 then return false, nil end
 			if getFieldAt(pos) ~= currentField then return false, nil end
 			if not self:IsAllowed(ball) then return false, nil end
 			local point = Vector3.new(pos.X, rootPos.Y, pos.Z)
@@ -54359,11 +54374,12 @@ do
 		if self.activeBall then
 			local okCur, curDist = isValidBall(self.activeBall)
 			if okCur and now < (self.activeDeadline or 0) then
-				if curDist <= 3.5 then
+				local curRelY = self.activeBall.Position.Y - rootPos.Y
+				if curDist <= 4.5 and curRelY <= 4.5 then
 					self.atSpotSince = self.atSpotSince or now
-					if now - self.atSpotSince >= 0.35 then
-						-- Already touched/stood on it and it didn't despawn; skip briefly to avoid stalling
-						self.ignored[self.activeBall] = now + 2.5
+					if now - self.atSpotSince >= 0.06 then
+						-- Touched & collected on the ground; immediately move on without waiting for fade-out effect
+						self.ignored[self.activeBall] = now + 6.0
 						self.activeBall = nil
 						self.atSpotSince = nil
 					end
@@ -54375,7 +54391,7 @@ do
 				end
 			else
 				if self.activeBall and okCur then
-					self.ignored[self.activeBall] = now + 2.5
+					self.ignored[self.activeBall] = now + 3.0
 				end
 				self.activeBall = nil
 				self.atSpotSince = nil
@@ -54399,7 +54415,7 @@ do
 			local _, lName = self:Classify(bestBall)
 			self.activeBall = bestBall
 			self.activeName = lName
-			self.activeDeadline = now + 2.5
+			self.activeDeadline = now + 3.2
 			self.atSpotSince = nil
 			self.lastMoveGoal = nil
 			chosenBall, chosenName, chosenDist = bestBall, lName, bestDist
@@ -72125,7 +72141,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.13"
+	local SCRIPT_VERSION = "v3.3.15"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72256,7 +72272,7 @@ do
 			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
 		}
 	end
-	cfg.vars.configVersion = "v3.3.13"
+	cfg.vars.configVersion = "v3.3.15"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
