@@ -3261,7 +3261,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.11"
+	peekHeader.Text = "A U R E L I A  •  v3.3.13"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3425,7 +3425,7 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.11"
+		verBadge.Text = "v3.3.13"
 		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
@@ -5566,7 +5566,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.11"
+		verPill.Text = "v3.3.13"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -54219,7 +54219,11 @@ do
 		end
 		return false
 	end
-	local lobSystem = {}
+	local lobSystem = {
+		ignored = setmetatable({}, { __mode = "k" }),
+		lastY = setmetatable({}, { __mode = "k" }),
+		falling = setmetatable({}, { __mode = "k" }),
+	}
 	state.lobs = lobSystem
 	lobSystem.normalIdMap = {
 		["1471881961"] = "Buzz Bomb",
@@ -54301,37 +54305,119 @@ do
 	end
 
 	function lobSystem:Step(options)
-		if not (cfg and cfg.autofarm and cfg.autofarm.farmlobs) then return false end
-		if not currentField or (options and options.loot) then return false end
+		if not (cfg and cfg.autofarm and cfg.autofarm.farmlobs) then
+			self.activeBall = nil
+			return false
+		end
+		if not currentField or (options and options.loot) then
+			self.activeBall = nil
+			return false
+		end
 		local root = getRootPart()
 		local hum = getHumanoid()
 		if not root or not hum then return false end
 
-		local bestBall, bestName, bestDist
+		local now = os.clock()
+		local rootPos = root.Position
+
+		-- Update vertical motion (rising vs falling) for every tracked Ball
 		for ball in pairs(tracked.lobs) do
 			if not ball or not ball.Parent or not ball:IsA("BasePart") then
 				tracked.lobs[ball] = nil
 			else
-				local pos = ball.Position
-				if math.abs(pos.Y - root.Position.Y) < 35 and getFieldAt(pos) == currentField and self:IsAllowed(ball) then
-					local point = Vector3.new(pos.X, root.Position.Y, pos.Z)
-					if (not options or not options.avoid or not isPathClear(point, options.avoid)) then
-						local d = (point - root.Position).Magnitude
-						if not bestDist or d < bestDist then
-							local _, lName = self:Classify(ball)
-							bestBall, bestName, bestDist = ball, lName, d
-						end
+				local curY = ball.Position.Y
+				local prevY = self.lastY[ball]
+				if prevY ~= nil then
+					if curY < prevY - 0.03 then
+						self.falling[ball] = true
+					elseif curY > prevY + 0.08 then
+						self.falling[ball] = false
 					end
+				end
+				self.lastY[ball] = curY
+			end
+		end
+
+		local function isValidBall(ball)
+			if not ball or not ball.Parent or not ball:IsA("BasePart") then return false, nil end
+			if self.ignored[ball] and now < self.ignored[ball] then return false, nil end
+			local pos = ball.Position
+			local relY = pos.Y - rootPos.Y
+			-- Skip Lobs still launching upward or too high; only catch when falling/about to land or already low
+			if relY < -6 or relY > 14 then return false, nil end
+			local isFalling = (self.falling[ball] == true)
+			if not isFalling and relY > 5.5 then return false, nil end
+			if getFieldAt(pos) ~= currentField then return false, nil end
+			if not self:IsAllowed(ball) then return false, nil end
+			local point = Vector3.new(pos.X, rootPos.Y, pos.Z)
+			if options and options.avoid and isPathClear(point, options.avoid) then return false, nil end
+			return true, (point - rootPos).Magnitude
+		end
+
+		-- Check if currently committed Lob is still valid and not timed out
+		local chosenBall, chosenName, chosenDist
+		if self.activeBall then
+			local okCur, curDist = isValidBall(self.activeBall)
+			if okCur and now < (self.activeDeadline or 0) then
+				if curDist <= 3.5 then
+					self.atSpotSince = self.atSpotSince or now
+					if now - self.atSpotSince >= 0.35 then
+						-- Already touched/stood on it and it didn't despawn; skip briefly to avoid stalling
+						self.ignored[self.activeBall] = now + 2.5
+						self.activeBall = nil
+						self.atSpotSince = nil
+					end
+				else
+					self.atSpotSince = nil
+				end
+				if self.activeBall then
+					chosenBall, chosenName, chosenDist = self.activeBall, self.activeName, curDist
+				end
+			else
+				if self.activeBall and okCur then
+					self.ignored[self.activeBall] = now + 2.5
+				end
+				self.activeBall = nil
+				self.atSpotSince = nil
+			end
+		end
+
+		-- Find nearest valid Lob (only preempt committed target if much closer to prevent back-and-forth oscillation)
+		local bestBall, bestDist
+		for ball in pairs(tracked.lobs) do
+			if not ball or not ball.Parent then
+				tracked.lobs[ball] = nil
+			else
+				local okB, d = isValidBall(ball)
+				if okB and (not bestDist or d < bestDist) then
+					bestBall, bestDist = ball, d
 				end
 			end
 		end
 
-		if not bestBall then return false end
-		local goal = Vector3.new(bestBall.Position.X, root.Position.Y, bestBall.Position.Z)
-		state.rbcCombat.intent = "Lob (" .. tostring(bestName) .. ")"
-		state.rbcCombat.intentTime = os.clock()
-		hum:MoveTo(goal)
-		if options and options.rbc then state.rbcCombat:DrawPath(root.Position, goal) end
+		if bestBall and (not chosenBall or (bestBall ~= chosenBall and bestDist < 6 and chosenDist and bestDist + 8 < chosenDist)) then
+			local _, lName = self:Classify(bestBall)
+			self.activeBall = bestBall
+			self.activeName = lName
+			self.activeDeadline = now + 2.5
+			self.atSpotSince = nil
+			self.lastMoveGoal = nil
+			chosenBall, chosenName, chosenDist = bestBall, lName, bestDist
+		end
+
+		if not chosenBall then return false end
+
+		local goal = Vector3.new(chosenBall.Position.X, rootPos.Y, chosenBall.Position.Z)
+		state.rbcCombat.intent = "Lob (" .. tostring(chosenName) .. ")"
+		state.rbcCombat.intentTime = now
+
+		-- Smooth MoveTo throttle so humanoid walks straight at full speed without micro-stutter
+		if not self.lastMoveGoal or (goal - self.lastMoveGoal).Magnitude > 1.5 or (now - (self.lastMoveTime or 0)) > 0.18 then
+			self.lastMoveGoal = goal
+			self.lastMoveTime = now
+			hum:MoveTo(goal)
+			if options and options.rbc then state.rbcCombat:DrawPath(rootPos, goal) end
+		end
 		return true
 	end
 end
@@ -72039,7 +72125,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.11"
+	local SCRIPT_VERSION = "v3.3.13"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -72170,7 +72256,7 @@ do
 			["Festive Gift"] = true, Tornado = true, ["Other Copy / Special Lob"] = true,
 		}
 	end
-	cfg.vars.configVersion = "v3.3.11"
+	cfg.vars.configVersion = "v3.3.13"
 	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
 	state.modeGate = true
 	state.stop = true
