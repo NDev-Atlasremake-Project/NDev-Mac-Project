@@ -3184,7 +3184,7 @@ end))
 	peekHeader.TextSize = 12
 	peekHeader.TextColor3 = Color3.fromRGB(240, 248, 255)
 	peekHeader.TextXAlignment = Enum.TextXAlignment.Left
-	peekHeader.Text = "A U R E L I A  •  v3.3.3"
+	peekHeader.Text = "A U R E L I A  •  v3.3.5"
 	peekHeader.ZIndex = 122
 	peekHeader.Parent = peekView
 
@@ -3229,6 +3229,11 @@ end))
 	local peekStatsCorner = Instance.new("UICorner"); peekStatsCorner.CornerRadius = UDim.new(0, 8); peekStatsCorner.Parent = peekStats
 
 	function di:Refresh()
+		if state.modeGate then
+			island.Visible = false
+			ImageLabel.Visible = false
+			return
+		end
 		local running = not state.stop and cfg and cfg.autofarm and cfg.autofarm.enabled
 		local dotColor = state.stop and Color3.fromRGB(244, 63, 94) or (running and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(148, 163, 184))
 		pillDot.BackgroundColor3 = dotColor
@@ -3245,6 +3250,12 @@ end))
 	end
 
 	function di:SetState(mode)
+		if state.modeGate then
+			island.Visible = false
+			ImageLabel.Visible = false
+			diBackdrop.Visible = false
+			return
+		end
 		self.mode = mode
 		local ti = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		local tiFast = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -3309,11 +3320,16 @@ end))
 		local clone = uiParts.bar:Clone()
 		local indicator = clone.Indicator
 		clone.Title.Text = "A U R E L I A"
+		if not isDesktop then
+			clone.Title.Position = UDim2.new(0, 40, 0, 0)
+			clone.Title.Size = UDim2.new(0, 100, 0, 48)
+			clone.Title.TextSize = 11.5
+		end
 		clone.Parent = ImageLabel
 
 		local headerLogo = Instance.new("TextLabel")
 		headerLogo.Size = UDim2.fromOffset(24, 24)
-		headerLogo.Position = UDim2.new(0, 14, 0.5, -12)
+		headerLogo.Position = UDim2.new(0, isDesktop and 14 or 10, 0.5, -12)
 		headerLogo.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		headerLogo.BorderSizePixel = 0
 		headerLogo.Font = Enum.Font.GothamBold
@@ -3332,7 +3348,8 @@ end))
 		verBadge.Font = Enum.Font.Code
 		verBadge.TextSize = 10.5
 		verBadge.TextColor3 = Color3.fromRGB(214, 178, 110)
-		verBadge.Text = "v3.3.3"
+		verBadge.Text = "v3.3.5"
+		verBadge.Visible = isDesktop
 		verBadge:SetAttribute("AtlasPreserveBeeColors", true)
 		verBadge.Parent = clone
 		local vbc = Instance.new("UICorner"); vbc.CornerRadius = UDim.new(1, 0); vbc.Parent = verBadge
@@ -3340,23 +3357,37 @@ end))
 
 		local hdrModeBtn = Instance.new("TextButton")
 		hdrModeBtn.Name = "HeaderModeBtn"
-		hdrModeBtn.Size = UDim2.fromOffset(106, 26)
-		hdrModeBtn.Position = UDim2.new(1, -418, 0.5, -13)
+		hdrModeBtn.Size = UDim2.fromOffset(isDesktop and 106 or 98, 26)
+		hdrModeBtn.Position = UDim2.new(1, isDesktop and -418 or -214, 0.5, -13)
 		hdrModeBtn.BackgroundColor3 = Color3.fromRGB(20, 19, 22)
 		hdrModeBtn.TextColor3 = Color3.fromRGB(232, 207, 160)
 		hdrModeBtn.Font = Enum.Font.GothamSemibold
-		hdrModeBtn.TextSize = 11
-		hdrModeBtn.Text = "Mode: Nub  ▾"
+		hdrModeBtn.TextSize = isDesktop and 11 or 10.5
+		hdrModeBtn.TextXAlignment = Enum.TextXAlignment.Left
+		hdrModeBtn.Text = "   Mode: Nub"
 		hdrModeBtn.AutoButtonColor = false
 		hdrModeBtn.ZIndex = 20
 		hdrModeBtn:SetAttribute("AtlasPreserveBeeColors", true)
 		hdrModeBtn.Parent = clone
 		local hmdc = Instance.new("UICorner"); hmdc.CornerRadius = UDim.new(1, 0); hmdc.Parent = hdrModeBtn
 		local hmds = Instance.new("UIStroke"); hmds.Color = Color3.fromRGB(214, 178, 110); hmds.Thickness = 1; hmds.Transparency = 0.65; hmds.Parent = hdrModeBtn
+		local hdrModeChevron = Instance.new("TextLabel")
+		hdrModeChevron.Name = "Chevron"
+		hdrModeChevron.BackgroundTransparency = 1
+		hdrModeChevron.Font = Enum.Font.GothamBold
+		hdrModeChevron.Text = "‹"
+		hdrModeChevron.TextSize = 14
+		hdrModeChevron.TextColor3 = Color3.fromRGB(214, 178, 110)
+		hdrModeChevron.Rotation = -90
+		hdrModeChevron.Position = UDim2.new(1, -21, 0.5, -8)
+		hdrModeChevron.Size = UDim2.fromOffset(14, 16)
+		hdrModeChevron.ZIndex = 21
+		hdrModeChevron:SetAttribute("AtlasPreserveBeeColors", true)
+		hdrModeChevron.Parent = hdrModeBtn
 
 		local hdrModeMenu = Instance.new("Frame")
 		hdrModeMenu.Name = "HeaderModeMenu"
-		hdrModeMenu.Position = UDim2.new(1, -418, 0, 44)
+		hdrModeMenu.Position = UDim2.new(1, isDesktop and -418 or -214, 0, 44)
 		hdrModeMenu.Size = UDim2.fromOffset(146, 100)
 		hdrModeMenu.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
 		hdrModeMenu.BorderSizePixel = 0
@@ -3396,6 +3427,7 @@ end))
 			end)
 			b.MouseButton1Click:Connect(function()
 				hdrModeMenu.Visible = false
+				hdrModeChevron.Rotation = -90
 				if ui.ApplyAppMode then
 					ui.ApplyAppMode(modeKey, true)
 				end
@@ -3421,7 +3453,7 @@ end))
 
 		local function refreshAutoLoadBtn()
 			local on = cfg and cfg.vars and cfg.vars.autoloadmode == true
-			autoLoadMenuBtn.Text = on and "Auto Load: ON  ✓" or "Auto Load: OFF"
+			autoLoadMenuBtn.Text = on and "Auto Load: ON" or "Auto Load: OFF"
 			autoLoadMenuBtn.TextColor3 = on and Color3.fromRGB(238, 214, 168) or Color3.fromRGB(152, 148, 140)
 			autoLoadMenuBtn.BackgroundColor3 = on and Color3.fromRGB(44, 36, 22) or Color3.fromRGB(18, 18, 24)
 		end
@@ -3438,20 +3470,22 @@ end))
 		hdrModeBtn.MouseButton1Click:Connect(function()
 			refreshAutoLoadBtn()
 			hdrModeMenu.Visible = not hdrModeMenu.Visible
+			hdrModeChevron.Rotation = hdrModeMenu.Visible and 90 or -90
 		end)
 
 		ui._hdrModeBtn = hdrModeBtn
 		ui._hdrModeStroke = hmds
+		ui._hdrModeChevron = hdrModeChevron
 		ui._hdrModeMenu = hdrModeMenu
 
 		local hdrLiveBtn = Instance.new("TextButton")
-		hdrLiveBtn.Size = UDim2.fromOffset(66, 26)
-		hdrLiveBtn.Position = UDim2.new(1, -158, 0.5, -13)
+		hdrLiveBtn.Size = UDim2.fromOffset(isDesktop and 66 or 46, 26)
+		hdrLiveBtn.Position = UDim2.new(1, isDesktop and -158 or -110, 0.5, -13)
 		hdrLiveBtn.BackgroundColor3 = Color3.fromRGB(20, 19, 22)
 		hdrLiveBtn.TextColor3 = Color3.fromRGB(232, 207, 160)
 		hdrLiveBtn.Font = Enum.Font.GothamMedium
-		hdrLiveBtn.TextSize = 11
-		hdrLiveBtn.Text = "Live Pill"
+		hdrLiveBtn.TextSize = isDesktop and 11 or 10.5
+		hdrLiveBtn.Text = isDesktop and "Live Pill" or "Live"
 		hdrLiveBtn:SetAttribute("AtlasPreserveBeeColors", true)
 		hdrLiveBtn.Parent = clone
 		local hlc = Instance.new("UICorner"); hlc.CornerRadius = UDim.new(1, 0); hlc.Parent = hdrLiveBtn
@@ -3459,14 +3493,14 @@ end))
 		hdrLiveBtn.MouseButton1Click:Connect(function() di:SetState("peek") end)
 
 		local hdrMinBtn = Instance.new("TextButton")
-		hdrMinBtn.Size = UDim2.fromOffset(74, 26)
-		hdrMinBtn.Position = UDim2.new(1, -84, 0.5, -13)
+		hdrMinBtn.Size = UDim2.fromOffset(isDesktop and 74 or 52, 26)
+		hdrMinBtn.Position = UDim2.new(1, isDesktop and -84 or -58, 0.5, -13)
 		hdrMinBtn.BackgroundColor3 = Color3.fromRGB(20, 19, 22)
 		hdrMinBtn.BackgroundTransparency = 0
 		hdrMinBtn.TextColor3 = Color3.fromRGB(165, 160, 152)
 		hdrMinBtn.Font = Enum.Font.GothamMedium
-		hdrMinBtn.TextSize = 11
-		hdrMinBtn.Text = "Minimize"
+		hdrMinBtn.TextSize = isDesktop and 11 or 10.5
+		hdrMinBtn.Text = isDesktop and "Minimize" or "Hide"
 		hdrMinBtn:SetAttribute("AtlasPreserveBeeColors", true)
 		hdrMinBtn.Parent = clone
 		local hmc = Instance.new("UICorner"); hmc.CornerRadius = UDim.new(1, 0); hmc.Parent = hdrMinBtn
@@ -3597,7 +3631,7 @@ end))
 	Frame10.BackgroundTransparency = 0
 	Frame10.BorderSizePixel = 0
 	Frame10.Position = UDim2.new(1, -304, 0, 11)
-	Frame10.Size = UDim2.fromOffset(138, 26)
+	Frame10.Size = UDim2.fromOffset(isDesktop and 138 or 84, 26)
 	Frame10.ZIndex = 12
 	Frame10:SetAttribute("AtlasPreserveBeeColors", true)
 	Frame10.Parent = ImageLabel
@@ -5012,32 +5046,30 @@ end))
 			end
 
 			folderApi.Refresh = function()
-				if v79 then
-					for k in pairs(dropdowns) do
-						k.Toggle(false)
-					end
+				for k in pairs(dropdowns) do
+					k.Toggle(false)
+				end
 
-					local measuredHeight = 37
+				local measuredHeight = 37
 
-					for _, child in ipairs(box:GetChildren()) do
-						if child.ClassName ~= "UIPadding" then
-							if child.ClassName ~= "UIListLayout" then
-								if child.ClassName ~= "UICorner" then
-									if child:IsA("GuiObject") and child.Visible then
-										if child.Name ~= "Dropdown" then
-											measuredHeight += child.Size.Y.Offset + 4
-										else
-											measuredHeight += 24
-										end
+				for _, child in ipairs(box:GetChildren()) do
+					if child.ClassName ~= "UIPadding" then
+						if child.ClassName ~= "UIListLayout" then
+							if child.ClassName ~= "UICorner" then
+								if child:IsA("GuiObject") and child.Visible then
+									if child.Name ~= "Dropdown" then
+										measuredHeight += child.Size.Y.Offset + 4
+									else
+										measuredHeight += 24
 									end
 								end
 							end
 						end
 					end
-
-					v79 = measuredHeight
-					TweenService:Create(clone4, TweenInfo.new(0, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = v76 and UDim2.new(1, 0, 0, measuredHeight) or UDim2.new(1,0,0,23) }):Play()
 				end
+
+				v79 = measuredHeight
+				TweenService:Create(clone4, TweenInfo.new(0, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = v76 and UDim2.new(1, 0, 0, measuredHeight) or UDim2.new(1, 0, 0, 26) }):Play()
 			end
 
 			folderApi.IsVisible = function()
@@ -5244,6 +5276,21 @@ end))
 		if old then old:Destroy() end
 	end
 
+	local function restoreDefaultWalkSpeed()
+		pcall(function()
+			local hum = getHumanoid()
+			if not hum then return end
+			local modifiers = gameApi and gameApi:Cache({ "ModifierCaches", "Value" })
+			local baseSpeed = modifiers and modifiers.PlayerMovespeed and modifiers.PlayerMovespeed._
+			if type(baseSpeed) == "number" and baseSpeed > 0 then
+				hum.WalkSpeed = baseSpeed
+			elseif hum.WalkSpeed > 32 then
+				hum.WalkSpeed = 16
+			end
+		end)
+	end
+	ui._restoreDefaultWalkSpeed = restoreDefaultWalkSpeed
+
 	ui.ApplyAppMode = function(modeName, notifyUser)
 		modeName = (modeName == "Pro") and "Pro" or "Nub"
 		state.appMode = modeName
@@ -5254,15 +5301,17 @@ end))
 		if ui._refreshAutoLoadBtn then pcall(ui._refreshAutoLoadBtn) end
 
 		if ui._hdrModeBtn then
-			ui._hdrModeBtn.Text = "Mode: " .. modeName .. "  ▾"
+			ui._hdrModeBtn.Text = "   Mode: " .. modeName
 			if modeName == "Pro" then
 				ui._hdrModeBtn.BackgroundColor3 = Color3.fromRGB(54, 43, 24)
 				ui._hdrModeBtn.TextColor3 = Color3.fromRGB(245, 227, 190)
 				if ui._hdrModeStroke then ui._hdrModeStroke.Transparency = 0.35 end
+				if ui._hdrModeChevron then ui._hdrModeChevron.TextColor3 = Color3.fromRGB(245, 227, 190) end
 			else
 				ui._hdrModeBtn.BackgroundColor3 = Color3.fromRGB(20, 19, 22)
 				ui._hdrModeBtn.TextColor3 = Color3.fromRGB(210, 204, 194)
 				if ui._hdrModeStroke then ui._hdrModeStroke.Transparency = 0.72 end
+				if ui._hdrModeChevron then ui._hdrModeChevron.TextColor3 = Color3.fromRGB(214, 178, 110) end
 			end
 		end
 
@@ -5270,24 +5319,41 @@ end))
 		local isPro = (modeName == "Pro")
 
 		if not isPro then
-			-- Nub Mode: lock movement to normal Walk, disable Walk Speed, and lock Honey Mask, Tunnel Bear, Coconut Crab
-			if cfg and cfg.vars and cfg.vars.movement ~= "Walk" then
-				cfg.vars.movement = "Walk"
-				if t.movementDropdown and t.movementDropdown.Set then
-					pcall(t.movementDropdown.Set, "Walk")
-				end
+			-- Nub Mode: lock movement to normal Walk, disable & restore Walk Speed, and lock Honey Mask, Tunnel Bear, Coconut Crab
+			if t.movementDropdown and t.movementDropdown.Toggle then
+				pcall(t.movementDropdown.Toggle, false)
 			end
+			local wasTween = cfg and cfg.vars and cfg.vars.movement ~= "Walk"
+			if t.movementDropdown and t.movementDropdown.Set then
+				pcall(t.movementDropdown.Set, "Walk")
+			elseif cfg and cfg.vars then
+				cfg.vars.movement = "Walk"
+			end
+			if wasTween then
+				pcall(stopMovement)
+			end
+
+			pcall(function() threads:Cancel("walkspeed") end)
+			if t.walkSpeedSwitch and t.walkSpeedSwitch.Set then
+				pcall(t.walkSpeedSwitch.Set, false)
+			elseif cfg and cfg.vars then
+				cfg.vars.walkspeedenabled = false
+			end
+			if t.dynamicWalkSpeedSwitch and t.dynamicWalkSpeedSwitch.Set then
+				pcall(t.dynamicWalkSpeedSwitch.Set, false)
+			elseif cfg and cfg.vars then
+				cfg.vars.walkdynamic = false
+			end
+			restoreDefaultWalkSpeed()
+
 			if t.movementDropdown and t.movementDropdown.Frame then
 				ui.ApplyLockOverlay(t.movementDropdown.Frame, true)
 			end
 			if t.tweenSlider and t.tweenSlider.Frame then
-				ui.ApplyLockOverlay(t.tweenSlider.Frame, true)
+				ui.RemoveLockOverlay(t.tweenSlider.Frame)
 			end
-			if cfg and cfg.vars then cfg.vars.walkspeedenabled = false end
-			pcall(function() threads:Cancel("walkspeed") end)
-			if t.walkSpeedSwitch then
-				if t.walkSpeedSwitch.Set then pcall(t.walkSpeedSwitch.Set, false) end
-				if t.walkSpeedSwitch.Frame then ui.ApplyLockOverlay(t.walkSpeedSwitch.Frame, true) end
+			if t.walkSpeedSwitch and t.walkSpeedSwitch.Frame then
+				ui.ApplyLockOverlay(t.walkSpeedSwitch.Frame, true)
 			end
 			if t.dynamicWalkSpeedSwitch and t.dynamicWalkSpeedSwitch.Frame then
 				ui.ApplyLockOverlay(t.dynamicWalkSpeedSwitch.Frame, true)
@@ -5296,8 +5362,12 @@ end))
 				ui.ApplyLockOverlay(t.walkSpeedSlider.Frame, true)
 			end
 			if t.walkSpeedMultiplierSlider and t.walkSpeedMultiplierSlider.Frame then
-				ui.ApplyLockOverlay(t.walkSpeedMultiplierSlider.Frame, true)
+				ui.RemoveLockOverlay(t.walkSpeedMultiplierSlider.Frame)
 			end
+			if t.movementFolder and t.movementFolder.Refresh then
+				pcall(t.movementFolder.Refresh)
+			end
+
 			if cfg and cfg.convert then cfg.convert.autoHoneyMask = false end
 			if t.honeyMask then
 				if t.honeyMask.Set then pcall(t.honeyMask.Set, false) end
@@ -5322,6 +5392,7 @@ end))
 			if t.dynamicWalkSpeedSwitch and t.dynamicWalkSpeedSwitch.Frame then ui.RemoveLockOverlay(t.dynamicWalkSpeedSwitch.Frame) end
 			if t.walkSpeedSlider and t.walkSpeedSlider.Frame then ui.RemoveLockOverlay(t.walkSpeedSlider.Frame) end
 			if t.walkSpeedMultiplierSlider and t.walkSpeedMultiplierSlider.Frame then ui.RemoveLockOverlay(t.walkSpeedMultiplierSlider.Frame) end
+			if t.movementFolder and t.movementFolder.Refresh then pcall(t.movementFolder.Refresh) end
 			if t.honeyMask and t.honeyMask.Frame then ui.RemoveLockOverlay(t.honeyMask.Frame) end
 			if t.tunnelBear and t.tunnelBear.Frame then ui.RemoveLockOverlay(t.tunnelBear.Frame) end
 			if t.crabFolder and t.crabFolder.Frame then ui.RemoveLockOverlay(t.crabFolder.Frame) end
@@ -5332,7 +5403,7 @@ end))
 		end
 	end
 
-	ui.ShowStartupModeSelector = function()
+	ui.ShowStartupModeSelector = function(onReady)
 		ImageLabel.Visible = false
 		island.Visible = false
 		diBackdrop.Visible = false
@@ -5354,7 +5425,7 @@ end))
 		card.Name = "ModeCard"
 		card.AnchorPoint = Vector2.new(0.5, 0.5)
 		card.Position = UDim2.new(0.5, 0, 0.5, 18)
-		card.Size = UDim2.fromOffset(468, 320)
+		card.Size = UDim2.fromOffset(468, 334)
 		card.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
 		card.BackgroundTransparency = 1
 		card.BorderSizePixel = 0
@@ -5369,12 +5440,14 @@ end))
 		cardStroke.Transparency = 0.55
 
 		local topAccent = Instance.new("Frame", card)
-		topAccent.Size = UDim2.new(1, 0, 0, 2)
+		topAccent.Position = UDim2.new(0, 18, 0, 0)
+		topAccent.Size = UDim2.new(1, -36, 0, 2)
 		topAccent.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		topAccent.BackgroundTransparency = 0.35
 		topAccent.BorderSizePixel = 0
 		topAccent.ZIndex = 201
 		topAccent:SetAttribute("AtlasPreserveBeeColors", true)
+		Instance.new("UICorner", topAccent).CornerRadius = UDim.new(1, 0)
 
 		local logo = Instance.new("TextLabel", card)
 		logo.Size = UDim2.fromOffset(30, 30)
@@ -5416,7 +5489,7 @@ end))
 		verPill.BackgroundColor3 = Color3.fromRGB(214, 178, 110)
 		verPill.BackgroundTransparency = 0.88
 		verPill.Font = Enum.Font.Code
-		verPill.Text = "v3.3.3"
+		verPill.Text = "v3.3.5"
 		verPill.TextSize = 10.5
 		verPill.TextColor3 = Color3.fromRGB(232, 207, 160)
 		verPill.ZIndex = 202
@@ -5507,7 +5580,7 @@ end))
 		lws.Color = Color3.fromRGB(248, 113, 113); lws.Thickness = 1; lws.Transparency = 0.55
 
 		local autoLoadRow = Instance.new("TextButton", card)
-		autoLoadRow.Position = UDim2.new(0, 22, 0, 250)
+		autoLoadRow.Position = UDim2.new(0, 22, 0, 258)
 		autoLoadRow.Size = UDim2.new(1, -44, 0, 28)
 		autoLoadRow.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
 		autoLoadRow.AutoButtonColor = false
@@ -5619,6 +5692,9 @@ end))
 				}):Play()
 				task.wait(0.26)
 				splash:Destroy()
+				state.modeGate = nil
+				state.stop = nil
+				if onReady then pcall(onReady) end
 				di:SetState("expanded")
 			end)
 		end
@@ -71763,7 +71839,7 @@ do
 
 
 	local Home = controls.home.AddFolder("Home")
-	local SCRIPT_VERSION = "v3.3.3"
+	local SCRIPT_VERSION = "v3.3.5"
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
 	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	local versionLabel = Home.AddLabel("Script Version: " .. SCRIPT_VERSION)
@@ -71861,6 +71937,9 @@ do
 	state.config=filename:gsub("%.json$","")
 	local loaded=configStore:Read("ndev-macscript/"..filename)
 	if loaded then mergeTable(cfg,loaded) end
+	-- Hold all farming/digging/movement until user finishes selecting Nub/Pro mode
+	state.modeGate = true
+	state.stop = true
 end
 
 if isfile("ndev-macscript-cache-" .. localPlayer.Name .. ".json") then
@@ -74658,6 +74737,7 @@ end
 				local walkSpeedSwitch = Movement.AddSwitch("Enable Walk Speed", function(enabled)
 					if not enabled then
 						threads:Cancel("walkspeed")
+						if ui._restoreDefaultWalkSpeed then ui._restoreDefaultWalkSpeed() end
 					else
 						threads:Add("walkspeed", function()
 							while task.wait(0.1) do
@@ -75337,7 +75417,14 @@ Are you sure you want to enable it?]])
 				cfg.detected.fastraretween = false
 				cfg.detected.background = false
 				if ui.ShowStartupModeSelector then
-					ui.ShowStartupModeSelector()
+					ui.ShowStartupModeSelector(function()
+						if state.hiveProgression and state.hiveProgression.StartProgressionIdle then
+							state.hiveProgression:StartProgressionIdle()
+						end
+						if cfg and cfg.autofarm and cfg.autofarm.enabled and not threads:Get("Autofarm") then
+							threads:Add("Autofarm", autofarmLoop)
+						end
+					end)
 				end
 			end
 -- Flower index updater
@@ -75351,7 +75438,7 @@ end
 
 			configStore.ready=true
 			saveConfig()
-			if state.dynamicIsland then
+			if state.dynamicIsland and not state.modeGate then
 				pcall(function() state.dynamicIsland:SetState("expanded") end)
 			end
 			connections:Add("configautosave",RunService.Heartbeat:Connect(function()
